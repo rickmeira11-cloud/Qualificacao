@@ -171,12 +171,20 @@
     showFichaView();
   }
   function refreshAuditBtn(){
-    $('auditBtn').classList.toggle('hidden', !(isGestor && currentEditId));
+    $('auditBtn').classList.toggle('hidden', !currentEditId);
     $('rdSyncBtn').classList.toggle('hidden', !currentEditId);
     $('mergeBtn').classList.toggle('hidden', !currentEditId);
   }
 
   var AUDIT_IGNORE = { updated_at:1, updated_by:1 };
+  var AUDIT_LABELS = { empresa:'Empresa', contato:'Contato', contato_email:'E-mail', contato_telefone:'Telefone', canal:'Canal', cargo:'Cargo', cidade:'Cidade', uf:'UF', segmento:'Segmento', erp:'ERP atual',
+    produto:'Produto', timeline:'Prazo', concorrencia:'Avaliando outra solução', faturamento_faixa:'Faturamento', num_usuarios:'Nº de usuários', sazonalidade:'Sazonalidade', stack_atual:'Sistemas complementares',
+    obs:'Observações', obs_sucessao:'Risco de sucessão', status:'Status', proxima_contato:'Próximo contato', tentativas:'Tentativas', motivo_perda:'Motivo da perda', etapa:'Etapa',
+    proximo_passo:'Próximo passo', risco_motivo:'Risco', pendencia_interna:'Pendência interna', valor_oportunidade:'Valor da oportunidade', concorrente:'Concorrente', cnpj:'CNPJ', links:'Links', tags:'Tags',
+    total:'Pontuação', classificacao:'Classificação', classificacao_label:'Classificação (texto)', deleted_at:'Exclusão', vendedor:'Vendedor', perfil_contato:'Perfil do contato',
+    flag_financeiro:'Corte financeiro', flag_aderencia:'Corte de aderência', apresentacao_enviada_em:'Apresentação enviada', proposta_enviada_em:'Proposta enviada' };
+  var AUDIT_ACAO = { INSERT:'Criou a ficha', UPDATE:'Alterou', DELETE:'Excluiu' };
+  function auditNome(k){ if (AUDIT_LABELS[k]) return AUDIT_LABELS[k]; if (k.indexOf('crit_') === 0) return 'Nota: ' + k.slice(5); return k; }
   function auditVal(v){
     var t = v == null ? '—' : String(v);
     return t.length > 80 ? t.slice(0, 77) + '...' : t;
@@ -196,14 +204,14 @@
       box.style.cssText = 'padding:10px 0; border-top:1px solid var(--border);';
       var head = document.createElement('div');
       head.style.fontWeight = '600';
-      head.textContent = fmtDate(a.changed_at) + ' · ' + (a.changed_by_email || 'desconhecido') + ' · ' + a.action;
+      head.textContent = fmtDate(a.changed_at) + ' · ' + (a.changed_by_email || 'desconhecido').split('@')[0] + ' · ' + (AUDIT_ACAO[a.action] || a.action);
       box.appendChild(head);
       if (a.action === 'UPDATE' && a.old_data && a.new_data) {
         Object.keys(a.new_data).forEach(function(k){
           if (AUDIT_IGNORE[k] || JSON.stringify(a.old_data[k]) === JSON.stringify(a.new_data[k])) return;
           var line = document.createElement('div');
           line.className = 'hist-meta';
-          line.textContent = k + ': ' + auditVal(a.old_data[k]) + ' → ' + auditVal(a.new_data[k]);
+          line.textContent = auditNome(k) + ': ' + auditVal(a.old_data[k]) + ' → ' + auditVal(a.new_data[k]);
           box.appendChild(line);
         });
       }
