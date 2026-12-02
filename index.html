@@ -13,6 +13,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#6e2e8e">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<script>try{var t=localStorage.getItem('tema');if(t==='dark')document.documentElement.setAttribute('data-theme','dark');}catch(e){}</script>
 </head>
 <body>
 
@@ -56,6 +57,7 @@
         <button class="nav-btn side-link" id="userMenuBtn" type="button"><svg class="ico" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg><span>Usuário ▾</span></button>
         <div class="dropdown hidden" id="userMenuDropdown">
           <button class="dropdown-item" id="changePassBtn" type="button">Trocar senha</button>
+          <button class="dropdown-item" id="themeBtn" type="button">Modo escuro</button>
           <button class="dropdown-item" id="notifBtn" type="button">Ativar avisos de follow-up</button>
         </div>
       </div>

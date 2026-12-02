@@ -308,3 +308,19 @@ input:focus, select:focus, textarea:focus{ box-shadow:0 0 0 3px var(--accent-bg)
 .link-list{ display:flex; flex-wrap:wrap; gap:6px; margin:6px 0 10px; }
 .link-chip{ display:inline-block; max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; background:var(--accent-bg); color:var(--accent-dark); border-radius:999px; padding:4px 12px; font-size:0.8rem; text-decoration:none; font-weight:500; }
 .link-chip:hover{ background:var(--accent); color:#fff; }
+
+/* ===== Modo escuro ===== */
+:root[data-theme="dark"]{
+  --bg:#141118; --surface:#1e1a24; --surface-2:#2a2531; --border:#383241;
+  --text:#ece8f0; --text-dim:#a39cae; --accent:#a45fc7; --accent-ink:#ffffff;
+  --accent-dark:#c08ae0; --accent-bg:#33243f;
+  --good:#52b87a; --good-bg:#1d3326; --warn:#d9a34a; --warn-bg:#3a2d16;
+  --bad:#e5608a; --bad-bg:#3d1c29;
+  color-scheme: dark;
+}
+:root[data-theme="dark"] .card,:root[data-theme="dark"] .kpi-grid .kpi{ box-shadow:none; }
+:root[data-theme="dark"] .topbar{ background:var(--surface); }
+:root[data-theme="dark"] .login-card{ box-shadow:0 10px 40px rgba(0,0,0,.5); }
+:root[data-theme="dark"] .modal-overlay{ background:rgba(0,0,0,.65); }
+:root[data-theme="dark"] .side-brand .brand-logo,:root[data-theme="dark"] .login-logo{ filter:brightness(1.1); }
+:root[data-theme="dark"] .link-chip:hover,:root[data-theme="dark"] .login-submit{ color:#fff; }

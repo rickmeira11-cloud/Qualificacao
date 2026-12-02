@@ -911,6 +911,31 @@
     if (currentView === 'hist') { try { loadHistory(true); } catch(e) {} }
   });
 
+  // Modo escuro e atalhos de teclado
+  function aplicaTema(t){
+    if (t === 'dark') document.documentElement.setAttribute('data-theme', 'dark'); else document.documentElement.removeAttribute('data-theme');
+    $('themeBtn').textContent = t === 'dark' ? 'Modo claro' : 'Modo escuro';
+    var m = document.querySelector('meta[name="theme-color"]'); if (m) m.setAttribute('content', t === 'dark' ? '#141118' : '#6e2e8e');
+  }
+  aplicaTema(document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light');
+  $('themeBtn').addEventListener('click', function(){
+    var novo = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    try { localStorage.setItem('tema', novo); } catch(e) {}
+    aplicaTema(novo); $('userMenuDropdown').classList.add('hidden');
+  });
+  document.addEventListener('keydown', function(e){
+    if (e.ctrlKey || e.metaKey || e.altKey || $('appScreen').classList.contains('hidden')) return;
+    var t = e.target, tag = t && t.tagName;
+    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (t && t.isContentEditable)) return;
+    if (document.querySelector('.modal-overlay:not(.hidden)')) return;
+    var k = e.key.toLowerCase();
+    if (k === 'n') { e.preventDefault(); location.hash = '#/nova-ficha'; }
+    else if (k === 'h') { e.preventDefault(); location.hash = '#/hoje'; }
+    else if (k === 'c') { e.preventDefault(); location.hash = '#/comercial'; }
+    else if (k === 'p') { e.preventDefault(); location.hash = '#/painel'; }
+    else if (k === '/') { e.preventDefault(); location.hash = '#/historico'; setTimeout(function(){ $('hf-empresa').focus(); }, 50); }
+  });
+
   function openLead(row){
     if (!confirmDiscard()) return;
     applyFormData(row); syncEtapaStatus('status');
