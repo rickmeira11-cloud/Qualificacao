@@ -324,3 +324,11 @@ input:focus, select:focus, textarea:focus{ box-shadow:0 0 0 3px var(--accent-bg)
 :root[data-theme="dark"] .modal-overlay{ background:rgba(0,0,0,.65); }
 :root[data-theme="dark"] .side-brand .brand-logo,:root[data-theme="dark"] .login-logo{ filter:brightness(1.1); }
 :root[data-theme="dark"] .link-chip:hover,:root[data-theme="dark"] .login-submit{ color:#fff; }
+
+/* ===== Busca global ===== */
+.gsearch{ position:relative; margin-left:auto; width:min(380px, 42vw); }
+.gsearch input{ margin:0; padding:8px 12px; border-radius:999px; background:var(--surface-2); font-size:0.85rem; }
+.gsearch-res{ position:absolute; right:0; top:calc(100% + 6px); width:min(460px, 92vw); max-height:60vh; overflow-y:auto; background:var(--surface); border:1px solid var(--border); border-radius:12px; box-shadow:0 12px 32px rgba(0,0,0,.18); padding:6px; z-index:60; }
+.gsearch-res .hist-item{ border:none; border-radius:8px; padding:8px 10px; margin:0; }
+.gsearch-res .hist-item:hover{ background:var(--accent-bg); }
+@media (max-width:700px){ .gsearch{ width:auto; flex:1; min-width:0; } .topbar > div:nth-child(2){ display:none; } }

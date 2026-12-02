@@ -933,8 +933,39 @@
     else if (k === 'h') { e.preventDefault(); location.hash = '#/hoje'; }
     else if (k === 'c') { e.preventDefault(); location.hash = '#/comercial'; }
     else if (k === 'p') { e.preventDefault(); location.hash = '#/painel'; }
-    else if (k === '/') { e.preventDefault(); location.hash = '#/historico'; setTimeout(function(){ $('hf-empresa').focus(); }, 50); }
+    else if (k === '/') { e.preventDefault(); $('gsearchInput').focus(); }
   });
+
+  // Busca global
+  var gsTimer = null, gsSeq = 0;
+  function gsFecha(){ $('gsearchRes').classList.add('hidden'); }
+  async function gsBusca(){
+    var q = $('gsearchInput').value.trim(), box = $('gsearchRes'), seq = ++gsSeq;
+    var dig = q.replace(/\D/g, '');
+    if (q.length < 2 && dig.length < 4) { gsFecha(); return; }
+    var qb = sb.from('leads').select('*').is('deleted_at', null).order('updated_at', { ascending:false }).limit(8);
+    var like = likePattern(q).replace(/[,()]/g, ' ');
+    var filtros = ['empresa.ilike.' + like, 'contato.ilike.' + like, 'contato_email.ilike.' + like];
+    if (dig.length >= 4) filtros.push('cnpj.like.%' + dig + '%');
+    qb = qb.or(filtros.join(','));
+    var r = await qb;
+    if (seq !== gsSeq) return;
+    box.innerHTML = ''; box.classList.remove('hidden');
+    if (r.error) { box.innerHTML = '<p class="side-note" style="margin:8px;">Não foi possível buscar agora.</p>'; return; }
+    if (!(r.data || []).length) { box.innerHTML = '<p class="side-note" style="margin:8px;">Nenhuma ficha encontrada.</p>'; return; }
+    r.data.forEach(function(row){
+      var it = document.createElement('div'); it.className = 'hist-item'; it.setAttribute('role', 'option'); it.tabIndex = 0;
+      it.innerHTML = '<div class="hist-main"><div class="hist-empresa">' + escapeHtml(row.empresa || 'Sem nome') + '</div><div class="hist-meta">' +
+        escapeHtml([row.contato, row.vendedor, row.cnpj ? formataCnpj(row.cnpj) : ''].filter(Boolean).join(' · ')) + '</div></div>' +
+        '<div class="hist-right"><span class="hist-pill" style="background:var(--surface-2); color:var(--text-dim);">' + escapeHtml(row.etapa || row.status || 'Rascunho') + '</span></div>';
+      var go = function(){ gsFecha(); $('gsearchInput').value = ''; openLead(row); };
+      it.addEventListener('click', go); it.addEventListener('keydown', function(e){ if (e.key === 'Enter') go(); });
+      box.appendChild(it);
+    });
+  }
+  $('gsearchInput').addEventListener('input', function(){ clearTimeout(gsTimer); gsTimer = setTimeout(gsBusca, 300); });
+  $('gsearchInput').addEventListener('keydown', function(e){ if (e.key === 'Escape') { gsFecha(); this.blur(); } });
+  document.addEventListener('click', function(e){ if (!$('gsearch').contains(e.target)) gsFecha(); });
 
   function openLead(row){
     if (!confirmDiscard()) return;
