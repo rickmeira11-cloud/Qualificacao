@@ -336,6 +336,8 @@
         </div>
         <label for="f-obs">Observações comerciais</label>
         <textarea id="f-obs"></textarea>
+        <label for="f-tags">Tags / campanha / evento (separe por vírgula)</label>
+        <input type="text" id="f-tags" maxlength="200" placeholder="Ex: Feira Fenatec 2026, Indicação parceiro">
         <label for="f-links">Links e anexos (proposta, apresentação, contrato)</label>
         <textarea id="f-links" rows="2" placeholder="Uma por linha: Nome | https://link  (ex: Proposta v2 | https://drive.google.com/...)"></textarea>
         <div class="link-list" id="linksPreview"></div>
@@ -492,6 +494,7 @@
     </div>
     <div class="grid2">
       <div class="card"><h2>Por canal de origem</h2><div id="dashCanal"></div></div>
+      <div class="card"><h2>Por tag / campanha</h2><p class="side-note">Fichas do período com cada tag (as 12 mais usadas).</p><div id="dashTags"></div></div>
       <div class="card"><h2>Por porte</h2><p class="side-note">Estimado por faturamento anual (faixa) e, na falta, pelo nº de usuários previstos.</p><div id="dashPorte"></div></div>
     </div>
     <div class="grid2">
@@ -607,6 +610,7 @@
             <option>Outro</option>
           </select>
         </div>
+        <div><label for="hf-tag">Tag / campanha</label><input type="text" id="hf-tag" placeholder="Ex: Fenatec"></div>
         <div id="hfDelWrap" class="hidden"><label for="hf-excluidas">Excluídas</label><select id="hf-excluidas"><option value="">Ocultar</option><option value="1">Mostrar só excluídas</option></select></div>
       </div>
       <div class="row3">
@@ -701,7 +705,7 @@
 <div class="modal-overlay hidden" id="importModal">
   <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="importTitle">
     <div class="modal-head"><h2 id="importTitle">Importar fichas (CSV)</h2><button class="modal-close" id="importClose" type="button" aria-label="Fechar">&times;</button></div>
-    <p class="side-note">Colunas aceitas (primeira linha = cabeçalho): Empresa (obrigatória), Contato, E-mail, Telefone, CNPJ, Cidade, UF, Canal, Segmento, ERP, Cargo, Valor. Separador ; ou , — as fichas entram como Rascunho no seu nome.</p>
+    <p class="side-note">Colunas aceitas (primeira linha = cabeçalho): Empresa (obrigatória), Contato, E-mail, Telefone, CNPJ, Cidade, UF, Canal, Segmento, ERP, Cargo, Valor, Tags. Separador ; ou , — as fichas entram como Rascunho no seu nome.</p>
     <div id="importResumo"></div>
     <button class="login-submit" id="importGo" type="button" disabled>Importar</button>
     <p class="side-note" id="importMsg" role="alert" style="margin-top:8px;"></p>

@@ -6,7 +6,7 @@
   var sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
   var ids = ['f-empresa','f-contato','f-contato-email','f-contato-telefone','f-canal','f-cargo','f-cidade','f-uf','f-perfil-contato','f-segmento','f-erp','f-produto','f-timeline','f-concorrencia',
-    'f-faturamento','f-num-usuarios','f-sazonalidade','f-stack','f-obs','f-obs-sucessao','f-status','f-proxima-contato','f-tentativas','f-motivo-perda','f-etapa','f-proximo-passo','f-risco-motivo','f-pendencia-interna','f-valor','f-concorrente','f-cnpj','f-links'];
+    'f-faturamento','f-num-usuarios','f-sazonalidade','f-stack','f-obs','f-obs-sucessao','f-status','f-proxima-contato','f-tentativas','f-motivo-perda','f-etapa','f-proximo-passo','f-risco-motivo','f-pendencia-interna','f-valor','f-concorrente','f-cnpj','f-links','f-tags'];
   var crits = ['perfil','complexidade','dor','momento','decisor','investimento','maturidade','porte'];
   var CUT_A = 33, CUT_B = 23;
   var PRECO = { implantacao:'R$200 mil', mensal:'R$6 mil', acessos:10 };
@@ -445,6 +445,7 @@
     return data;
   }
 
+  function normTags(s){ var seen = {}, out = []; String(s || '').split(/[,;\n]/).forEach(function(t){ t = t.trim(); var k = t.toLowerCase(); if (t && !seen[k]) { seen[k] = 1; out.push(t.slice(0, 40)); } }); return out.join(', '); }
   function renderLinks(){
     var box = $('linksPreview'); if (!box) return; box.innerHTML = '';
     ($('f-links').value || '').split('\n').forEach(function(l){
@@ -463,7 +464,7 @@
     'f-faturamento':'faturamento_faixa', 'f-num-usuarios':'num_usuarios', 'f-sazonalidade':'sazonalidade',
     'f-stack':'stack_atual', 'f-obs':'obs', 'f-obs-sucessao':'obs_sucessao', 'f-status':'status',
     'f-proxima-contato':'proxima_contato', 'f-tentativas':'tentativas', 'f-motivo-perda':'motivo_perda',
-    'f-etapa':'etapa', 'f-proximo-passo':'proximo_passo', 'f-risco-motivo':'risco_motivo', 'f-pendencia-interna':'pendencia_interna', 'f-valor':'valor_oportunidade', 'f-concorrente':'concorrente', 'f-cnpj':'cnpj', 'f-links':'links'
+    'f-etapa':'etapa', 'f-proximo-passo':'proximo_passo', 'f-risco-motivo':'risco_motivo', 'f-pendencia-interna':'pendencia_interna', 'f-valor':'valor_oportunidade', 'f-concorrente':'concorrente', 'f-cnpj':'cnpj', 'f-links':'links', 'f-tags':'tags'
   };
 
   // Porte estimado: por faturamento anual (faixa) e, na falta, pelo nº de usuários previstos.
@@ -675,6 +676,7 @@
       empresa: $('hf-empresa').value.trim(),
       uf: $('hf-uf').value,
       canal: $('hf-canal').value,
+      tag: $('hf-tag').value.trim(),
       excluidas: $('hf-excluidas').value,
       de: $('hf-de').value,
       ate: $('hf-ate').value
@@ -692,6 +694,7 @@
     if (f.empresa) q = q.ilike('empresa', likePattern(f.empresa));
     if (f.uf) q = q.eq('uf', f.uf);
     if (f.canal) q = q.eq('canal', f.canal);
+    if (f.tag) q = q.ilike('tags', likePattern(f.tag));
     if (f.de) q = q.gte('created_at', new Date(f.de + 'T00:00:00').toISOString());
     if (f.ate) {
       var fim = new Date(f.ate + 'T00:00:00'); fim.setDate(fim.getDate() + 1);
@@ -715,17 +718,17 @@
     histDebounce = setTimeout(function(){ loadHistory(true); }, 300);
   }
 
-  ['hf-status','hf-vendedor','hf-empresa','hf-uf','hf-canal','hf-excluidas','hf-de','hf-ate'].forEach(function(id){
+  ['hf-status','hf-vendedor','hf-empresa','hf-uf','hf-canal','hf-tag','hf-excluidas','hf-de','hf-ate'].forEach(function(id){
     $(id).addEventListener('input', scheduleHistoryReload);
     $(id).addEventListener('change', scheduleHistoryReload);
   });
   $('hfClearBtn').addEventListener('click', function(){
-    $('hf-status').value = ''; $('hf-vendedor').value = ''; $('hf-empresa').value = ''; $('hf-uf').value = ''; $('hf-canal').value = ''; $('hf-excluidas').value = '';
+    $('hf-status').value = ''; $('hf-vendedor').value = ''; $('hf-empresa').value = ''; $('hf-uf').value = ''; $('hf-canal').value = ''; $('hf-tag').value = ''; $('hf-excluidas').value = '';
     $('hf-de').value = ''; $('hf-ate').value = '';
     loadHistory(true);
   });
   var FILTROS_KEY = 'filtrosHistorico';
-  var HF_IDS = ['hf-status','hf-vendedor','hf-empresa','hf-uf','hf-canal','hf-excluidas','hf-de','hf-ate'];
+  var HF_IDS = ['hf-status','hf-vendedor','hf-empresa','hf-uf','hf-canal','hf-tag','hf-excluidas','hf-de','hf-ate'];
   function lerFiltros(){ try { return JSON.parse(localStorage.getItem(FILTROS_KEY) || '{}') || {}; } catch (e) { return {}; } }
   function gravarFiltros(o){ try { localStorage.setItem(FILTROS_KEY, JSON.stringify(o)); return true; } catch (e) { return false; } }
   function renderFiltrosSalvos(sel){
@@ -853,7 +856,7 @@
     row.push(cur); if (row.some(function(x){ return x.trim(); })) rows.push(row);
     return rows;
   }
-  var IMPORT_COLS = { empresa:'empresa', contato:'contato', email:'contato_email', 'e-mail':'contato_email', telefone:'contato_telefone', cnpj:'cnpj', cidade:'cidade', uf:'uf', canal:'canal', segmento:'segmento', erp:'erp', cargo:'cargo', valor:'valor_oportunidade' };
+  var IMPORT_COLS = { empresa:'empresa', contato:'contato', email:'contato_email', 'e-mail':'contato_email', telefone:'contato_telefone', cnpj:'cnpj', cidade:'cidade', uf:'uf', canal:'canal', segmento:'segmento', erp:'erp', cargo:'cargo', valor:'valor_oportunidade', tags:'tags', tag:'tags', campanha:'tags' };
   var importPend = [];
   function semAcento(s){ return String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim(); }
   $('hfImportBtn').addEventListener('click', function(){ $('hfImportFile').value = ''; $('hfImportFile').click(); });
@@ -875,6 +878,7 @@
       if (!rec.empresa) { inval++; return; }
       if (rec.cnpj) { rec.cnpj = rec.cnpj.replace(/\D/g, ''); if (!validaCnpj(rec.cnpj)) { delete rec.cnpj; } }
       if (rec.uf) rec.uf = rec.uf.toUpperCase().slice(0, 2);
+      if (rec.tags) rec.tags = normTags(rec.tags);
       if (rec.valor_oportunidade) { var v = Number(String(rec.valor_oportunidade).replace(/[^\d,.-]/g, '').replace(/\.(?=\d{3}\b)/g, '').replace(',', '.')); if (isFinite(v) && v >= 0) rec.valor_oportunidade = v; else delete rec.valor_oportunidade; }
       var nk = semAcento(rec.empresa);
       if ((rec.cnpj && cnpjs[rec.cnpj]) || nomes[nk] || vistos[nk]) { dup++; return; }
@@ -1223,7 +1227,8 @@
       anteriorPromise = sb.from('leads').select('classificacao,status,created_at,updated_at').is('deleted_at', null)
         .gte('created_at', inicioAnterior).lt('created_at', fimAnterior).limit(5000);
     }
-    var res = await buildQ(colsBase + ',concorrente');
+    var res = await buildQ(colsBase + ',concorrente,tags');
+    if (res.error) res = await buildQ(colsBase + ',concorrente');
     if (res.error) res = await buildQ(colsBase); // coluna "concorrente" ainda não criada (migration_comercial2.sql)
     var riscoRes = await riscoQ;
     var anteriorRes = anteriorPromise ? await anteriorPromise : null;
@@ -1285,6 +1290,10 @@
       var pct = rows.length ? Math.round(st[k] / rows.length * 100) : 0;
       return { label:k + ' — ' + pct + '% do total', value:st[k] };
     }));
+    var tg = {};
+    rows.forEach(function(r){ String(r.tags || '').split(',').forEach(function(t){ t = t.trim(); if (t) tg[t] = (tg[t] || 0) + 1; }); });
+    var tgOrd = Object.keys(tg).sort(function(a, b){ return tg[b] - tg[a]; }).slice(0, 12);
+    if (tgOrd.length) renderBars($('dashTags'), tgOrd.map(function(k){ return { label:k, value:tg[k] }; })); else $('dashTags').textContent = 'Nenhuma tag nas fichas do período.';
     renderBars($('dashCanal'), Object.keys(canal).sort(function(a, b){ return canal[b] - canal[a]; })
       .map(function(k){ return { label:k, value:canal[k] }; }));
     var canalWin = Object.keys(canalFechadas).filter(function(c){ return canalFechadas[c].total > 0; })
@@ -1935,6 +1944,8 @@
       crits.forEach(function(c){ record['crit_'+c] = d['crit_'+c]; });
       var concNome = (d['f-concorrente'] || '').trim();
       if (concNome || currentEditId) record.concorrente = concNome || null;
+      var tagsTxt = normTags(d['f-tags']);
+      if (tagsTxt || currentEditId) record.tags = tagsTxt || null;
       var linksTxt = (d['f-links'] || '').trim();
       if (linksTxt || currentEditId) record.links = linksTxt || null;
       var cnpjNum = (d['f-cnpj'] || '').replace(/\D/g, '');
