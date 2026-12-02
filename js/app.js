@@ -6,7 +6,7 @@
   var sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
   var ids = ['f-empresa','f-contato','f-contato-email','f-contato-telefone','f-canal','f-cargo','f-cidade','f-uf','f-perfil-contato','f-segmento','f-erp','f-produto','f-timeline','f-concorrencia',
-    'f-faturamento','f-num-usuarios','f-sazonalidade','f-stack','f-obs','f-obs-sucessao','f-status','f-proxima-contato','f-tentativas','f-motivo-perda','f-etapa','f-proximo-passo','f-risco-motivo','f-pendencia-interna','f-valor','f-concorrente','f-cnpj'];
+    'f-faturamento','f-num-usuarios','f-sazonalidade','f-stack','f-obs','f-obs-sucessao','f-status','f-proxima-contato','f-tentativas','f-motivo-perda','f-etapa','f-proximo-passo','f-risco-motivo','f-pendencia-interna','f-valor','f-concorrente','f-cnpj','f-links'];
   var crits = ['perfil','complexidade','dor','momento','decisor','investimento','maturidade','porte'];
   var CUT_A = 33, CUT_B = 23;
   var PRECO = { implantacao:'R$200 mil', mensal:'R$6 mil', acessos:10 };
@@ -444,6 +444,17 @@
     return data;
   }
 
+  function renderLinks(){
+    var box = $('linksPreview'); if (!box) return; box.innerHTML = '';
+    ($('f-links').value || '').split('\n').forEach(function(l){
+      l = l.trim(); if (!l) return;
+      var p = l.split('|'), url = (p.length > 1 ? p.slice(1).join('|') : p[0]).trim(), nome = (p.length > 1 ? p[0] : url).trim();
+      if (!/^https?:\/\//i.test(url)) return;
+      var a = document.createElement('a'); a.href = url; a.target = '_blank'; a.rel = 'noopener noreferrer'; a.textContent = '🔗 ' + nome; a.className = 'link-chip';
+      box.appendChild(a);
+    });
+  }
+  $('f-links').addEventListener('input', renderLinks);
   var fieldToColumn = {
     'f-empresa':'empresa', 'f-contato':'contato', 'f-contato-email':'contato_email', 'f-contato-telefone':'contato_telefone',
     'f-canal':'canal', 'f-cargo':'cargo', 'f-cidade':'cidade', 'f-uf':'uf', 'f-perfil-contato':'perfil_contato', 'f-segmento':'segmento',
@@ -451,7 +462,7 @@
     'f-faturamento':'faturamento_faixa', 'f-num-usuarios':'num_usuarios', 'f-sazonalidade':'sazonalidade',
     'f-stack':'stack_atual', 'f-obs':'obs', 'f-obs-sucessao':'obs_sucessao', 'f-status':'status',
     'f-proxima-contato':'proxima_contato', 'f-tentativas':'tentativas', 'f-motivo-perda':'motivo_perda',
-    'f-etapa':'etapa', 'f-proximo-passo':'proximo_passo', 'f-risco-motivo':'risco_motivo', 'f-pendencia-interna':'pendencia_interna', 'f-valor':'valor_oportunidade', 'f-concorrente':'concorrente', 'f-cnpj':'cnpj'
+    'f-etapa':'etapa', 'f-proximo-passo':'proximo_passo', 'f-risco-motivo':'risco_motivo', 'f-pendencia-interna':'pendencia_interna', 'f-valor':'valor_oportunidade', 'f-concorrente':'concorrente', 'f-cnpj':'cnpj', 'f-links':'links'
   };
 
   // Porte estimado: por faturamento anual (faixa) e, na falta, pelo nº de usuários previstos.
@@ -547,6 +558,7 @@
 
   function applyFormData(row){
     $('f-vendedor').value = row.vendedor || '';
+    setTimeout(renderLinks, 0);
     ids.forEach(function(id){
       var col = fieldToColumn[id];
       if (id === 'f-status') { $(id).value = row.status || 'Rascunho'; return; }
@@ -604,6 +616,7 @@
 
   function clearForm(){
     ids.forEach(function(id){ $(id).value = ''; });
+    renderLinks();
     $('f-vendedor').value = firstNameFromEmail(currentLoginEmail);
     $('f-status').value = 'Rascunho'; syncEtapaStatus('status');
     crits.forEach(function(c){ document.querySelector('.crit[data-crit="'+c+'"]').value = ''; });
@@ -1803,6 +1816,8 @@
       crits.forEach(function(c){ record['crit_'+c] = d['crit_'+c]; });
       var concNome = (d['f-concorrente'] || '').trim();
       if (concNome || currentEditId) record.concorrente = concNome || null;
+      var linksTxt = (d['f-links'] || '').trim();
+      if (linksTxt || currentEditId) record.links = linksTxt || null;
       var cnpjNum = (d['f-cnpj'] || '').replace(/\D/g, '');
       if (cnpjNum || currentEditId) record.cnpj = cnpjNum || null;
 
