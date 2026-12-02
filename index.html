@@ -120,6 +120,12 @@
   }
   .login-submit:disabled{ opacity:.6; cursor:not-allowed; }
   .hidden{ display:none !important; }
+  .tbl-wrap{ overflow-x:auto; }
+  .tbl{ width:100%; border-collapse:collapse; font-size:0.85rem; }
+  .tbl th{ text-align:left; font-size:0.72rem; text-transform:uppercase; letter-spacing:.03em; color:var(--text-dim); padding:6px 8px; border-bottom:1px solid var(--border); }
+  .tbl td{ padding:8px; border-top:1px solid var(--border); vertical-align:top; }
+  .tbl tr.grp td{ background:var(--surface-2); font-weight:700; border-top:none; }
+  .tbl tr.row-click{ cursor:pointer; } .tbl tr.row-click:hover td{ background:var(--surface-2); }
   .kpi{ background:var(--surface-2); border-radius:10px; padding:12px 14px; margin-bottom:12px; }
   .kpi b{ display:block; font-family:var(--font-display); font-size:1.6rem; font-variant-numeric:tabular-nums; }
   .kpi span{ font-size:0.78rem; color:var(--text-dim); }
@@ -214,6 +220,7 @@
     <div class="topnav-right">
       <button class="nav-btn" id="dashBtn" type="button">Painel</button>
       <button class="nav-btn" id="histBtn" type="button">Histórico</button>
+      <button class="nav-btn" id="comBtn" type="button">Dashboard Comercial</button>
       <div class="user-menu">
         <button class="nav-btn" id="userMenuBtn" type="button">Usuário ▾</button>
         <div class="dropdown hidden" id="userMenuDropdown">
@@ -459,6 +466,24 @@
           </div>
         </div>
         <div class="row2">
+          <div>
+            <label for="f-etapa">Etapa do pipeline</label>
+            <select id="f-etapa">
+              <option value="">—</option>
+              <option>Primeiro contato</option>
+              <option>Demonstração</option>
+              <option>Negociação</option>
+              <option>Proposta enviada</option>
+              <option>Aguardando assinatura</option>
+            </select>
+          </div>
+          <div><label for="f-proximo-passo">Próximo passo</label><input type="text" id="f-proximo-passo" maxlength="200" placeholder="Ex: enviar proposta revisada"></div>
+        </div>
+        <div class="row2">
+          <div><label for="f-risco-motivo">Risco (motivo em uma linha)</label><input type="text" id="f-risco-motivo" maxlength="200" placeholder="Ex: decisor sumiu após demo"></div>
+          <div><label for="f-pendencia-interna">Pendência interna (depende do vendedor)</label><input type="text" id="f-pendencia-interna" maxlength="200" placeholder="Ex: montar cronograma de implantação"></div>
+        </div>
+        <div class="row2">
           <div><label class="chk" style="display:flex; align-items:center; gap:8px; font-size:0.84rem; cursor:pointer;"><input type="checkbox" id="f-apresentacao-enviada" style="width:16px; height:16px;"> Apresentação enviada <span class="side-note" id="apresentacaoData" style="margin:0;"></span></label></div>
           <div><label class="chk" style="display:flex; align-items:center; gap:8px; font-size:0.84rem; cursor:pointer;"><input type="checkbox" id="f-proposta-enviada" style="width:16px; height:16px;"> Proposta enviada <span class="side-note" id="propostaData" style="margin:0;"></span></label></div>
         </div>
@@ -635,6 +660,31 @@
     </div>
   </div>
 
+  <div class="wrap hidden" id="comView">
+    <div class="card">
+      <h2>Dashboard Comercial</h2>
+      <div class="row3">
+        <div>
+          <label for="com-periodo">Período (KPIs)</label>
+          <select id="com-periodo">
+            <option value="30">Últimos 30 dias</option>
+            <option value="90" selected>Últimos 90 dias</option>
+            <option value="365">Últimos 12 meses</option>
+            <option value="">Tudo</option>
+          </select>
+        </div>
+        <div></div><div></div>
+      </div>
+      <p class="side-note" id="comStatus" aria-live="polite"></p>
+      <div class="row3" id="comKpis"></div>
+    </div>
+    <div class="card"><h2>Pipeline por etapa</h2><p class="side-note">Fichas em aberto. Clique em uma linha para abrir.</p><div class="tbl-wrap" id="comPipeline"></div></div>
+    <div class="card"><h2>Riscos</h2><p class="side-note">Risco registrado na ficha ou contato atrasado.</p><div id="comRiscos"></div></div>
+    <div class="card"><h2>Follow-ups pendentes</h2><p class="side-note">Contato vencido ou aguardando retorno do cliente; dias desde a última atualização.</p><div id="comFollow"></div></div>
+    <div class="card"><h2>Pendências internas</h2><p class="side-note">Itens que dependem do vendedor.</p><div id="comPend"></div></div>
+    <div class="card"><h2>Agenda dos próximos 14 dias</h2><div id="comAgenda"></div></div>
+  </div>
+
   <div class="wrap hidden" id="historyView">
     <div class="card">
       <h2>Histórico de fichas</h2>
@@ -736,7 +786,7 @@
   var sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
   var ids = ['f-empresa','f-contato','f-contato-email','f-contato-telefone','f-canal','f-cargo','f-cidade','f-uf','f-perfil-contato','f-segmento','f-erp','f-produto','f-timeline','f-concorrencia',
-    'f-faturamento','f-num-usuarios','f-sazonalidade','f-stack','f-obs','f-obs-sucessao','f-status','f-proxima-contato','f-tentativas','f-motivo-perda'];
+    'f-faturamento','f-num-usuarios','f-sazonalidade','f-stack','f-obs','f-obs-sucessao','f-status','f-proxima-contato','f-tentativas','f-motivo-perda','f-etapa','f-proximo-passo','f-risco-motivo','f-pendencia-interna'];
   var crits = ['perfil','complexidade','dor','momento','decisor','investimento','maturidade','porte'];
   var CUT_A = 33, CUT_B = 23;
   var PRECO = { implantacao:'R$200 mil', mensal:'R$6 mil', acessos:10 };
@@ -823,8 +873,10 @@
   function setNavActive(which){
     $('dashBtn').classList.toggle('active', which === 'dash');
     $('histBtn').classList.toggle('active', which === 'hist');
+    $('comBtn').classList.toggle('active', which === 'com');
   }
   function showHistoryView(){
+    $('comView').classList.add('hidden'); $('comBtn').textContent = 'Dashboard Comercial';
     $('dashView').classList.add('hidden');
     $('dashBtn').textContent = 'Painel';
     $('fichaView').classList.add('hidden');
@@ -834,6 +886,7 @@
     loadHistory(true);
   }
   function showFichaView(){
+    $('comView').classList.add('hidden'); $('comBtn').textContent = 'Dashboard Comercial';
     $('dashView').classList.add('hidden');
     $('dashBtn').textContent = 'Painel';
     $('historyView').classList.add('hidden');
@@ -842,6 +895,7 @@
     setNavActive('ficha');
   }
   function showDashView(){
+    $('comView').classList.add('hidden'); $('comBtn').textContent = 'Dashboard Comercial';
     $('fichaView').classList.add('hidden');
     $('historyView').classList.add('hidden');
     $('dashView').classList.remove('hidden');
@@ -854,6 +908,21 @@
     loadKanban();
     loadLeadsFrios();
   }
+  function showComView(){
+    $('fichaView').classList.add('hidden');
+    $('historyView').classList.add('hidden');
+    $('dashView').classList.add('hidden');
+    $('comView').classList.remove('hidden');
+    $('histBtn').textContent = 'Histórico';
+    $('dashBtn').textContent = 'Painel';
+    $('comBtn').textContent = 'Ficha atual';
+    setNavActive('com');
+    loadCom();
+  }
+  $('comBtn').addEventListener('click', function(){
+    if ($('comView').classList.contains('hidden')) showComView();
+    else showFichaView();
+  });
   $('dashBtn').addEventListener('click', function(){
     if ($('dashView').classList.contains('hidden')) showDashView();
     else showFichaView();
@@ -1138,7 +1207,8 @@
     'f-erp':'erp', 'f-produto':'produto', 'f-timeline':'timeline', 'f-concorrencia':'concorrencia',
     'f-faturamento':'faturamento_faixa', 'f-num-usuarios':'num_usuarios', 'f-sazonalidade':'sazonalidade',
     'f-stack':'stack_atual', 'f-obs':'obs', 'f-obs-sucessao':'obs_sucessao', 'f-status':'status',
-    'f-proxima-contato':'proxima_contato', 'f-tentativas':'tentativas', 'f-motivo-perda':'motivo_perda'
+    'f-proxima-contato':'proxima_contato', 'f-tentativas':'tentativas', 'f-motivo-perda':'motivo_perda',
+    'f-etapa':'etapa', 'f-proximo-passo':'proximo_passo', 'f-risco-motivo':'risco_motivo', 'f-pendencia-interna':'pendencia_interna'
   };
 
   // Porte estimado: por faturamento anual (faixa) e, na falta, pelo nº de usuários previstos.
@@ -1806,6 +1876,98 @@
   }
   $('dash-periodo').addEventListener('change', loadDash);
 
+  var ETAPAS = ['Primeiro contato','Demonstração','Negociação','Proposta enviada','Aguardando assinatura'];
+  function isoDay(d){ return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0'); }
+  function comList(el, rows, textFn, emptyMsg){
+    el.innerHTML = '';
+    if (!rows.length) { var v = document.createElement('p'); v.className = 'side-note'; v.textContent = emptyMsg; el.appendChild(v); return; }
+    rows.forEach(function(r){
+      var it = document.createElement('div'); it.className = 'hist-item'; it.setAttribute('role', 'button'); it.tabIndex = 0;
+      var t = textFn(r);
+      it.innerHTML = '<div class="hist-main"><div class="hist-empresa">' + escapeHtml(r.empresa || 'Sem nome') + '</div>' +
+        '<div class="hist-meta">' + escapeHtml(t.meta) + '</div></div>' +
+        '<div class="hist-right"><span class="hist-pill" style="background:var(--surface-2); color:var(--text-dim);">' + escapeHtml(t.tag) + '</span></div>';
+      it.addEventListener('click', function(){ openLead(r); });
+      it.addEventListener('keydown', function(e){ if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openLead(r); } });
+      el.appendChild(it);
+    });
+  }
+  async function loadCom(){
+    var st = $('comStatus'); st.textContent = 'Carregando...';
+    var res = await sb.from('leads').select('*').is('deleted_at', null).order('created_at', { ascending:false }).limit(5000);
+    if (res.error) { console.error(res.error); st.textContent = 'Não foi possível carregar o dashboard agora.'; return; }
+    st.textContent = '';
+    var all = res.data || [];
+    var dias = parseInt($('com-periodo').value, 10);
+    var hojeD = new Date(); hojeD.setHours(0,0,0,0);
+    var hoje = isoDay(hojeD);
+    var corte = isNaN(dias) ? null : new Date(hojeD.getTime() - dias * 86400000);
+    var noPeriodo = all.filter(function(r){ return !corte || new Date(r.created_at) >= corte; });
+    var FECHADOS = ['Ganha','Perdida','Descartada'];
+    var abertas = all.filter(function(r){ return FECHADOS.indexOf(r.status) < 0; });
+    var diasSem = function(r){ return Math.max(0, Math.floor((hojeD - new Date(r.updated_at || r.created_at)) / 86400000)); };
+    var atrasada = function(r){ return r.proxima_contato && r.proxima_contato < hoje; };
+    var riscos = abertas.filter(function(r){ return r.risco_motivo || atrasada(r); });
+    var follow = abertas.filter(function(r){ return atrasada(r) || r.proxima_contato === hoje || r.status === 'Aguardando retorno cliente'; })
+      .sort(function(a, b){ return diasSem(b) - diasSem(a); });
+
+    var qual = noPeriodo.filter(function(r){ return r.classificacao === 'A'; }).length;
+    var ganhas = noPeriodo.filter(function(r){ return r.status === 'Ganha'; }).length;
+    var perdidas = noPeriodo.filter(function(r){ return r.status === 'Perdida'; }).length;
+    var pct = function(n, d){ return d ? Math.round(n / d * 100) + '%' : '—'; };
+    var kpis = [
+      [noPeriodo.length, 'Fichas no período'],
+      [pct(qual, noPeriodo.length), '% qualificadas (A)'],
+      [pct(ganhas, ganhas + perdidas), 'Taxa de ganho (Ganha/Perdida)'],
+      [riscos.length, 'Follow-ups em risco']
+    ];
+    var kEl = $('comKpis'); kEl.innerHTML = '';
+    kpis.forEach(function(k){
+      var d = document.createElement('div'); d.className = 'kpi';
+      d.innerHTML = '<b>' + escapeHtml(String(k[0])) + '</b><span>' + escapeHtml(k[1]) + '</span>';
+      kEl.appendChild(d);
+    });
+
+    // pipeline
+    var pw = $('comPipeline'); pw.innerHTML = '';
+    var tbl = document.createElement('table'); tbl.className = 'tbl';
+    tbl.innerHTML = '<thead><tr><th>Empresa</th><th>Vendedor</th><th>Próximo passo</th><th>Próx. contato</th></tr></thead>';
+    var tb = document.createElement('tbody');
+    ETAPAS.concat(['']).forEach(function(et){
+      var items = abertas.filter(function(r){ return (r.etapa || '') === et; });
+      if (!items.length && et === '') return;
+      var g = document.createElement('tr'); g.className = 'grp';
+      g.innerHTML = '<td colspan="4">' + escapeHtml(et || 'Sem etapa definida') + ' (' + items.length + ')</td>';
+      tb.appendChild(g);
+      items.forEach(function(r){
+        var tr = document.createElement('tr'); tr.className = 'row-click'; tr.tabIndex = 0;
+        tr.innerHTML = '<td>' + escapeHtml(r.empresa || 'Sem nome') + '</td><td>' + escapeHtml(r.vendedor || '') + '</td><td>' +
+          escapeHtml(r.proximo_passo || '—') + '</td><td>' + escapeHtml(r.proxima_contato ? fmtDay(r.proxima_contato) : '—') + '</td>';
+        tr.addEventListener('click', function(){ openLead(r); });
+        tr.addEventListener('keydown', function(e){ if (e.key === 'Enter') openLead(r); });
+        tb.appendChild(tr);
+      });
+    });
+    tbl.appendChild(tb); pw.appendChild(tbl);
+    if (!abertas.length) pw.innerHTML = '<p class="side-note">Nenhuma ficha em aberto.</p>';
+
+    comList($('comRiscos'), riscos, function(r){
+      return { meta: r.risco_motivo || ('Contato atrasado desde ' + fmtDay(r.proxima_contato)), tag: r.etapa || r.status || 'Rascunho' };
+    }, 'Nenhum risco registrado.');
+    comList($('comFollow'), follow, function(r){
+      return { meta: diasSem(r) + ' dia(s) sem retorno' + (r.proxima_contato ? ' · próx. contato ' + fmtDay(r.proxima_contato) : '') + (r.vendedor ? ' · ' + r.vendedor : ''), tag: r.status || 'Rascunho' };
+    }, 'Nenhum follow-up pendente.');
+    comList($('comPend'), abertas.filter(function(r){ return r.pendencia_interna; }), function(r){
+      return { meta: r.pendencia_interna + (r.vendedor ? ' · ' + r.vendedor : ''), tag: r.etapa || r.status || 'Rascunho' };
+    }, 'Nenhuma pendência interna.');
+    var fim = isoDay(new Date(hojeD.getTime() + 14 * 86400000));
+    comList($('comAgenda'), abertas.filter(function(r){ return r.proxima_contato && r.proxima_contato >= hoje && r.proxima_contato <= fim; })
+      .sort(function(a, b){ return a.proxima_contato < b.proxima_contato ? -1 : 1; }), function(r){
+      return { meta: fmtDay(r.proxima_contato) + (r.proximo_passo ? ' · ' + r.proximo_passo : '') + (r.vendedor ? ' · ' + r.vendedor : ''), tag: r.etapa || r.status || 'Rascunho' };
+    }, 'Nada agendado nos próximos 14 dias.');
+  }
+  $('com-periodo').addEventListener('change', loadCom);
+
   var KANBAN_STATUSES = ['Rascunho','Em andamento','Aguardando retorno cliente','Em nutrição'];
   async function loadKanban(){
     var col = $('dashKanban');
@@ -1876,6 +2038,8 @@
         obs: d['f-obs'], obs_sucessao: d['f-obs-sucessao'], status: d['f-status'] || 'Rascunho',
         proxima_contato: d['f-proxima-contato'] || null, tentativas: toIntOrNull(d['f-tentativas']),
         motivo_perda: d['f-motivo-perda'] || null,
+        etapa: d['f-etapa'] || null, proximo_passo: (d['f-proximo-passo'] || '').trim() || null,
+        risco_motivo: (d['f-risco-motivo'] || '').trim() || null, pendencia_interna: (d['f-pendencia-interna'] || '').trim() || null,
         flag_financeiro: d.flag_financeiro, flag_aderencia: d.flag_aderencia,
         apresentacao_enviada_em: materiaisEnviados.apresentacao, proposta_enviada_em: materiaisEnviados.proposta,
         roteiro_respostas: roteiroRespostas,
