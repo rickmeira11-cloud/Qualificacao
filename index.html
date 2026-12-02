@@ -30,29 +30,44 @@
 
 <div id="appScreen" class="hidden">
 
-  <nav class="topnav">
-    <div class="topnav-left" id="homeBtn" role="button" tabindex="0" aria-label="Ir para o início" style="cursor:pointer;">
+  <div class="app-shell">
+  <aside class="sidebar" id="sidebar" aria-label="Menu principal">
+    <div class="side-brand" id="homeBtn" role="button" tabindex="0" aria-label="Ir para o início">
       <img class="brand-logo" src="logo-systextil.png" alt="Systêxtil">
       <div class="brand-text">
         <strong>Qualificação de Leads</strong>
         <span>Systêxtil ERP Cloud</span>
       </div>
     </div>
-    <div class="topnav-right">
-      <button class="nav-btn" id="hojeBtn" type="button">Hoje</button>
-      <button class="nav-btn" id="fichaBtn" type="button">Nova Ficha</button>
-      <button class="nav-btn" id="histBtn" type="button">Histórico de Fichas</button>
-      <button class="nav-btn" id="dashBtn" type="button">Painel</button>
-      <button class="nav-btn" id="comBtn" type="button">Comercial</button>
+    <nav class="side-nav">
+      <div class="side-section">Visão geral</div>
+      <button class="nav-btn side-link" id="hojeBtn" type="button"><svg class="ico" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg><span>Hoje</span></button>
+      <button class="nav-btn side-link" id="dashBtn" type="button"><svg class="ico" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg><span>Painel</span></button>
+      <div class="side-section">Leads</div>
+      <button class="nav-btn side-link" id="fichaBtn" type="button"><svg class="ico" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M12 18v-6M9 15h6"/></svg><span>Nova Ficha</span></button>
+      <button class="nav-btn side-link" id="histBtn" type="button"><svg class="ico" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg><span>Histórico de Fichas</span></button>
+      <div class="side-section">Comercial</div>
+      <button class="nav-btn side-link" id="comBtn" type="button"><svg class="ico" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8"/><path d="M14 7h7v7"/></svg><span>Comercial</span></button>
+    </nav>
+    <div class="side-foot">
       <div class="user-menu">
-        <button class="nav-btn" id="userMenuBtn" type="button">Usuário ▾</button>
+        <button class="nav-btn side-link" id="userMenuBtn" type="button"><svg class="ico" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg><span>Usuário ▾</span></button>
         <div class="dropdown hidden" id="userMenuDropdown">
           <button class="dropdown-item" id="changePassBtn" type="button">Trocar senha</button>
         </div>
       </div>
-      <button class="nav-btn" id="logoutBtn" type="button">Sair</button>
+      <button class="nav-btn side-link" id="logoutBtn" type="button"><svg class="ico" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg><span>Sair da conta</span></button>
     </div>
-  </nav>
+  </aside>
+  <div class="side-backdrop" id="sideBackdrop"></div>
+  <div class="main-col">
+  <header class="topbar">
+    <button class="icon-btn" id="menuToggle" type="button" aria-label="Abrir ou fechar menu" aria-controls="sidebar" aria-expanded="true"><svg class="ico" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
+    <div>
+      <div class="eyebrow" id="viewEyebrow">Visão geral › Hoje</div>
+      <h1 id="viewTitle">Hoje</h1>
+    </div>
+  </header>
 
   <div class="wrap" id="fichaView">
   <p class="subtitle" style="margin:18px 0 18px;">Preencha durante a ligação. A pontuação e a classificação são calculadas automaticamente.</p>
@@ -450,7 +465,7 @@
 
   <div class="wrap hidden" id="dashView">
     <div class="card">
-      <h2>Painel</h2>
+      <h2>Resumo do período</h2>
       <div class="row3">
         <div>
           <label for="dash-periodo">Período</label>
@@ -479,7 +494,7 @@
 
   <div class="wrap hidden" id="hojeView">
     <div class="card">
-      <h2>Hoje</h2>
+      <h2>Resumo do dia</h2>
       <p class="side-note" id="hojeStatus" aria-live="polite"></p>
       <div class="row3" id="hojeKpis"></div>
     </div>
@@ -491,7 +506,7 @@
 
   <div class="wrap hidden" id="comView">
     <div class="card">
-      <h2>Dashboard Comercial</h2>
+      <h2>Resumo comercial</h2>
       <div class="row3">
         <div>
           <label for="com-periodo">Período (KPIs)</label>
@@ -579,6 +594,8 @@
       <div id="historyList"></div>
       <button class="copy-btn hidden" id="histMoreBtn" type="button">Carregar mais</button>
     </div>
+  </div>
+  </div>
   </div>
   </div>
 

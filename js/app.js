@@ -77,7 +77,7 @@
   async function showApp(){
     $('loginScreen').classList.add('hidden');
     $('appScreen').classList.remove('hidden');
-    $('userMenuBtn').textContent = (currentUserEmail || 'Usuário') + ' ▾';
+    $('userMenuBtn').querySelector('span').textContent = (currentUserEmail || 'Usuário') + ' ▾';
     $('f-vendedor').value = firstNameFromEmail(currentLoginEmail);
     $('refNomeVendedor').textContent = firstNameFromEmail(currentLoginEmail) || '[seu nome]';
     $('refNomeVendedorSdr').textContent = firstNameFromEmail(currentLoginEmail) || '[seu nome]';
@@ -98,10 +98,28 @@
       if (which === k) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
     });
   }
+  var mqMobile = window.matchMedia('(max-width: 900px)');
+  function isNavVisible(){ return mqMobile.matches ? document.body.classList.contains('nav-open') : !document.body.classList.contains('nav-collapsed'); }
+  try { if (localStorage.getItem('navCollapsed') === '1') document.body.classList.add('nav-collapsed'); } catch (e) {}
+  $('menuToggle').addEventListener('click', function(){
+    if (mqMobile.matches) document.body.classList.toggle('nav-open');
+    else {
+      document.body.classList.toggle('nav-collapsed');
+      try { localStorage.setItem('navCollapsed', document.body.classList.contains('nav-collapsed') ? '1' : '0'); } catch (e) {}
+    }
+    this.setAttribute('aria-expanded', String(isNavVisible()));
+  });
+  $('sideBackdrop').addEventListener('click', function(){ document.body.classList.remove('nav-open'); $('menuToggle').setAttribute('aria-expanded', 'false'); });
   var ROTAS = { hoje:'hoje', ficha:'nova-ficha', hist:'historico', dash:'painel', com:'comercial' };
   var currentView = null;
+  var TITULOS = { hoje:['Visão geral','Hoje'], dash:['Visão geral','Painel'], ficha:['Leads','Nova Ficha'], hist:['Leads','Histórico de Fichas'], com:['Comercial','Dashboard Comercial'] };
   function showView(which){
     currentView = which;
+    $('viewEyebrow').textContent = TITULOS[which][0] + ' › ' + TITULOS[which][1];
+    $('viewTitle').textContent = TITULOS[which][1];
+    document.title = TITULOS[which][1] + ' · Qualificação de Leads';
+    document.body.classList.remove('nav-open');
+    $('menuToggle').setAttribute('aria-expanded', String(isNavVisible()));
     ['hoje','ficha','dash','com','history'].forEach(function(k){ $(k + 'View').classList.toggle('hidden', (k === 'history' ? 'hist' : k) !== which); });
     setNavActive(which);
     var h = '#/' + ROTAS[which];
@@ -232,6 +250,7 @@
     hideModal($('homeConfirmModal'));
     hideModal($('auditModal'));
     hideModal($('contatoModal'));
+    document.body.classList.remove('nav-open');
     $('userMenuDropdown').classList.add('hidden');
   });
   $('homeCancelBtn').addEventListener('click', function(){
