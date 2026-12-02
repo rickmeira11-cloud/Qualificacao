@@ -213,6 +213,12 @@
   function confirmDiscard(){
     return !isDirty || window.confirm('Há alterações não salvas na ficha atual. Descartar?');
   }
+  var toTop = $('toTopBtn');
+  window.addEventListener('scroll', function(){ toTop.classList.toggle('hidden', window.scrollY < 400); }, { passive:true });
+  toTop.addEventListener('click', function(){
+    var reduz = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    window.scrollTo({ top:0, behavior: reduz ? 'auto' : 'smooth' });
+  });
   $('homeBtn').addEventListener('click', goHome);
   $('homeBtn').addEventListener('keydown', function(e){
     if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); goHome(); }
