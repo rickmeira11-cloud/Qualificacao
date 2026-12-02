@@ -1002,8 +1002,12 @@
     var seq = ++dashSeq;
     var dias = $('dash-periodo').value;
     $('dashStatus').textContent = 'Carregando...';
-    var q = sb.from('leads').select('vendedor,classificacao,status,total,canal,created_at,updated_at,faturamento_faixa,num_usuarios,motivo_perda,concorrente,proxima_contato').is('deleted_at', null).limit(5000);
-    if (dias) q = q.gte('created_at', new Date(Date.now() - parseInt(dias, 10) * 86400000).toISOString());
+    var colsBase = 'vendedor,classificacao,status,total,canal,created_at,updated_at,faturamento_faixa,num_usuarios,motivo_perda,proxima_contato';
+    var buildQ = function(cols){
+      var qq = sb.from('leads').select(cols).is('deleted_at', null).limit(5000);
+      if (dias) qq = qq.gte('created_at', new Date(Date.now() - parseInt(dias, 10) * 86400000).toISOString());
+      return qq;
+    };
     var riscoQ = sb.from('leads').select('id', { count:'exact', head:true }).is('deleted_at', null)
       .not('status', 'in', '(Ganha,Perdida,Descartada)').is('proxima_contato', null);
     var anteriorPromise = null;
@@ -1014,7 +1018,8 @@
       anteriorPromise = sb.from('leads').select('classificacao,status,created_at,updated_at').is('deleted_at', null)
         .gte('created_at', inicioAnterior).lt('created_at', fimAnterior).limit(5000);
     }
-    var res = await q;
+    var res = await buildQ(colsBase + ',concorrente');
+    if (res.error) res = await buildQ(colsBase); // coluna "concorrente" ainda não criada (migration_comercial2.sql)
     var riscoRes = await riscoQ;
     var anteriorRes = anteriorPromise ? await anteriorPromise : null;
     if (seq !== dashSeq) return;
