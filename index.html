@@ -613,7 +613,7 @@
         <div><label for="hf-de">Criado de</label><input type="date" id="hf-de"></div>
         <div><label for="hf-ate">Criado até</label><input type="date" id="hf-ate"></div>
         <div><label for="hf-salvos">Filtros salvos</label><select id="hf-salvos"><option value="">— escolher —</option></select></div>
-        <div style="display:flex; align-items:flex-end; gap:8px; flex-wrap:wrap;"><button class="copy-btn" id="hfSaveBtn" type="button" style="margin-bottom:12px;">Salvar filtro atual</button><button class="copy-btn hidden" id="hfDelSavedBtn" type="button" style="margin-bottom:12px;">Excluir filtro</button><button class="copy-btn" id="hfClearBtn" type="button" style="margin-bottom:12px;">Limpar filtros</button><button class="copy-btn" id="hfExportBtn" type="button" style="margin-bottom:12px;">Exportar CSV</button><button class="copy-btn" id="hfBackupBtn" type="button" style="margin-bottom:12px;" title="Fichas, contatos, histórico e metas em JSON (inclui excluídas)">Backup completo (JSON)</button></div>
+        <div style="display:flex; align-items:flex-end; gap:8px; flex-wrap:wrap;"><button class="copy-btn" id="hfSaveBtn" type="button" style="margin-bottom:12px;">Salvar filtro atual</button><button class="copy-btn hidden" id="hfDelSavedBtn" type="button" style="margin-bottom:12px;">Excluir filtro</button><button class="copy-btn" id="hfClearBtn" type="button" style="margin-bottom:12px;">Limpar filtros</button><button class="copy-btn" id="hfExportBtn" type="button" style="margin-bottom:12px;">Exportar CSV</button><button class="copy-btn" id="hfImportBtn" type="button" style="margin-bottom:12px;" title="Cadastrar várias fichas de uma planilha CSV">Importar CSV</button><input type="file" id="hfImportFile" accept=".csv,text/csv" class="hidden"><button class="copy-btn" id="hfBackupBtn" type="button" style="margin-bottom:12px;" title="Fichas, contatos, histórico e metas em JSON (inclui excluídas)">Backup completo (JSON)</button></div>
       </div>
       <p class="side-note" id="historyStatus" aria-live="polite">Carregando...</p>
       <p class="side-note" id="historySummary"></p>
@@ -695,6 +695,16 @@
     <input type="text" id="mergeBusca" placeholder="Digite ao menos 3 letras ou o CNPJ" autocomplete="off">
     <div id="mergeLista" style="margin-top:10px;"></div>
     <p class="side-note" id="mergeMsg" role="alert"></p>
+  </div>
+</div>
+
+<div class="modal-overlay hidden" id="importModal">
+  <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="importTitle">
+    <div class="modal-head"><h2 id="importTitle">Importar fichas (CSV)</h2><button class="modal-close" id="importClose" type="button" aria-label="Fechar">&times;</button></div>
+    <p class="side-note">Colunas aceitas (primeira linha = cabeçalho): Empresa (obrigatória), Contato, E-mail, Telefone, CNPJ, Cidade, UF, Canal, Segmento, ERP, Cargo, Valor. Separador ; ou , — as fichas entram como Rascunho no seu nome.</p>
+    <div id="importResumo"></div>
+    <button class="login-submit" id="importGo" type="button" disabled>Importar</button>
+    <p class="side-note" id="importMsg" role="alert" style="margin-top:8px;"></p>
   </div>
 </div>
 

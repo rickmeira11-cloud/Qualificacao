@@ -836,6 +836,69 @@
     fecharMerge(); setSaveStatus('Ficha mesclada com "' + (dup.empresa || 'duplicada') + '".');
   }
 
+  // Importação de fichas por CSV.
+  function parseCsv(txt){
+    txt = txt.replace(/^\uFEFF/, '');
+    var primeira = txt.split(/\r?\n/)[0] || '';
+    var sep = (primeira.split(';').length >= primeira.split(',').length) ? ';' : ',';
+    var rows = [], row = [], cur = '', q = false;
+    for (var i = 0; i < txt.length; i++) {
+      var c = txt[i];
+      if (q) { if (c === '"') { if (txt[i + 1] === '"') { cur += '"'; i++; } else q = false; } else cur += c; }
+      else if (c === '"') q = true;
+      else if (c === sep) { row.push(cur); cur = ''; }
+      else if (c === '\n' || c === '\r') { if (c === '\r' && txt[i + 1] === '\n') i++; row.push(cur); cur = ''; if (row.some(function(x){ return x.trim(); })) rows.push(row); row = []; }
+      else cur += c;
+    }
+    row.push(cur); if (row.some(function(x){ return x.trim(); })) rows.push(row);
+    return rows;
+  }
+  var IMPORT_COLS = { empresa:'empresa', contato:'contato', email:'contato_email', 'e-mail':'contato_email', telefone:'contato_telefone', cnpj:'cnpj', cidade:'cidade', uf:'uf', canal:'canal', segmento:'segmento', erp:'erp', cargo:'cargo', valor:'valor_oportunidade' };
+  var importPend = [];
+  function semAcento(s){ return String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim(); }
+  $('hfImportBtn').addEventListener('click', function(){ $('hfImportFile').value = ''; $('hfImportFile').click(); });
+  $('importClose').addEventListener('click', function(){ $('importModal').classList.add('hidden'); });
+  $('hfImportFile').addEventListener('change', async function(){
+    var f = this.files && this.files[0]; if (!f) return;
+    $('importModal').classList.remove('hidden'); $('importMsg').textContent = ''; $('importGo').disabled = true; $('importResumo').textContent = 'Lendo arquivo...';
+    var linhas = parseCsv(await f.text());
+    if (linhas.length < 2) { $('importResumo').textContent = 'Arquivo vazio ou sem linhas de dados.'; return; }
+    var cab = linhas[0].map(function(x){ return IMPORT_COLS[semAcento(x)] || null; });
+    if (cab.indexOf('empresa') < 0) { $('importResumo').textContent = 'Não encontrei a coluna "Empresa" no cabeçalho.'; return; }
+    var ex = await sb.from('leads').select('empresa,cnpj').is('deleted_at', null).limit(5000);
+    var nomes = {}, cnpjs = {};
+    (ex.data || []).forEach(function(r){ if (r.empresa) nomes[semAcento(r.empresa)] = 1; if (r.cnpj) cnpjs[r.cnpj] = 1; });
+    var ok = [], dup = 0, inval = 0, vistos = {};
+    linhas.slice(1).forEach(function(l){
+      var rec = {};
+      cab.forEach(function(c, i){ if (c && (l[i] || '').trim()) rec[c] = l[i].trim(); });
+      if (!rec.empresa) { inval++; return; }
+      if (rec.cnpj) { rec.cnpj = rec.cnpj.replace(/\D/g, ''); if (!validaCnpj(rec.cnpj)) { delete rec.cnpj; } }
+      if (rec.uf) rec.uf = rec.uf.toUpperCase().slice(0, 2);
+      if (rec.valor_oportunidade) { var v = Number(String(rec.valor_oportunidade).replace(/[^\d,.-]/g, '').replace(/\.(?=\d{3}\b)/g, '').replace(',', '.')); if (isFinite(v) && v >= 0) rec.valor_oportunidade = v; else delete rec.valor_oportunidade; }
+      var nk = semAcento(rec.empresa);
+      if ((rec.cnpj && cnpjs[rec.cnpj]) || nomes[nk] || vistos[nk]) { dup++; return; }
+      vistos[nk] = 1; ok.push(rec);
+    });
+    importPend = ok;
+    $('importResumo').innerHTML = '<p><b>' + ok.length + '</b> ficha(s) novas para importar.<br>' + dup + ' ignorada(s) por já existirem (CNPJ ou nome).<br>' + inval + ' linha(s) sem empresa.</p>';
+    $('importGo').disabled = !ok.length; $('importGo').textContent = 'Importar ' + ok.length + ' ficha(s)';
+  });
+  $('importGo').addEventListener('click', async function(){
+    var btn = this; btn.disabled = true; $('importMsg').textContent = 'Importando...';
+    var cls = classify(0, false, false, crits.length);
+    var base = { vendedor: firstNameFromEmail(currentLoginEmail), status: 'Rascunho', flag_financeiro: false, flag_aderencia: false, total: 0, classificacao: cls.cls, classificacao_label: cls.label };
+    var lote = importPend.map(function(r){ var o = Object.assign({}, base, r); crits.forEach(function(c){ o['crit_' + c] = null; }); return o; });
+    var feitos = 0;
+    for (var i = 0; i < lote.length; i += 100) {
+      var r = await sb.from('leads').insert(lote.slice(i, i + 100));
+      if (r.error) { console.error(r.error); $('importMsg').textContent = 'Erro após ' + feitos + ' ficha(s): ' + (r.error.message || 'falha ao inserir') + '. Parte já foi importada.'; btn.disabled = false; return; }
+      feitos += Math.min(100, lote.length - i);
+    }
+    importPend = []; $('importMsg').textContent = feitos + ' ficha(s) importada(s).';
+    if (currentView === 'hist') { try { loadHistory(true); } catch(e) {} }
+  });
+
   function openLead(row){
     if (!confirmDiscard()) return;
     applyFormData(row); syncEtapaStatus('status');
