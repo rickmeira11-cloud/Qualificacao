@@ -173,6 +173,7 @@
   function refreshAuditBtn(){
     $('auditBtn').classList.toggle('hidden', !(isGestor && currentEditId));
     $('rdSyncBtn').classList.toggle('hidden', !currentEditId);
+    $('mergeBtn').classList.toggle('hidden', !currentEditId);
   }
 
   var AUDIT_IGNORE = { updated_at:1, updated_by:1 };
@@ -778,6 +779,61 @@
     }
     loadHistory(true);
     loadAgenda();
+  }
+
+  // Mesclar ficha duplicada na ficha aberta.
+  var mergeTimer = null;
+  function fecharMerge(){ $('mergeModal').classList.add('hidden'); }
+  $('mergeBtn').addEventListener('click', function(){
+    $('mergeBusca').value = (currentRow && currentRow.cnpj) || ''; $('mergeLista').innerHTML = ''; $('mergeMsg').textContent = '';
+    $('mergeModal').classList.remove('hidden'); $('mergeBusca').focus(); if ($('mergeBusca').value) buscaMerge();
+  });
+  $('mergeClose').addEventListener('click', fecharMerge);
+  $('mergeModal').addEventListener('click', function(e){ if (e.target === this) fecharMerge(); });
+  $('mergeBusca').addEventListener('input', function(){ clearTimeout(mergeTimer); mergeTimer = setTimeout(buscaMerge, 300); });
+  async function buscaMerge(){
+    var q = $('mergeBusca').value.trim(), box = $('mergeLista'); box.innerHTML = '';
+    var dig = q.replace(/\D/g, '');
+    if (q.length < 3 && dig.length < 14) return;
+    var qb = sb.from('leads').select('*').is('deleted_at', null).neq('id', currentEditId).limit(20);
+    qb = dig.length >= 14 ? qb.eq('cnpj', dig) : qb.ilike('empresa', '%' + q.replace(/[%,()]/g, ' ') + '%');
+    var r = await qb;
+    if (r.error) { $('mergeMsg').textContent = 'Não foi possível buscar agora.'; return; }
+    if (!(r.data || []).length) { box.innerHTML = '<p class="side-note">Nenhuma ficha encontrada.</p>'; return; }
+    r.data.forEach(function(row){
+      var it = document.createElement('div'); it.className = 'hist-item'; it.setAttribute('role', 'button'); it.tabIndex = 0;
+      it.innerHTML = '<div class="hist-main"><div class="hist-empresa">' + escapeHtml(row.empresa || 'Sem nome') + '</div><div class="hist-meta">' +
+        escapeHtml([row.vendedor, row.status, row.cnpj ? formataCnpj(row.cnpj) : ''].filter(Boolean).join(' · ')) + '</div></div><div class="hist-right"><span class="hist-pill" style="background:var(--bad); color:#fff;">Mesclar</span></div>';
+      var go = function(){ mesclar(row); };
+      it.addEventListener('click', go); it.addEventListener('keydown', function(e){ if (e.key === 'Enter') go(); });
+      box.appendChild(it);
+    });
+  }
+  async function mesclar(dup){
+    if (!window.confirm('Mesclar "' + (dup.empresa || 'ficha') + '" nesta ficha? A duplicada será excluída.')) return;
+    $('mergeMsg').textContent = 'Mesclando...';
+    var principal = currentRow || {};
+    var patch = {}, SKIP = { vendedor:1, obs:1, links:1, status:1, etapa:1 };
+    Object.keys(fieldToColumn).forEach(function(id){
+      var c = fieldToColumn[id]; if (SKIP[c]) return;
+      var vazio = principal[c] == null || String(principal[c]).trim() === '';
+      if (vazio && dup[c] != null && String(dup[c]).trim() !== '') patch[c] = dup[c];
+    });
+    var junta = function(a, b, sep){ a = (a || '').trim(); b = (b || '').trim(); if (!b || a.indexOf(b) >= 0) return a; return a ? a + sep + b : b; };
+    var obs = junta(principal.obs, dup.obs ? '[Mesclada de ' + (dup.empresa || 'duplicada') + '] ' + dup.obs : '', '\n');
+    if (obs !== (principal.obs || '').trim()) patch.obs = obs;
+    var lk = junta(principal.links, dup.links, '\n'); if (lk && lk !== (principal.links || '').trim()) patch.links = lk;
+    if (Object.keys(patch).length) {
+      var u = await sb.from('leads').update(patch).eq('id', currentEditId);
+      if (u.error) { console.error(u.error); $('mergeMsg').textContent = 'Não foi possível atualizar a ficha principal.'; return; }
+    }
+    var m = await sb.from('lead_contatos').update({ lead_id: currentEditId }).eq('lead_id', dup.id);
+    if (m.error) { console.error(m.error); $('mergeMsg').textContent = 'Campos mesclados, mas os contatos não foram movidos (rode migration_mesclar.sql). A duplicada foi mantida.'; return; }
+    var d = await sb.rpc('soft_delete_lead', { p_id: dup.id });
+    if (d.error) { console.error(d.error); $('mergeMsg').textContent = 'Mesclado, mas não foi possível excluir a duplicada.'; return; }
+    var fresh = await sb.from('leads').select('*').eq('id', currentEditId).maybeSingle();
+    if (fresh.data) { currentRow = fresh.data; applyFormData(fresh.data); syncEtapaStatus('status'); }
+    fecharMerge(); setSaveStatus('Ficha mesclada com "' + (dup.empresa || 'duplicada') + '".');
   }
 
   function openLead(row){

@@ -347,6 +347,7 @@
           <button class="copy-btn" id="newBtn" type="button">Nova ficha</button>
           <button class="copy-btn" id="copyBtn" type="button">Copiar ficha</button>
           <button class="copy-btn hidden" id="auditBtn" type="button">Alterações</button>
+          <button class="copy-btn hidden" id="mergeBtn" type="button">Mesclar duplicada</button>
           <button class="copy-btn hidden" id="rdSyncBtn" type="button">Enviar para RD CRM</button>
         </div>
         <p class="side-note" id="saveStatus" style="margin-top:8px;" aria-live="polite"></p>
@@ -683,6 +684,17 @@
       <button class="login-submit" id="contatoSalvar" type="button">Salvar contato</button>
       <button class="copy-btn" id="contatoCancelar" type="button">Cancelar</button>
     </div>
+  </div>
+</div>
+
+<div class="modal-overlay hidden" id="mergeModal">
+  <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="mergeTitle">
+    <div class="modal-head"><h2 id="mergeTitle">Mesclar duplicada</h2><button class="modal-close" id="mergeClose" type="button" aria-label="Fechar">&times;</button></div>
+    <p class="side-note">Esta ficha é mantida. Os campos vazios são preenchidos com os da duplicada, contatos e observações são unidos e a duplicada é excluída (a lixeira do gestor permite restaurar).</p>
+    <label for="mergeBusca">Buscar a duplicada (empresa ou CNPJ)</label>
+    <input type="text" id="mergeBusca" placeholder="Digite ao menos 3 letras ou o CNPJ" autocomplete="off">
+    <div id="mergeLista" style="margin-top:10px;"></div>
+    <p class="side-note" id="mergeMsg" role="alert"></p>
   </div>
 </div>
 
