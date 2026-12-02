@@ -125,6 +125,14 @@
   .tbl th{ text-align:left; font-size:0.72rem; text-transform:uppercase; letter-spacing:.03em; color:var(--text-dim); padding:6px 8px; border-bottom:1px solid var(--border); }
   .tbl td{ padding:8px; border-top:1px solid var(--border); vertical-align:top; }
   .tbl tr.grp td{ background:var(--surface-2); font-weight:700; border-top:none; }
+  @media (max-width:560px){
+    .tbl thead{ display:none; }
+    .tbl, .tbl tbody, .tbl tr, .tbl td{ display:block; width:100%; }
+    .tbl tr.row-click{ border:1px solid var(--border); border-radius:8px; margin:6px 0; padding:4px 0; }
+    .tbl td{ border:none; padding:3px 10px; }
+    .tbl td[data-l]::before{ content:attr(data-l) ': '; color:var(--text-dim); font-size:0.75rem; }
+    .tbl tr.grp td{ border-radius:6px; padding:8px 10px; }
+  }
   .tbl tr.row-click{ cursor:pointer; } .tbl tr.row-click:hover td{ background:var(--surface-2); }
   .kpi{ background:var(--surface-2); border-radius:10px; padding:12px 14px; margin-bottom:12px; }
   .kpi b{ display:block; font-family:var(--font-display); font-size:1.6rem; font-variant-numeric:tabular-nums; }
@@ -153,7 +161,8 @@
   .topnav-left span{ font-size:0.8rem; color:var(--text-dim); }
   @media (max-width:560px){ .brand-logo{ height:28px; padding-right:10px; } .topnav-left{ gap:10px; } }
   .login-logo{ display:block; height:44px; width:auto; margin:0 auto 20px; }
-  .topnav-right{ display:flex; align-items:center; gap:8px; }
+  .topnav-right{ display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+  @media (max-width:700px){ .topnav{ flex-wrap:wrap; } .topnav-right{ width:100%; } .nav-btn{ padding:6px 9px; } }
   .nav-btn{
     border:1px solid var(--border); background:var(--surface-2); color:var(--text);
     font-family:var(--font-body); font-size:0.84rem; padding:7px 13px; border-radius:999px; cursor:pointer;
@@ -481,7 +490,8 @@
           </div>
           <div><label for="f-proximo-passo">Próximo passo</label><input type="text" id="f-proximo-passo" maxlength="200" placeholder="Ex: enviar proposta revisada"></div>
         </div>
-        <div class="row2">
+        <div class="row3">
+          <div><label for="f-valor">Valor da oportunidade (R$)</label><input type="number" min="0" step="0.01" id="f-valor" placeholder="Ex: 85000"></div>
           <div><label for="f-risco-motivo">Risco (motivo em uma linha)</label><input type="text" id="f-risco-motivo" maxlength="200" placeholder="Ex: decisor sumiu após demo"></div>
           <div><label for="f-pendencia-interna">Pendência interna (depende do vendedor)</label><input type="text" id="f-pendencia-interna" maxlength="200" placeholder="Ex: montar cronograma de implantação"></div>
         </div>
@@ -796,7 +806,7 @@
   var sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
   var ids = ['f-empresa','f-contato','f-contato-email','f-contato-telefone','f-canal','f-cargo','f-cidade','f-uf','f-perfil-contato','f-segmento','f-erp','f-produto','f-timeline','f-concorrencia',
-    'f-faturamento','f-num-usuarios','f-sazonalidade','f-stack','f-obs','f-obs-sucessao','f-status','f-proxima-contato','f-tentativas','f-motivo-perda','f-etapa','f-proximo-passo','f-risco-motivo','f-pendencia-interna'];
+    'f-faturamento','f-num-usuarios','f-sazonalidade','f-stack','f-obs','f-obs-sucessao','f-status','f-proxima-contato','f-tentativas','f-motivo-perda','f-etapa','f-proximo-passo','f-risco-motivo','f-pendencia-interna','f-valor'];
   var crits = ['perfil','complexidade','dor','momento','decisor','investimento','maturidade','porte'];
   var CUT_A = 33, CUT_B = 23;
   var PRECO = { implantacao:'R$200 mil', mensal:'R$6 mil', acessos:10 };
@@ -1191,7 +1201,7 @@
     'f-faturamento':'faturamento_faixa', 'f-num-usuarios':'num_usuarios', 'f-sazonalidade':'sazonalidade',
     'f-stack':'stack_atual', 'f-obs':'obs', 'f-obs-sucessao':'obs_sucessao', 'f-status':'status',
     'f-proxima-contato':'proxima_contato', 'f-tentativas':'tentativas', 'f-motivo-perda':'motivo_perda',
-    'f-etapa':'etapa', 'f-proximo-passo':'proximo_passo', 'f-risco-motivo':'risco_motivo', 'f-pendencia-interna':'pendencia_interna'
+    'f-etapa':'etapa', 'f-proximo-passo':'proximo_passo', 'f-risco-motivo':'risco_motivo', 'f-pendencia-interna':'pendencia_interna', 'f-valor':'valor_oportunidade'
   };
 
   // Porte estimado: por faturamento anual (faixa) e, na falta, pelo nº de usuários previstos.
@@ -1861,6 +1871,7 @@
 
   var ETAPAS = ['Primeiro contato','Demonstração','Negociação','Proposta enviada','Aguardando assinatura'];
   function isoDay(d){ return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0'); }
+  function brl(n){ return Number(n || 0).toLocaleString('pt-BR', { style:'currency', currency:'BRL', maximumFractionDigits:0 }); }
   function comList(el, rows, textFn, emptyMsg, actions){
     el.innerHTML = '';
     if (!rows.length) { var v = document.createElement('p'); v.className = 'side-note'; v.textContent = emptyMsg; el.appendChild(v); return; }
@@ -1868,7 +1879,7 @@
       var it = document.createElement('div'); it.className = 'hist-item'; it.setAttribute('role', 'button'); it.tabIndex = 0;
       var t = textFn(r);
       it.innerHTML = '<div class="hist-main"><div class="hist-empresa">' + escapeHtml(r.empresa || 'Sem nome') + '</div>' +
-        '<div class="hist-meta">' + escapeHtml(t.meta) + '</div></div>' +
+        '<div class="hist-meta' + (t.alerta ? ' atrasado' : '') + '">' + escapeHtml(t.meta) + '</div></div>' +
         '<div class="hist-right"><span class="hist-pill" style="background:var(--surface-2); color:var(--text-dim);">' + escapeHtml(t.tag) + '</span></div>';
       it.addEventListener('click', function(){ openLead(r); });
       it.addEventListener('keydown', function(e){ if (e.target === it && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); openLead(r); } });
@@ -1932,7 +1943,8 @@
       [noPeriodo.length, 'Fichas no período'],
       [pct(qual, noPeriodo.length), '% qualificadas (A)'],
       [pct(ganhas, ganhas + perdidas), 'Taxa de ganho (Ganha/Perdida)'],
-      [riscos.length, 'Follow-ups em risco']
+      [riscos.length, 'Follow-ups em risco'],
+      [brl(abertas.reduce(function(a, r){ return a + (Number(r.valor_oportunidade) || 0); }, 0)), 'Valor em aberto (pipeline)']
     ];
     var kEl = $('comKpis'); kEl.innerHTML = '';
     kpis.forEach(function(k){
@@ -1944,18 +1956,19 @@
     // pipeline
     var pw = $('comPipeline'); pw.innerHTML = '';
     var tbl = document.createElement('table'); tbl.className = 'tbl';
-    tbl.innerHTML = '<thead><tr><th>Empresa</th><th>Vendedor</th><th>Próximo passo</th><th>Próx. contato</th></tr></thead>';
+    tbl.innerHTML = '<thead><tr><th>Empresa</th><th>Vendedor</th><th>Próximo passo</th><th>Próx. contato</th><th>Valor</th></tr></thead>';
     var tb = document.createElement('tbody');
     ETAPAS.concat(['']).forEach(function(et){
       var items = abertas.filter(function(r){ return (r.etapa || '') === et; });
       if (!items.length && et === '') return;
       var g = document.createElement('tr'); g.className = 'grp';
-      g.innerHTML = '<td colspan="4">' + escapeHtml(et || 'Sem etapa definida') + ' (' + items.length + ')</td>';
+      var soma = items.reduce(function(a, r){ return a + (Number(r.valor_oportunidade) || 0); }, 0);
+      g.innerHTML = '<td colspan="5">' + escapeHtml(et || 'Sem etapa definida') + ' (' + items.length + ')' + (soma ? ' · ' + escapeHtml(brl(soma)) : '') + '</td>';
       tb.appendChild(g);
       items.forEach(function(r){
         var tr = document.createElement('tr'); tr.className = 'row-click'; tr.tabIndex = 0;
-        tr.innerHTML = '<td>' + escapeHtml(r.empresa || 'Sem nome') + '</td><td>' + escapeHtml(r.vendedor || '') + '</td><td>' +
-          escapeHtml(r.proximo_passo || '—') + '</td><td>' + escapeHtml(r.proxima_contato ? fmtDay(r.proxima_contato) : '—') + '</td>';
+        tr.innerHTML = '<td data-l="Empresa">' + escapeHtml(r.empresa || 'Sem nome') + '</td><td data-l="Vendedor">' + escapeHtml(r.vendedor || '—') + '</td><td data-l="Próximo passo">' +
+          escapeHtml(r.proximo_passo || '—') + '</td><td data-l="Próx. contato">' + escapeHtml(r.proxima_contato ? fmtDay(r.proxima_contato) : '—') + '</td><td data-l="Valor">' + escapeHtml(r.valor_oportunidade ? brl(r.valor_oportunidade) : '—') + '</td>';
         tr.addEventListener('click', function(){ openLead(r); });
         tr.addEventListener('keydown', function(e){ if (e.key === 'Enter') openLead(r); });
         tb.appendChild(tr);
@@ -1968,7 +1981,7 @@
       return { meta: r.risco_motivo || ('Contato atrasado desde ' + fmtDay(r.proxima_contato)), tag: r.etapa || r.status || 'Rascunho' };
     }, 'Nenhum risco registrado.');
     comList($('comFollow'), follow, function(r){
-      return { meta: diasSem(r) + ' dia(s) sem retorno' + (r.proxima_contato ? ' · próx. contato ' + fmtDay(r.proxima_contato) : '') + (r.vendedor ? ' · ' + r.vendedor : ''), tag: r.status || 'Rascunho' };
+      return { alerta: diasSem(r) >= 7, meta: (diasSem(r) >= 7 ? '⚠ ' : '') + diasSem(r) + ' dia(s) sem retorno' + (r.proxima_contato ? ' · próx. contato ' + fmtDay(r.proxima_contato) : '') + (r.vendedor ? ' · ' + r.vendedor : ''), tag: r.status || 'Rascunho' };
     }, 'Nenhum follow-up pendente.', true);
     comList($('comPend'), abertas.filter(function(r){ return r.pendencia_interna; }), function(r){
       return { meta: r.pendencia_interna + (r.vendedor ? ' · ' + r.vendedor : ''), tag: r.etapa || r.status || 'Rascunho' };
@@ -2054,6 +2067,7 @@
         proxima_contato: d['f-proxima-contato'] || null, tentativas: toIntOrNull(d['f-tentativas']),
         motivo_perda: d['f-motivo-perda'] || null,
         etapa: d['f-etapa'] || null, proximo_passo: (d['f-proximo-passo'] || '').trim() || null,
+        valor_oportunidade: d['f-valor'] === '' || d['f-valor'] == null ? null : Math.max(0, Number(d['f-valor']) || 0),
         risco_motivo: (d['f-risco-motivo'] || '').trim() || null, pendencia_interna: (d['f-pendencia-interna'] || '').trim() || null,
         flag_financeiro: d.flag_financeiro, flag_aderencia: d.flag_aderencia,
         apresentacao_enviada_em: materiaisEnviados.apresentacao, proposta_enviada_em: materiaisEnviados.proposta,
