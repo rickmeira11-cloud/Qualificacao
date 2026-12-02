@@ -2037,6 +2037,23 @@
   window.addEventListener('offline', atualizaOffline);
   if ('serviceWorker' in navigator) { window.addEventListener('load', function(){ navigator.serviceWorker.register('sw.js').catch(function(){}); }); }
 
+  // Campos obrigatórios por situação da ficha (Rascunho exige só empresa e CNPJ).
+  function camposFaltando(){
+    var v = function(id){ return String($(id).value || '').trim(); };
+    var st = $('f-status').value || 'Rascunho', f = [];
+    if (st !== 'Rascunho') {
+      if (!v('f-contato')) f.push(['f-contato', 'Contato']);
+      if (!v('f-contato-telefone') && !v('f-contato-email')) f.push(['f-contato-telefone', 'Telefone ou e-mail']);
+      if (!v('f-canal')) f.push(['f-canal', 'Canal de origem']);
+    }
+    if (st === 'Em andamento' || st === 'Aguardando retorno cliente') {
+      if (!v('f-etapa')) f.push(['f-etapa', 'Etapa']);
+      if (!v('f-proxima-contato')) f.push(['f-proxima-contato', 'Próximo contato (data)']);
+      if (!v('f-proximo-passo')) f.push(['f-proximo-passo', 'Próximo passo']);
+    }
+    if (st === 'Ganha' && !(Number(v('f-valor')) > 0)) f.push(['f-valor', 'Valor da oportunidade']);
+    return f;
+  }
   async function saveLead(){
     if(!$('f-empresa').value.trim()){ setSaveStatus('Informe ao menos o nome da empresa antes de salvar.', true); return false; }
     var stSave = $('f-status').value;
@@ -2056,6 +2073,12 @@
         setSaveStatus('Salvamento cancelado: CNPJ já cadastrado.', true);
         return false;
       }
+    }
+    var falta = camposFaltando();
+    if (falta.length) {
+      var lista = falta.map(function(x){ return x[1]; }).join(', ');
+      if (!currentEditId) { setSaveStatus('Preencha os campos obrigatórios: ' + lista + '.', true); $(falta[0][0]).focus(); return false; }
+      if (!window.confirm('Faltam campos recomendados nesta ficha: ' + lista + '. Salvar mesmo assim?')) { setSaveStatus('Faltam: ' + lista + '.', true); $(falta[0][0]).focus(); return false; }
     }
     if (!currentEditId) {
       var nomeExato = $('f-empresa').value.trim().replace(/[\\%_]/g, '\\$&');
