@@ -666,7 +666,14 @@
             <option value="">Tudo</option>
           </select>
         </div>
-        <div></div><div></div>
+        <div id="comVendWrap" class="hidden">
+          <label for="com-vendedor">Vendedor</label>
+          <select id="com-vendedor"><option value="">Todos</option></select>
+        </div>
+        <div>
+          <label for="com-etapa">Etapa</label>
+          <select id="com-etapa"><option value="">Todas</option><option>Primeiro contato</option><option>Demonstração</option><option>Negociação</option><option>Proposta enviada</option><option>Aguardando assinatura</option></select>
+        </div>
       </div>
       <p class="side-note" id="comStatus" aria-live="polite"></p>
       <div class="row3" id="comKpis"></div>
@@ -897,6 +904,16 @@
   $('comBtn').addEventListener('click', showComView);
   $('dashBtn').addEventListener('click', showDashView);
   $('histBtn').addEventListener('click', showHistoryView);
+
+  function syncEtapaStatus(src){
+    var st = $('f-status').value, et = $('f-etapa');
+    var fechado = st === 'Ganha' || st === 'Perdida' || st === 'Descartada';
+    if (fechado) et.value = '';
+    et.disabled = fechado;
+    if (src === 'etapa' && et.value && st === 'Rascunho') $('f-status').value = 'Em andamento';
+  }
+  $('f-status').addEventListener('change', function(){ syncEtapaStatus('status'); });
+  $('f-etapa').addEventListener('change', function(){ syncEtapaStatus('etapa'); });
 
   $('fichaView').addEventListener('input', function(){ isDirty = true; });
   $('fichaView').addEventListener('change', function(){ isDirty = true; });
@@ -1319,7 +1336,7 @@
   function clearForm(){
     ids.forEach(function(id){ $(id).value = ''; });
     $('f-vendedor').value = firstNameFromEmail(currentLoginEmail);
-    $('f-status').value = 'Rascunho';
+    $('f-status').value = 'Rascunho'; syncEtapaStatus('status');
     crits.forEach(function(c){ document.querySelector('.crit[data-crit="'+c+'"]').value = ''; });
     $('flag-financeiro').checked = false;
     $('flag-aderencia').checked = false;
@@ -1453,7 +1470,7 @@
 
   function openLead(row){
     if (!confirmDiscard()) return;
-    applyFormData(row);
+    applyFormData(row); syncEtapaStatus('status');
     currentEditId = row.id;
     refreshAuditBtn();
     showFichaView();
@@ -1844,7 +1861,7 @@
 
   var ETAPAS = ['Primeiro contato','Demonstração','Negociação','Proposta enviada','Aguardando assinatura'];
   function isoDay(d){ return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0'); }
-  function comList(el, rows, textFn, emptyMsg){
+  function comList(el, rows, textFn, emptyMsg, actions){
     el.innerHTML = '';
     if (!rows.length) { var v = document.createElement('p'); v.className = 'side-note'; v.textContent = emptyMsg; el.appendChild(v); return; }
     rows.forEach(function(r){
@@ -1854,9 +1871,29 @@
         '<div class="hist-meta">' + escapeHtml(t.meta) + '</div></div>' +
         '<div class="hist-right"><span class="hist-pill" style="background:var(--surface-2); color:var(--text-dim);">' + escapeHtml(t.tag) + '</span></div>';
       it.addEventListener('click', function(){ openLead(r); });
-      it.addEventListener('keydown', function(e){ if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openLead(r); } });
+      it.addEventListener('keydown', function(e){ if (e.target === it && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); openLead(r); } });
+      if (actions) {
+        var box = document.createElement('div'); box.className = 'hist-right'; box.style.gap = '6px'; box.style.flexWrap = 'wrap';
+        box.addEventListener('click', function(e){ e.stopPropagation(); });
+        var dt = document.createElement('input'); dt.type = 'date'; dt.style.cssText = 'width:auto; margin:0; padding:5px 6px; font-size:0.8rem;';
+        dt.setAttribute('aria-label', 'Nova data de contato para ' + (r.empresa || 'ficha')); dt.value = r.proxima_contato || '';
+        var b1 = document.createElement('button'); b1.type = 'button'; b1.className = 'copy-btn'; b1.style.margin = '0'; b1.textContent = 'Reagendar';
+        var b2 = document.createElement('button'); b2.type = 'button'; b2.className = 'copy-btn'; b2.style.margin = '0'; b2.textContent = 'Contato feito (+3d)';
+        b1.addEventListener('click', function(){ if (dt.value) quickUpdate(r, { proxima_contato: dt.value }, [b1, b2]); });
+        b2.addEventListener('click', function(){
+          var d = new Date(); d.setDate(d.getDate() + 3);
+          quickUpdate(r, { proxima_contato: isoDay(d), tentativas: (r.tentativas || 0) + 1 }, [b1, b2]);
+        });
+        box.appendChild(dt); box.appendChild(b1); box.appendChild(b2); it.appendChild(box);
+      }
       el.appendChild(it);
     });
+  }
+  async function quickUpdate(r, patch, btns){
+    btns.forEach(function(b){ b.disabled = true; });
+    var res = await sb.from('leads').update(patch).eq('id', r.id);
+    if (res.error) { console.error(res.error); $('comStatus').textContent = 'Não foi possível atualizar a ficha agora.'; btns.forEach(function(b){ b.disabled = false; }); return; }
+    loadCom();
   }
   async function loadCom(){
     var st = $('comStatus'); st.textContent = 'Carregando...';
@@ -1864,6 +1901,16 @@
     if (res.error) { console.error(res.error); st.textContent = 'Não foi possível carregar o dashboard agora.'; return; }
     st.textContent = '';
     var all = res.data || [];
+    if (isGestor) {
+      var vs = $('com-vendedor'), cur = vs.value;
+      var nomes = Array.from(new Set(all.map(function(r){ return r.vendedor; }).filter(Boolean))).sort();
+      vs.innerHTML = '<option value="">Todos</option>';
+      nomes.forEach(function(n){ var o = document.createElement('option'); o.value = n; o.textContent = n; vs.appendChild(o); });
+      vs.value = nomes.indexOf(cur) >= 0 ? cur : '';
+    }
+    $('comVendWrap').classList.toggle('hidden', !isGestor);
+    var fv = isGestor ? $('com-vendedor').value : '', fe = $('com-etapa').value;
+    all = all.filter(function(r){ return (!fv || r.vendedor === fv) && (!fe || r.etapa === fe); });
     var dias = parseInt($('com-periodo').value, 10);
     var hojeD = new Date(); hojeD.setHours(0,0,0,0);
     var hoje = isoDay(hojeD);
@@ -1922,7 +1969,7 @@
     }, 'Nenhum risco registrado.');
     comList($('comFollow'), follow, function(r){
       return { meta: diasSem(r) + ' dia(s) sem retorno' + (r.proxima_contato ? ' · próx. contato ' + fmtDay(r.proxima_contato) : '') + (r.vendedor ? ' · ' + r.vendedor : ''), tag: r.status || 'Rascunho' };
-    }, 'Nenhum follow-up pendente.');
+    }, 'Nenhum follow-up pendente.', true);
     comList($('comPend'), abertas.filter(function(r){ return r.pendencia_interna; }), function(r){
       return { meta: r.pendencia_interna + (r.vendedor ? ' · ' + r.vendedor : ''), tag: r.etapa || r.status || 'Rascunho' };
     }, 'Nenhuma pendência interna.');
@@ -1933,6 +1980,8 @@
     }, 'Nada agendado nos próximos 14 dias.');
   }
   $('com-periodo').addEventListener('change', loadCom);
+  $('com-vendedor').addEventListener('change', loadCom);
+  $('com-etapa').addEventListener('change', loadCom);
 
   var KANBAN_STATUSES = ['Rascunho','Em andamento','Aguardando retorno cliente','Em nutrição'];
   async function loadKanban(){
