@@ -127,6 +127,16 @@
   $('dashBtn').addEventListener('click', function(){ location.hash = '#/' + ROTAS.dash; });
   $('histBtn').addEventListener('click', function(){ location.hash = '#/' + ROTAS.hist; });
 
+  function syncEtapaStatus(src){
+    var st = $('f-status').value, et = $('f-etapa');
+    var fechado = st === 'Ganha' || st === 'Perdida' || st === 'Descartada';
+    if (fechado) et.value = '';
+    et.disabled = fechado;
+    if (src === 'etapa' && et.value && st === 'Rascunho') $('f-status').value = 'Em andamento';
+  }
+  $('f-status').addEventListener('change', function(){ syncEtapaStatus('status'); });
+  $('f-etapa').addEventListener('change', function(){ syncEtapaStatus('etapa'); });
+
   $('fichaView').addEventListener('input', function(){ isDirty = true; });
   $('fichaView').addEventListener('change', function(){ isDirty = true; });
 
