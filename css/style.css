@@ -225,3 +225,34 @@ body.nav-collapsed .main-col{ margin-left:0; }
   body.nav-open .sidebar{ transform:none; }
   body.nav-open .side-backdrop{ display:block; position:fixed; inset:0; background:rgba(0,0,0,.45); z-index:34; }
 }
+
+/* ===== Repaginação: dashboards ===== */
+#dashView.wrap,#comView.wrap,#hojeView.wrap{ max-width:1320px; }
+.grid2{ display:grid; grid-template-columns:1fr 1fr; gap:16px; align-items:start; }
+.grid2 > .card{ margin-bottom:0; min-width:0; }
+.grid2{ margin-bottom:16px; }
+@media (max-width:1000px){ .grid2{ grid-template-columns:1fr; } }
+.toolbar.card{ display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:12px; padding:14px 16px; }
+.toolbar.card label{ font-size:0.72rem; text-transform:uppercase; letter-spacing:.05em; color:var(--text-dim); }
+.kpi-grid{ display:grid; grid-template-columns:repeat(auto-fit,minmax(190px,1fr)); gap:14px; margin:4px 0 18px; }
+.kpi-grid .kpi{ background:var(--surface); border:1px solid var(--border); border-top:3px solid var(--accent); border-radius:12px; padding:16px 16px 14px; margin:0; box-shadow:0 1px 2px rgba(28,23,34,.05); display:flex; flex-direction:column; gap:6px; }
+.kpi-grid .kpi:nth-child(5n+2){ border-top-color:var(--good); }
+.kpi-grid .kpi:nth-child(5n+3){ border-top-color:var(--warn); }
+.kpi-grid .kpi:nth-child(5n+4){ border-top-color:#2f6fb0; }
+.kpi-grid .kpi:nth-child(5n){ border-top-color:var(--bad); }
+.kpi-grid .kpi b{ font-size:1.9rem; line-height:1.1; display:flex; align-items:baseline; flex-wrap:wrap; gap:8px; }
+.kpi-grid .kpi b span{ font-size:0.72rem; font-weight:700; padding:2px 8px; border-radius:999px; background:var(--surface-2); font-family:var(--font-body,inherit); }
+.kpi-grid .kpi > span{ font-size:0.8rem; line-height:1.35; color:var(--text-dim); }
+#dashView .card h2,#comView .card h2,#hojeView .card h2{ font-size:1rem; padding-bottom:10px; margin-bottom:10px; border-bottom:1px solid var(--border); }
+#dashView .card,#comView .card,#hojeView .card{ border-radius:14px; box-shadow:0 1px 2px rgba(28,23,34,.05); }
+.bar-track{ height:14px; border-radius:7px; }
+.bar-fill{ border-radius:7px; }
+.bar-row:hover .bar-label{ color:var(--accent); }
+.kanban-col{ border:1px solid var(--border); }
+.kanban-col h3{ border-bottom:2px solid var(--accent); padding-bottom:6px; }
+.kanban-card{ box-shadow:0 1px 2px rgba(28,23,34,.06); }
+.tbl tbody tr:hover{ background:var(--accent-bg); }
+.hist-item{ flex-wrap:wrap; }
+.hist-right{ flex-wrap:wrap; max-width:100%; }
+.grid2{ align-items:stretch; }
+.grid2 > .card{ margin:0 !important; }

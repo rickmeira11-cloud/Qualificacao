@@ -115,7 +115,7 @@
   var TITULOS = { hoje:['Visão geral','Hoje'], dash:['Visão geral','Painel'], ficha:['Leads','Nova Ficha'], hist:['Leads','Histórico de Fichas'], com:['Comercial','Dashboard Comercial'] };
   function showView(which){
     currentView = which;
-    $('viewEyebrow').textContent = TITULOS[which][0] + ' › ' + TITULOS[which][1];
+    $('viewEyebrow').textContent = TITULOS[which][0];
     $('viewTitle').textContent = TITULOS[which][1];
     document.title = TITULOS[which][1] + ' · Qualificação de Leads';
     document.body.classList.remove('nav-open');

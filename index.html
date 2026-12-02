@@ -470,10 +470,7 @@
   </div>
 
   <div class="wrap hidden" id="dashView">
-    <div class="card">
-      <h2>Resumo do período</h2>
-      <div class="row3">
-        <div>
+    <div class="toolbar card"><div>
           <label for="dash-periodo">Período</label>
           <select id="dash-periodo">
             <option value="30">Últimos 30 dias</option>
@@ -481,41 +478,47 @@
             <option value="365">Últimos 12 meses</option>
             <option value="">Tudo</option>
           </select>
-        </div>
-        <div></div><div></div>
-      </div>
-      <p class="side-note" id="dashStatus" aria-live="polite"></p>
-      <div class="row3" id="dashKpis"></div>
+        </div></div>
+    <p class="side-note" id="dashStatus" aria-live="polite"></p>
+    <div class="kpi-grid" id="dashKpis"></div>
+    <div class="grid2">
+      <div class="card"><h2>Por classificação</h2><div id="dashClass"></div></div>
+      <div class="card"><h2>Por status</h2><div id="dashStatusBars"></div></div>
     </div>
-    <div class="card"><h2>Por classificação</h2><div id="dashClass"></div></div>
-    <div class="card"><h2>Por status</h2><div id="dashStatusBars"></div></div>
-    <div class="card"><h2>Por canal de origem</h2><div id="dashCanal"></div></div>
-    <div class="card"><h2>Taxa de ganho por classificação</h2><p class="side-note">Entre fichas fechadas (Ganha/Perdida). Mostra se a pontuação separa quem fecha de quem não fecha.</p><div id="dashClassWin"></div></div>
-    <div class="card"><h2>Taxa de ganho por canal</h2><p class="side-note">Entre fichas fechadas (Ganha/Perdida) de cada canal.</p><div id="dashCanalWin"></div></div>
-    <div class="card"><h2>Concorrentes nas perdas</h2><p class="side-note">Fichas Perdida/Descartada com concorrente informado.</p><div id="dashConcorrentes"></div></div>
-    <div class="card"><h2>Principais motivos de perda</h2><p class="side-note">Fichas Perdida/Descartada com motivo registrado.</p><div id="dashMotivoPerda"></div></div>
-    <div class="card"><h2>Por porte</h2><p class="side-note">Estimado por faturamento anual (faixa) e, na falta, pelo nº de usuários previstos.</p><div id="dashPorte"></div></div>
-    <div class="card hidden" id="dashVendCard"><h2>Por vendedor</h2><div id="dashVend"></div></div>
-    <div class="card hidden" id="dashVendWinCard"><h2>Taxa de ganho por vendedor</h2><p class="side-note">Entre fichas fechadas (Ganha/Perdida) de cada vendedor.</p><div id="dashVendWin"></div></div>
+    <div class="grid2">
+      <div class="card"><h2>Por canal de origem</h2><div id="dashCanal"></div></div>
+      <div class="card"><h2>Por porte</h2><p class="side-note">Estimado por faturamento anual (faixa) e, na falta, pelo nº de usuários previstos.</p><div id="dashPorte"></div></div>
+    </div>
+    <div class="grid2">
+      <div class="card"><h2>Taxa de ganho por classificação</h2><p class="side-note">Entre fichas fechadas (Ganha/Perdida). Mostra se a pontuação separa quem fecha de quem não fecha.</p><div id="dashClassWin"></div></div>
+      <div class="card"><h2>Taxa de ganho por canal</h2><p class="side-note">Entre fichas fechadas (Ganha/Perdida) de cada canal.</p><div id="dashCanalWin"></div></div>
+    </div>
+    <div class="grid2">
+      <div class="card"><h2>Concorrentes nas perdas</h2><p class="side-note">Fichas Perdida/Descartada com concorrente informado.</p><div id="dashConcorrentes"></div></div>
+      <div class="card"><h2>Principais motivos de perda</h2><p class="side-note">Fichas Perdida/Descartada com motivo registrado.</p><div id="dashMotivoPerda"></div></div>
+    </div>
+    <div class="grid2">
+      <div class="card hidden" id="dashVendCard"><h2>Por vendedor</h2><div id="dashVend"></div></div>
+      <div class="card hidden" id="dashVendWinCard"><h2>Taxa de ganho por vendedor</h2><p class="side-note">Entre fichas fechadas (Ganha/Perdida) de cada vendedor.</p><div id="dashVendWin"></div></div>
+    </div>
   </div>
 
   <div class="wrap hidden" id="hojeView">
-    <div class="card">
-      <h2>Resumo do dia</h2>
-      <p class="side-note" id="hojeStatus" aria-live="polite"></p>
-      <div class="row3" id="hojeKpis"></div>
-    </div>
+    <p class="side-note" id="hojeStatus" aria-live="polite"></p>
+    <div class="kpi-grid" id="hojeKpis"></div>
     <div class="card"><h2>Contatos de hoje e atrasados</h2><p class="side-note">Registre o contato para anotar a conversa e agendar o próximo.</p><div id="hojeAgora"></div></div>
-    <div class="card"><h2>Pendências internas</h2><p class="side-note">Itens que dependem de você.</p><div id="hojePend"></div></div>
-    <div class="card"><h2>Riscos</h2><div id="hojeRiscos"></div></div>
-    <div class="card"><h2>Dados faltando na ficha</h2><p class="side-note">Fichas em aberto sem etapa, próximo passo ou próximo contato.</p><div id="hojeFalta"></div></div>
-    <div class="card"><h2>Sem próximo contato agendado</h2><p class="side-note">Fichas em aberto sem data. Defina uma data para não esquecer.</p><div id="hojeSemAgenda"></div></div>
+    <div class="grid2">
+      <div class="card"><h2>Pendências internas</h2><p class="side-note">Itens que dependem de você.</p><div id="hojePend"></div></div>
+      <div class="card"><h2>Riscos</h2><div id="hojeRiscos"></div></div>
+    </div>
+    <div class="grid2">
+      <div class="card"><h2>Dados faltando na ficha</h2><p class="side-note">Fichas em aberto sem etapa, próximo passo ou próximo contato.</p><div id="hojeFalta"></div></div>
+      <div class="card"><h2>Sem próximo contato agendado</h2><p class="side-note">Fichas em aberto sem data. Defina uma data para não esquecer.</p><div id="hojeSemAgenda"></div></div>
+    </div>
   </div>
 
   <div class="wrap hidden" id="comView">
-    <div class="card">
-      <h2>Resumo comercial</h2>
-      <div class="row3">
+    <div class="toolbar card">
         <div>
           <label for="com-periodo">Período (KPIs)</label>
           <select id="com-periodo">
@@ -534,16 +537,21 @@
           <select id="com-etapa"><option value="">Todas</option><option>Primeiro contato</option><option>Demonstração</option><option>Negociação</option><option>Proposta enviada</option><option>Aguardando assinatura</option></select>
         </div>
       </div>
-      <p class="side-note" id="comStatus" aria-live="polite"></p>
-      <div class="row3" id="comKpis"></div>
-    </div>
+    <p class="side-note" id="comStatus" aria-live="polite"></p>
+    <div class="kpi-grid" id="comKpis"></div>
     <div class="card"><h2>Pipeline por etapa</h2><p class="side-note">Fichas em aberto. Clique em uma linha para abrir.</p><button class="copy-btn" id="comExportBtn" type="button" style="margin:0 0 10px;">Exportar pipeline (CSV)</button><div class="tbl-wrap" id="comPipeline"></div></div>
-    <div class="card"><h2>Previsão de receita</h2><p class="side-note">Valor em aberto ponderado pela probabilidade de cada etapa. Fichas sem etapa ou sem valor não entram.</p><div class="tbl-wrap" id="comPrevisao"></div><p class="side-note" id="comPrevisaoMsg" aria-live="polite"></p></div>
-    <div class="card"><h2>Meta do mês</h2><p class="side-note">Ganho = valor das fichas Ganha atualizadas neste mês.</p><div id="comMeta"></div><p class="side-note" id="comMetaMsg" aria-live="polite"></p></div>
-    <div class="card"><h2>Riscos</h2><p class="side-note">Risco registrado na ficha ou contato atrasado.</p><div id="comRiscos"></div></div>
-    <div class="card"><h2>Follow-ups pendentes</h2><p class="side-note">Contato vencido ou aguardando retorno do cliente; dias desde a última atualização.</p><div id="comFollow"></div></div>
-    <div class="card"><h2>Pendências internas</h2><p class="side-note">Itens que dependem do vendedor.</p><div id="comPend"></div></div>
-    <div class="card"><h2>Agenda dos próximos 14 dias</h2><div id="comAgenda"></div></div>
+    <div class="grid2">
+      <div class="card"><h2>Previsão de receita</h2><p class="side-note">Valor em aberto ponderado pela probabilidade de cada etapa. Fichas sem etapa ou sem valor não entram.</p><div class="tbl-wrap" id="comPrevisao"></div><p class="side-note" id="comPrevisaoMsg" aria-live="polite"></p></div>
+      <div class="card"><h2>Meta do mês</h2><p class="side-note">Ganho = valor das fichas Ganha atualizadas neste mês.</p><div id="comMeta"></div><p class="side-note" id="comMetaMsg" aria-live="polite"></p></div>
+    </div>
+    <div class="grid2">
+      <div class="card"><h2>Riscos</h2><p class="side-note">Risco registrado na ficha ou contato atrasado.</p><div id="comRiscos"></div></div>
+      <div class="card"><h2>Follow-ups pendentes</h2><p class="side-note">Contato vencido ou aguardando retorno do cliente; dias desde a última atualização.</p><div id="comFollow"></div></div>
+    </div>
+    <div class="grid2">
+      <div class="card"><h2>Pendências internas</h2><p class="side-note">Itens que dependem do vendedor.</p><div id="comPend"></div></div>
+      <div class="card"><h2>Agenda dos próximos 14 dias</h2><div id="comAgenda"></div></div>
+    </div>
     <div class="card">
       <h2>Leads frios</h2>
       <p class="side-note" id="leadsFriosDiasLabel">Fichas em aberto sem atualização além do limite por porte. Clique para abrir.</p>
