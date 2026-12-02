@@ -332,3 +332,6 @@ input:focus, select:focus, textarea:focus{ box-shadow:0 0 0 3px var(--accent-bg)
 .gsearch-res .hist-item{ border:none; border-radius:8px; padding:8px 10px; margin:0; }
 .gsearch-res .hist-item:hover{ background:var(--accent-bg); }
 @media (max-width:700px){ .gsearch{ width:auto; flex:1; min-width:0; } .topbar > div:nth-child(2){ display:none; } }
+
+.offline-bar{ background:var(--warn-bg); color:var(--warn); font-size:0.82rem; font-weight:600; text-align:center; padding:6px 12px; position:sticky; top:0; z-index:21; }
+.offline-bar:not(.hidden) + .topbar{ top:30px; }

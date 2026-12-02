@@ -86,7 +86,7 @@
     isGestor = !!meta && meta.role === 'gestor';
     $('hfDelWrap').classList.toggle('hidden', !isGestor);
     refreshAuditBtn();
-    atualizaBtnAvisos(); iniciarAvisos();
+    atualizaBtnAvisos(); iniciarAvisos(); atualizaOffline(); enviaFila();
     computeAndRender();
     route();
     subscribeHistory();
@@ -1952,6 +1952,35 @@
 
   $('newBtn').addEventListener('click', function(){ if (!confirmDiscard()) return; clearForm(); setSaveStatus('Ficha em branco pronta para um novo lead.'); });
 
+  // Modo offline: fichas novas ficam numa fila local e são enviadas quando o sinal volta.
+  var FILA_KEY = 'filaOffline';
+  function lerFila(){ try { return JSON.parse(localStorage.getItem(FILA_KEY) || '[]'); } catch(e) { return []; } }
+  function gravaFila(f){ try { localStorage.setItem(FILA_KEY, JSON.stringify(f)); } catch(e) {} }
+  function enfileira(rec){ var f = lerFila(); f.push(rec); gravaFila(f); }
+  function ehErroRede(err){ return !err.code && !err.status && /fetch|network|failed|load/i.test(String(err.message || '')) || err.status === 0; }
+  function atualizaOffline(){
+    var bar = $('offlineBar'); if (!bar) return;
+    var n = lerFila().length, off = navigator.onLine === false;
+    bar.classList.toggle('hidden', !off && !n);
+    bar.textContent = (off ? 'Sem conexão. ' : '') + (n ? n + ' ficha(s) aguardando envio.' : 'Você pode preencher novas fichas; elas serão enviadas quando o sinal voltar.');
+  }
+  var enviando = false;
+  async function enviaFila(){
+    if (enviando || navigator.onLine === false) return;
+    var f = lerFila(); if (!f.length) { atualizaOffline(); return; }
+    enviando = true;
+    var restantes = [], enviadas = 0;
+    for (var i = 0; i < f.length; i++) {
+      var r = await sb.from('leads').insert(f[i]);
+      if (r.error) restantes.push(f[i]); else enviadas++;
+    }
+    gravaFila(restantes); enviando = false; atualizaOffline();
+    if (enviadas) { setSaveStatus(enviadas + ' ficha(s) guardada(s) offline foram enviadas.'); try { loadAgenda(); } catch(e) {} }
+  }
+  window.addEventListener('online', function(){ atualizaOffline(); enviaFila(); });
+  window.addEventListener('offline', atualizaOffline);
+  if ('serviceWorker' in navigator) { window.addEventListener('load', function(){ navigator.serviceWorker.register('sw.js').catch(function(){}); }); }
+
   async function saveLead(){
     if(!$('f-empresa').value.trim()){ setSaveStatus('Informe ao menos o nome da empresa antes de salvar.', true); return false; }
     var stSave = $('f-status').value;
@@ -2019,9 +2048,11 @@
       if (currentEditId) {
         query = sb.from('leads').update(record).eq('id', currentEditId).select().single();
       } else {
+        if (navigator.onLine === false) { enfileira(record); isDirty = false; setSaveStatus('Sem conexão: ficha de "' + d['f-empresa'] + '" guardada no aparelho e será enviada quando o sinal voltar.'); atualizaOffline(); return true; }
         query = sb.from('leads').insert(record).select().single();
       }
       var { data, error } = await query;
+      if (error && !currentEditId && ehErroRede(error)) { enfileira(record); isDirty = false; setSaveStatus('Sem conexão: ficha de "' + d['f-empresa'] + '" guardada no aparelho e será enviada quando o sinal voltar.'); atualizaOffline(); return true; }
       if (error) throw error;
       currentEditId = data.id;
       refreshAuditBtn();
