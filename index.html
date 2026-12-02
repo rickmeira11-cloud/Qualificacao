@@ -290,7 +290,7 @@
         <div class="row2">
           <div><label for="f-tentativas">Nº de tentativas de contato</label><input type="number" min="0" id="f-tentativas" placeholder="Ex: 2"></div>
           <div>
-            <label for="f-motivo-perda">Motivo (se perdida/descartada)</label>
+            <label for="f-motivo-perda">Motivo (obrigatório se perdida/descartada)</label>
             <select id="f-motivo-perda">
               <option value="">—</option>
               <option>Preço</option>
@@ -303,6 +303,7 @@
             </select>
           </div>
         </div>
+        <div><label for="f-concorrente">Concorrente (se perdeu para concorrente)</label><input type="text" id="f-concorrente" maxlength="120" placeholder="Ex: TOTVS, Senior, sistema próprio"></div>
         <div class="row2">
           <div>
             <label for="f-etapa">Etapa do pipeline</label>
@@ -485,6 +486,7 @@
     <div class="card"><h2>Por canal de origem</h2><div id="dashCanal"></div></div>
     <div class="card"><h2>Taxa de ganho por classificação</h2><p class="side-note">Entre fichas fechadas (Ganha/Perdida). Mostra se a pontuação separa quem fecha de quem não fecha.</p><div id="dashClassWin"></div></div>
     <div class="card"><h2>Taxa de ganho por canal</h2><p class="side-note">Entre fichas fechadas (Ganha/Perdida) de cada canal.</p><div id="dashCanalWin"></div></div>
+    <div class="card"><h2>Concorrentes nas perdas</h2><p class="side-note">Fichas Perdida/Descartada com concorrente informado.</p><div id="dashConcorrentes"></div></div>
     <div class="card"><h2>Principais motivos de perda</h2><p class="side-note">Fichas Perdida/Descartada com motivo registrado.</p><div id="dashMotivoPerda"></div></div>
     <div class="card"><h2>Por porte</h2><p class="side-note">Estimado por faturamento anual (faixa) e, na falta, pelo nº de usuários previstos.</p><div id="dashPorte"></div></div>
     <div class="card hidden" id="dashVendCard"><h2>Por vendedor</h2><div id="dashVend"></div></div>
@@ -500,6 +502,7 @@
     <div class="card"><h2>Contatos de hoje e atrasados</h2><p class="side-note">Registre o contato para anotar a conversa e agendar o próximo.</p><div id="hojeAgora"></div></div>
     <div class="card"><h2>Pendências internas</h2><p class="side-note">Itens que dependem de você.</p><div id="hojePend"></div></div>
     <div class="card"><h2>Riscos</h2><div id="hojeRiscos"></div></div>
+    <div class="card"><h2>Dados faltando na ficha</h2><p class="side-note">Fichas em aberto sem etapa, próximo passo ou próximo contato.</p><div id="hojeFalta"></div></div>
     <div class="card"><h2>Sem próximo contato agendado</h2><p class="side-note">Fichas em aberto sem data. Defina uma data para não esquecer.</p><div id="hojeSemAgenda"></div></div>
   </div>
 
@@ -528,7 +531,7 @@
       <p class="side-note" id="comStatus" aria-live="polite"></p>
       <div class="row3" id="comKpis"></div>
     </div>
-    <div class="card"><h2>Pipeline por etapa</h2><p class="side-note">Fichas em aberto. Clique em uma linha para abrir.</p><div class="tbl-wrap" id="comPipeline"></div></div>
+    <div class="card"><h2>Pipeline por etapa</h2><p class="side-note">Fichas em aberto. Clique em uma linha para abrir.</p><button class="copy-btn" id="comExportBtn" type="button" style="margin:0 0 10px;">Exportar pipeline (CSV)</button><div class="tbl-wrap" id="comPipeline"></div></div>
     <div class="card"><h2>Riscos</h2><p class="side-note">Risco registrado na ficha ou contato atrasado.</p><div id="comRiscos"></div></div>
     <div class="card"><h2>Follow-ups pendentes</h2><p class="side-note">Contato vencido ou aguardando retorno do cliente; dias desde a última atualização.</p><div id="comFollow"></div></div>
     <div class="card"><h2>Pendências internas</h2><p class="side-note">Itens que dependem do vendedor.</p><div id="comPend"></div></div>

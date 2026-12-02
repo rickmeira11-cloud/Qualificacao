@@ -6,7 +6,7 @@
   var sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
   var ids = ['f-empresa','f-contato','f-contato-email','f-contato-telefone','f-canal','f-cargo','f-cidade','f-uf','f-perfil-contato','f-segmento','f-erp','f-produto','f-timeline','f-concorrencia',
-    'f-faturamento','f-num-usuarios','f-sazonalidade','f-stack','f-obs','f-obs-sucessao','f-status','f-proxima-contato','f-tentativas','f-motivo-perda','f-etapa','f-proximo-passo','f-risco-motivo','f-pendencia-interna','f-valor'];
+    'f-faturamento','f-num-usuarios','f-sazonalidade','f-stack','f-obs','f-obs-sucessao','f-status','f-proxima-contato','f-tentativas','f-motivo-perda','f-etapa','f-proximo-passo','f-risco-motivo','f-pendencia-interna','f-valor','f-concorrente'];
   var crits = ['perfil','complexidade','dor','momento','decisor','investimento','maturidade','porte'];
   var CUT_A = 33, CUT_B = 23;
   var PRECO = { implantacao:'R$200 mil', mensal:'R$6 mil', acessos:10 };
@@ -442,7 +442,7 @@
     'f-faturamento':'faturamento_faixa', 'f-num-usuarios':'num_usuarios', 'f-sazonalidade':'sazonalidade',
     'f-stack':'stack_atual', 'f-obs':'obs', 'f-obs-sucessao':'obs_sucessao', 'f-status':'status',
     'f-proxima-contato':'proxima_contato', 'f-tentativas':'tentativas', 'f-motivo-perda':'motivo_perda',
-    'f-etapa':'etapa', 'f-proximo-passo':'proximo_passo', 'f-risco-motivo':'risco_motivo', 'f-pendencia-interna':'pendencia_interna', 'f-valor':'valor_oportunidade'
+    'f-etapa':'etapa', 'f-proximo-passo':'proximo_passo', 'f-risco-motivo':'risco_motivo', 'f-pendencia-interna':'pendencia_interna', 'f-valor':'valor_oportunidade', 'f-concorrente':'concorrente'
   };
 
   // Porte estimado: por faturamento anual (faixa) e, na falta, pelo nº de usuários previstos.
@@ -895,6 +895,12 @@
         ['Sem aderência técnica', function(r){ return sim(r.flag_aderencia); }],
         ['Apresentação enviada', function(r){ return r.apresentacao_enviada_em ? fmtDateTime(r.apresentacao_enviada_em) : 'Não'; }],
         ['Proposta enviada', function(r){ return r.proposta_enviada_em ? fmtDateTime(r.proposta_enviada_em) : 'Não'; }],
+        ['Etapa', function(r){ return r.etapa; }],
+        ['Próximo passo', function(r){ return r.proximo_passo; }],
+        ['Valor da oportunidade (R$)', function(r){ return r.valor_oportunidade != null ? Number(r.valor_oportunidade) : ''; }],
+        ['Risco', function(r){ return r.risco_motivo; }],
+        ['Pendência interna', function(r){ return r.pendencia_interna; }],
+        ['Concorrente', function(r){ return r.concorrente; }],
         ['Observações comerciais', function(r){ return r.obs; }],
         ['Risco de sucessão/família', function(r){ return r.obs_sucessao; }],
         ['Respostas do roteiro', function(r){ return flattenRoteiro(r.roteiro_respostas); }]
@@ -996,7 +1002,7 @@
     var seq = ++dashSeq;
     var dias = $('dash-periodo').value;
     $('dashStatus').textContent = 'Carregando...';
-    var q = sb.from('leads').select('vendedor,classificacao,status,total,canal,created_at,updated_at,faturamento_faixa,num_usuarios,motivo_perda,proxima_contato').is('deleted_at', null).limit(5000);
+    var q = sb.from('leads').select('vendedor,classificacao,status,total,canal,created_at,updated_at,faturamento_faixa,num_usuarios,motivo_perda,concorrente,proxima_contato').is('deleted_at', null).limit(5000);
     if (dias) q = q.gte('created_at', new Date(Date.now() - parseInt(dias, 10) * 86400000).toISOString());
     var riscoQ = sb.from('leads').select('id', { count:'exact', head:true }).is('deleted_at', null)
       .not('status', 'in', '(Ganha,Perdida,Descartada)').is('proxima_contato', null);
@@ -1015,7 +1021,7 @@
     if (res.error) { console.error(res.error); $('dashStatus').textContent = 'Não foi possível carregar o painel agora.'; return; }
     var rows = res.data || [];
     $('dashStatus').textContent = rows.length >= 5000 ? 'Mostrando as 5000 fichas mais recentes do período.' : '';
-    var cls = { A:0, B:0, C:0, I:0 }, clsFechadas = {}, st = {}, vend = {}, vendFechadas = {}, canal = {}, canalFechadas = {}, porte = {}, motivo = {}, soma = 0, ciclos = [];
+    var concorr = {}, cls = { A:0, B:0, C:0, I:0 }, clsFechadas = {}, st = {}, vend = {}, vendFechadas = {}, canal = {}, canalFechadas = {}, porte = {}, motivo = {}, soma = 0, ciclos = [];
     rows.forEach(function(r){
       if (cls[r.classificacao] != null) cls[r.classificacao]++;
       var k = r.status || 'Rascunho'; st[k] = (st[k] || 0) + 1;
@@ -1034,6 +1040,9 @@
         if (!canalFechadas[c]) canalFechadas[c] = { ganhas:0, total:0 };
         canalFechadas[c].total++;
         if (r.status === 'Ganha') canalFechadas[c].ganhas++;
+      }
+      if ((r.status === 'Perdida' || r.status === 'Descartada') && r.concorrente) {
+        var cn = r.concorrente.trim(); concorr[cn] = (concorr[cn] || 0) + 1;
       }
       if ((r.status === 'Perdida' || r.status === 'Descartada') && r.motivo_perda) {
         motivo[r.motivo_perda] = (motivo[r.motivo_perda] || 0) + 1;
@@ -1082,6 +1091,9 @@
     var motivoOrdenado = Object.keys(motivo).sort(function(a, b){ return motivo[b] - motivo[a]; });
     renderBars($('dashMotivoPerda'), motivoOrdenado.map(function(m){ return { label:m, value:motivo[m], cls:'C' }; }));
     if (!motivoOrdenado.length) $('dashMotivoPerda').textContent = 'Sem motivo registrado no período.';
+    var concOrd = Object.keys(concorr).sort(function(a, b){ return concorr[b] - concorr[a]; });
+    renderBars($('dashConcorrentes'), concOrd.map(function(k){ return { label:k, value:concorr[k], cls:'C' }; }));
+    if (!concOrd.length) $('dashConcorrentes').textContent = 'Sem concorrente registrado no período.';
     var porteOrdem = ['Pequeno','Médio','Grande','Não informado'];
     renderBars($('dashPorte'), porteOrdem.filter(function(k){ return porte[k]; }).map(function(k){ return { label:k, value:porte[k] }; }));
     if (isGestor) {
@@ -1131,6 +1143,8 @@
 
   var ETAPAS = ['Primeiro contato','Demonstração','Negociação','Proposta enviada','Aguardando assinatura'];
   function isoDay(d){ return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0'); }
+  function diasEtapa(r){ return Math.max(0, Math.floor((Date.now() - new Date(r.etapa_desde || r.updated_at || r.created_at)) / 86400000)); }
+  var lastComAbertas = [];
   function brl(n){ return Number(n || 0).toLocaleString('pt-BR', { style:'currency', currency:'BRL', maximumFractionDigits:0 }); }
   function comList(el, rows, textFn, emptyMsg, actions){
     el.innerHTML = '';
@@ -1227,6 +1241,13 @@
     }, 'Nenhum contato para hoje. 🎉', true);
     comList($('hojePend'), pend, function(r){ return { meta: r.pendencia_interna + (r.vendedor ? ' · ' + r.vendedor : ''), tag: r.etapa || r.status || 'Rascunho' }; }, 'Nenhuma pendência interna.');
     comList($('hojeRiscos'), riscos, function(r){ return { alerta: true, meta: r.risco_motivo, tag: r.etapa || r.status || 'Rascunho' }; }, 'Nenhum risco registrado.');
+    var falta = abertas.map(function(r){
+      var f = []; if (!r.etapa) f.push('etapa'); if (!r.proximo_passo) f.push('próximo passo'); if (!r.proxima_contato) f.push('próximo contato');
+      return { r:r, f:f };
+    }).filter(function(x){ return x.f.length; });
+    comList($('hojeFalta'), falta.slice(0, 30).map(function(x){ x.r.__falta = x.f; return x.r; }), function(r){
+      return { meta: 'Faltam: ' + r.__falta.join(', ') + (r.vendedor ? ' · ' + r.vendedor : ''), tag: r.etapa || r.status || 'Rascunho' };
+    }, 'Todas as fichas em aberto estão completas.');
     comList($('hojeSemAgenda'), semAgenda.slice(0, 30), function(r){
       return { meta: 'Última atualização ' + fmtDate(r.updated_at || r.created_at) + (r.vendedor ? ' · ' + r.vendedor : ''), tag: r.etapa || r.status || 'Rascunho' };
     }, 'Todas as fichas têm próximo contato.', true);
@@ -1262,6 +1283,7 @@
     var noPeriodo = all.filter(function(r){ return !corte || new Date(r.created_at) >= corte; });
     var FECHADOS = ['Ganha','Perdida','Descartada'];
     var abertas = all.filter(function(r){ return FECHADOS.indexOf(r.status) < 0; });
+    lastComAbertas = abertas;
     var diasSem = function(r){ return Math.max(0, Math.floor((hojeD - new Date(r.updated_at || r.created_at)) / 86400000)); };
     var atrasada = function(r){ return r.proxima_contato && r.proxima_contato < hoje; };
     var riscos = abertas.filter(function(r){ return r.risco_motivo || atrasada(r); });
@@ -1289,19 +1311,19 @@
     // pipeline
     var pw = $('comPipeline'); pw.innerHTML = '';
     var tbl = document.createElement('table'); tbl.className = 'tbl';
-    tbl.innerHTML = '<thead><tr><th>Empresa</th><th>Vendedor</th><th>Próximo passo</th><th>Próx. contato</th><th>Valor</th></tr></thead>';
+    tbl.innerHTML = '<thead><tr><th>Empresa</th><th>Vendedor</th><th>Próximo passo</th><th>Próx. contato</th><th>Valor</th><th>Na etapa</th></tr></thead>';
     var tb = document.createElement('tbody');
     ETAPAS.concat(['']).forEach(function(et){
       var items = abertas.filter(function(r){ return (r.etapa || '') === et; });
       if (!items.length && et === '') return;
       var g = document.createElement('tr'); g.className = 'grp';
       var soma = items.reduce(function(a, r){ return a + (Number(r.valor_oportunidade) || 0); }, 0);
-      g.innerHTML = '<td colspan="5">' + escapeHtml(et || 'Sem etapa definida') + ' (' + items.length + ')' + (soma ? ' · ' + escapeHtml(brl(soma)) : '') + '</td>';
+      g.innerHTML = '<td colspan="6">' + escapeHtml(et || 'Sem etapa definida') + ' (' + items.length + ')' + (soma ? ' · ' + escapeHtml(brl(soma)) : '') + '</td>';
       tb.appendChild(g);
       items.forEach(function(r){
         var tr = document.createElement('tr'); tr.className = 'row-click'; tr.tabIndex = 0;
         tr.innerHTML = '<td data-l="Empresa">' + escapeHtml(r.empresa || 'Sem nome') + '</td><td data-l="Vendedor">' + escapeHtml(r.vendedor || '—') + '</td><td data-l="Próximo passo">' +
-          escapeHtml(r.proximo_passo || '—') + '</td><td data-l="Próx. contato">' + escapeHtml(r.proxima_contato ? fmtDay(r.proxima_contato) : '—') + '</td><td data-l="Valor">' + escapeHtml(r.valor_oportunidade ? brl(r.valor_oportunidade) : '—') + '</td>';
+          escapeHtml(r.proximo_passo || '—') + '</td><td data-l="Próx. contato">' + escapeHtml(r.proxima_contato ? fmtDay(r.proxima_contato) : '—') + '</td><td data-l="Valor">' + escapeHtml(r.valor_oportunidade ? brl(r.valor_oportunidade) : '—') + '</td><td data-l="Na etapa">' + (r.etapa ? escapeHtml((diasEtapa(r) >= 14 ? '⚠ ' : '') + diasEtapa(r) + ' d') : '—') + '</td>';
         tr.addEventListener('click', function(){ openLead(r); });
         tr.addEventListener('keydown', function(e){ if (e.key === 'Enter') openLead(r); });
         tb.appendChild(tr);
@@ -1326,6 +1348,20 @@
     }, 'Nada agendado nos próximos 14 dias.');
   }
   $('com-periodo').addEventListener('change', loadCom);
+  $('comExportBtn').addEventListener('click', function(){
+    var cols = [['Empresa', function(r){ return r.empresa; }], ['Vendedor', function(r){ return r.vendedor; }], ['Etapa', function(r){ return r.etapa; }],
+      ['Próximo passo', function(r){ return r.proximo_passo; }], ['Próximo contato', function(r){ return fmtDay(r.proxima_contato); }],
+      ['Valor (R$)', function(r){ return r.valor_oportunidade != null ? Number(r.valor_oportunidade) : ''; }], ['Dias na etapa', function(r){ return r.etapa ? diasEtapa(r) : ''; }],
+      ['Risco', function(r){ return r.risco_motivo; }], ['Pendência interna', function(r){ return r.pendencia_interna; }],
+      ['Status', function(r){ return r.status; }], ['Classificação', function(r){ return r.classificacao_label; }]];
+    var lines = [cols.map(function(c){ return csvCell(c[0]); }).join(';')];
+    lastComAbertas.forEach(function(r){ lines.push(cols.map(function(c){ return csvCell(c[1](r)); }).join(';')); });
+    var blob = new Blob(['﻿' + lines.join('\r\n')], { type:'text/csv;charset=utf-8' });
+    var a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+    a.download = 'pipeline-' + new Date().toISOString().slice(0,10) + '.csv';
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function(){ URL.revokeObjectURL(a.href); }, 1000);
+  });
   $('com-vendedor').addEventListener('change', loadCom);
   $('com-etapa').addEventListener('change', loadCom);
 
@@ -1373,6 +1409,12 @@
 
   async function saveLead(){
     if(!$('f-empresa').value.trim()){ setSaveStatus('Informe ao menos o nome da empresa antes de salvar.', true); return false; }
+    var stSave = $('f-status').value;
+    if ((stSave === 'Perdida' || stSave === 'Descartada') && !$('f-motivo-perda').value) {
+      setSaveStatus('Informe o motivo da perda/descarte antes de salvar.', true);
+      $('f-motivo-perda').focus();
+      return false;
+    }
     if (!currentEditId) {
       var nomeExato = $('f-empresa').value.trim().replace(/[\\%_]/g, '\\$&');
       var dup = await sb.from('leads').select('id').is('deleted_at', null).ilike('empresa', nomeExato).limit(1);
@@ -1408,6 +1450,8 @@
         total: d.total, classificacao: d.classificacao, classificacao_label: d.classificacao_label
       };
       crits.forEach(function(c){ record['crit_'+c] = d['crit_'+c]; });
+      var concNome = (d['f-concorrente'] || '').trim();
+      if (concNome || currentEditId) record.concorrente = concNome || null;
 
       var query;
       if (currentEditId) {
