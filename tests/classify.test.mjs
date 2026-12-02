@@ -1,9 +1,9 @@
-// Testa as regras de pontuação/classificação do index.html. Rode: node --test tests/classify.test.mjs
+// Testa as regras de pontuação/classificação do js/app.js. Rode: node --test tests/classify.test.mjs
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
-const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+const html = readFileSync(new URL('../js/app.js', import.meta.url), 'utf8');
 const consts = html.match(/var CUT_A = \d+, CUT_B = \d+;/)[0];
 const weights = html.match(/var critWeights = \{[^}]*\};/)[0];
 const fn = html.slice(html.indexOf('function classify('), html.indexOf('function computeAndRender'));

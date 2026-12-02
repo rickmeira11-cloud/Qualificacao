@@ -61,7 +61,7 @@ Deno.serve(async (req) => {
       ${lista('Sem retorno há 7+ dias', semRetorno, (r) => dias(r) + ' dias')}
       ${lista('Riscos', riscos, (r) => r.risco_motivo)}
       ${lista('Pendências internas', pend, (r) => r.pendencia_interna)}
-      <p style="margin-top:22px"><a href="${esc(APP_URL)}" style="background:#6E2E8E;color:#fff;padding:9px 16px;border-radius:8px;text-decoration:none">Abrir Dashboard Comercial</a></p>
+      <p style="margin-top:22px"><a href="${esc(APP_URL)}/#/comercial" style="background:#6E2E8E;color:#fff;padding:9px 16px;border-radius:8px;text-decoration:none">Abrir Dashboard Comercial</a></p>
     </div>`;
 
     const mail = await fetch('https://api.resend.com/emails', {
