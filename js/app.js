@@ -6,7 +6,7 @@
   var sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
   var ids = ['f-empresa','f-contato','f-contato-email','f-contato-telefone','f-canal','f-cargo','f-cidade','f-uf','f-perfil-contato','f-segmento','f-erp','f-produto','f-timeline','f-concorrencia',
-    'f-faturamento','f-num-usuarios','f-sazonalidade','f-stack','f-obs','f-obs-sucessao','f-status','f-proxima-contato','f-tentativas','f-motivo-perda','f-etapa','f-proximo-passo','f-risco-motivo','f-pendencia-interna','f-valor','f-concorrente','f-cnpj','f-links','f-tags'];
+    'f-faturamento','f-num-usuarios','f-sazonalidade','f-stack','f-obs','f-obs-sucessao','f-status','f-proxima-contato','f-tentativas','f-motivo-perda','f-etapa','f-proximo-passo','f-risco-motivo','f-pendencia-interna','f-valor','f-concorrente','f-cnpj','f-links','f-tags','f-cep','f-endereco'];
   var crits = ['perfil','complexidade','dor','momento','decisor','investimento','maturidade','porte'];
   var CUT_A = 33, CUT_B = 23;
   var PRECO = { implantacao:'R$200 mil', mensal:'R$6 mil', acessos:10 };
@@ -472,7 +472,7 @@
     'f-faturamento':'faturamento_faixa', 'f-num-usuarios':'num_usuarios', 'f-sazonalidade':'sazonalidade',
     'f-stack':'stack_atual', 'f-obs':'obs', 'f-obs-sucessao':'obs_sucessao', 'f-status':'status',
     'f-proxima-contato':'proxima_contato', 'f-tentativas':'tentativas', 'f-motivo-perda':'motivo_perda',
-    'f-etapa':'etapa', 'f-proximo-passo':'proximo_passo', 'f-risco-motivo':'risco_motivo', 'f-pendencia-interna':'pendencia_interna', 'f-valor':'valor_oportunidade', 'f-concorrente':'concorrente', 'f-cnpj':'cnpj', 'f-links':'links', 'f-tags':'tags'
+    'f-etapa':'etapa', 'f-proximo-passo':'proximo_passo', 'f-risco-motivo':'risco_motivo', 'f-pendencia-interna':'pendencia_interna', 'f-valor':'valor_oportunidade', 'f-concorrente':'concorrente', 'f-cnpj':'cnpj', 'f-links':'links', 'f-tags':'tags', 'f-cep':'cep', 'f-endereco':'endereco'
   };
 
   // Porte estimado: por faturamento anual (faixa) e, na falta, pelo nº de usuários previstos.
@@ -879,12 +879,13 @@
     var ex = await sb.from('leads').select('empresa,cnpj').is('deleted_at', null).limit(5000);
     var nomes = {}, cnpjs = {};
     (ex.data || []).forEach(function(r){ if (r.empresa) nomes[semAcento(r.empresa)] = 1; if (r.cnpj) cnpjs[r.cnpj] = 1; });
-    var ok = [], dup = 0, inval = 0, vistos = {};
+    var ok = [], dup = 0, inval = 0, semCnpj = 0, vistos = {};
     linhas.slice(1).forEach(function(l){
       var rec = {};
       cab.forEach(function(c, i){ if (c && (l[i] || '').trim()) rec[c] = l[i].trim(); });
       if (!rec.empresa) { inval++; return; }
-      if (rec.cnpj) { rec.cnpj = rec.cnpj.replace(/\D/g, ''); if (!validaCnpj(rec.cnpj)) { delete rec.cnpj; } }
+      rec.cnpj = (rec.cnpj || '').replace(/\D/g, '');
+      if (!validaCnpj(rec.cnpj)) { semCnpj++; return; }
       if (rec.uf) rec.uf = rec.uf.toUpperCase().slice(0, 2);
       if (rec.tags) rec.tags = normTags(rec.tags);
       if (rec.valor_oportunidade) { var v = Number(String(rec.valor_oportunidade).replace(/[^\d,.-]/g, '').replace(/\.(?=\d{3}\b)/g, '').replace(',', '.')); if (isFinite(v) && v >= 0) rec.valor_oportunidade = v; else delete rec.valor_oportunidade; }
@@ -893,7 +894,7 @@
       vistos[nk] = 1; ok.push(rec);
     });
     importPend = ok;
-    $('importResumo').innerHTML = '<p><b>' + ok.length + '</b> ficha(s) novas para importar.<br>' + dup + ' ignorada(s) por já existirem (CNPJ ou nome).<br>' + inval + ' linha(s) sem empresa.</p>';
+    $('importResumo').innerHTML = '<p><b>' + ok.length + '</b> ficha(s) novas para importar.<br>' + dup + ' ignorada(s) por já existirem (CNPJ ou nome).<br>' + inval + ' linha(s) sem empresa.<br>' + semCnpj + ' linha(s) sem CNPJ válido (obrigatório).</p>';
     $('importGo').disabled = !ok.length; $('importGo').textContent = 'Importar ' + ok.length + ' ficha(s)';
   });
   $('importGo').addEventListener('click', async function(){
@@ -1574,6 +1575,49 @@
     showModal($('msgModal'));
   }
   $('msgEtapa').addEventListener('change', function(){ $('msgTexto').value = montaMensagem(this.value, msgRow, firstNameFromEmail(currentLoginEmail)); atualizaMsgLinks(); });
+  // Preenchimento automático por CNPJ (BrasilAPI) e CEP (ViaCEP): dados públicos; só preenche campos vazios.
+  function setSeVazio(id, v){ var el = $(id); if (el && v && !String(el.value).trim()) { el.value = v; } }
+  function titulo(s){ return String(s || '').toLowerCase().replace(/(^|\s)\S/g, function(m){ return m.toUpperCase(); }); }
+  function formataCep(v){ var d = String(v || '').replace(/\D/g, '').slice(0, 8); return d.length > 5 ? d.slice(0, 5) + '-' + d.slice(5) : d; }
+  async function buscaCnpj(){
+    var dig = $('f-cnpj').value.replace(/\D/g, ''), st = $('cnpjStatus');
+    if (!validaCnpj(dig)) { st.textContent = 'Informe um CNPJ válido para buscar os dados.'; return; }
+    st.textContent = 'Buscando dados do CNPJ...';
+    try {
+      var r = await fetch('https://brasilapi.com.br/api/cnpj/v1/' + dig);
+      if (!r.ok) { st.textContent = r.status === 404 ? 'CNPJ não encontrado na base pública.' : 'Não foi possível consultar o CNPJ agora.'; return; }
+      var d = await r.json();
+      setSeVazio('f-empresa', titulo(d.nome_fantasia || d.razao_social));
+      setSeVazio('f-cidade', titulo(d.municipio));
+      if (d.uf && !$('f-uf').value) $('f-uf').value = d.uf;
+      setSeVazio('f-cep', formataCep(d.cep));
+      setSeVazio('f-endereco', [titulo([d.descricao_tipo_de_logradouro, d.logradouro].filter(Boolean).join(' ')), d.numero, titulo(d.bairro)].filter(Boolean).join(', '));
+      setSeVazio('f-contato-telefone', (d.ddd_telefone_1 || '').trim());
+      setSeVazio('f-contato-email', (d.email || '').toLowerCase());
+      setSeVazio('f-segmento', d.cnae_fiscal_descricao || '');
+      st.textContent = 'Dados preenchidos pelo CNPJ' + (d.descricao_situacao_cadastral && d.descricao_situacao_cadastral !== 'ATIVA' ? ' — atenção: situação ' + d.descricao_situacao_cadastral : '') + '. Campos já preenchidos foram mantidos.';
+      isDirty = true;
+    } catch(e) { console.error(e); st.textContent = 'Não foi possível consultar o CNPJ agora.'; }
+  }
+  async function buscaCep(){
+    var dig = $('f-cep').value.replace(/\D/g, ''), st = $('cnpjStatus');
+    if (dig.length !== 8) return;
+    st.textContent = 'Buscando endereço pelo CEP...';
+    try {
+      var r = await fetch('https://viacep.com.br/ws/' + dig + '/json/');
+      var d = await r.json();
+      if (!r.ok || d.erro) { st.textContent = 'CEP não encontrado.'; return; }
+      var end = [d.logradouro, d.bairro].filter(Boolean).join(', ');
+      if (end) $('f-endereco').value = end;
+      if (d.localidade) $('f-cidade').value = d.localidade;
+      if (d.uf) $('f-uf').value = d.uf;
+      st.textContent = 'Endereço preenchido pelo CEP. Complete o número no campo Endereço.'; isDirty = true;
+    } catch(e) { console.error(e); st.textContent = 'Não foi possível consultar o CEP agora.'; }
+  }
+  $('cnpjBuscaBtn').addEventListener('click', buscaCnpj);
+  $('f-cnpj').addEventListener('blur', function(){ if (validaCnpj(this.value.replace(/\D/g, '')) && !$('f-empresa').value.trim()) buscaCnpj(); });
+  $('f-cep').addEventListener('input', function(){ this.value = formataCep(this.value); if (this.value.replace(/\D/g, '').length === 8) buscaCep(); });
+
   $('f-cnpj').addEventListener('blur', function(){ this.value = formataCnpj(this.value); });
   $('msgTexto').addEventListener('input', atualizaMsgLinks);
   $('msgFechar').addEventListener('click', function(){ hideModal($('msgModal')); });
@@ -1990,6 +2034,7 @@
       return false;
     }
     var cnpjDig = $('f-cnpj').value.replace(/\D/g, '');
+    if (!cnpjDig) { setSaveStatus('Informe o CNPJ da empresa antes de salvar.', true); $('f-cnpj').focus(); return false; }
     if (cnpjDig) {
       if (!validaCnpj(cnpjDig)) { setSaveStatus('CNPJ inválido. Confira os 14 dígitos.', true); $('f-cnpj').focus(); return false; }
       var dupC = sb.from('leads').select('id,empresa').is('deleted_at', null).eq('cnpj', cnpjDig).limit(1);
@@ -2041,6 +2086,10 @@
       if (tagsTxt || currentEditId) record.tags = tagsTxt || null;
       var linksTxt = (d['f-links'] || '').trim();
       if (linksTxt || currentEditId) record.links = linksTxt || null;
+      var cepNum = (d['f-cep'] || '').replace(/\D/g, '');
+      if (cepNum || currentEditId) record.cep = cepNum || null;
+      var endTxt = (d['f-endereco'] || '').trim();
+      if (endTxt || currentEditId) record.endereco = endTxt || null;
       var cnpjNum = (d['f-cnpj'] || '').replace(/\D/g, '');
       if (cnpjNum || currentEditId) record.cnpj = cnpjNum || null;
 

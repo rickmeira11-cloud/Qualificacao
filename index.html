@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src https://aoyfuceyzjlvjnnhuloy.supabase.co wss://aoyfuceyzjlvjnnhuloy.supabase.co; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src https://aoyfuceyzjlvjnnhuloy.supabase.co wss://aoyfuceyzjlvjnnhuloy.supabase.co https://brasilapi.com.br https://viacep.com.br; object-src 'none'; base-uri 'none'; form-action 'self'">
 <title>Qualificação de Leads — Systêxtil</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -114,7 +114,9 @@
           <div><label for="f-contato-telefone">Telefone do contato</label><input type="text" id="f-contato-telefone"></div>
         </div>
         <div class="row3">
-          <div><label for="f-cnpj">CNPJ</label><input type="text" id="f-cnpj" inputmode="numeric" maxlength="18" placeholder="00.000.000/0000-00" autocomplete="off"></div>
+          <div><label for="f-cnpj">CNPJ *</label><input type="text" id="f-cnpj" inputmode="numeric" maxlength="18" placeholder="00.000.000/0000-00" autocomplete="off" required><button type="button" class="copy-btn" id="cnpjBuscaBtn" style="margin-top:6px;">Preencher pelo CNPJ</button></div>
+          <div><label for="f-cep">CEP</label><input type="text" id="f-cep" inputmode="numeric" maxlength="9" placeholder="00000-000" autocomplete="off"></div>
+          <div><label for="f-endereco">Endereço</label><input type="text" id="f-endereco" maxlength="200" placeholder="Rua, número, bairro"></div>
         </div>
         <div class="row3">
           <div><label for="f-cargo">Cargo</label><input type="text" id="f-cargo"></div>
@@ -359,6 +361,7 @@
           <button class="copy-btn hidden" id="mergeBtn" type="button">Mesclar duplicada</button>
           <button class="copy-btn hidden" id="rdSyncBtn" type="button">Enviar para RD CRM</button>
         </div>
+        <p class="side-note" id="cnpjStatus" aria-live="polite" style="margin-top:6px;"></p>
         <p class="side-note" id="saveStatus" style="margin-top:8px;" aria-live="polite"></p>
         <p class="side-note" id="rdSyncStatus" style="margin-top:4px;" aria-live="polite"></p>
       </div>
@@ -712,7 +715,7 @@
 <div class="modal-overlay hidden" id="importModal">
   <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="importTitle">
     <div class="modal-head"><h2 id="importTitle">Importar fichas (CSV)</h2><button class="modal-close" id="importClose" type="button" aria-label="Fechar">&times;</button></div>
-    <p class="side-note">Colunas aceitas (primeira linha = cabeçalho): Empresa (obrigatória), Contato, E-mail, Telefone, CNPJ, Cidade, UF, Canal, Segmento, ERP, Cargo, Valor, Tags. Separador ; ou , — as fichas entram como Rascunho no seu nome.</p>
+    <p class="side-note">Colunas aceitas (primeira linha = cabeçalho): Empresa e CNPJ (obrigatórios), Contato, E-mail, Telefone, CNPJ, Cidade, UF, Canal, Segmento, ERP, Cargo, Valor, Tags. Separador ; ou , — as fichas entram como Rascunho no seu nome.</p>
     <div id="importResumo"></div>
     <button class="login-submit" id="importGo" type="button" disabled>Importar</button>
     <p class="side-note" id="importMsg" role="alert" style="margin-top:8px;"></p>
