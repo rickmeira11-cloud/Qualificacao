@@ -968,6 +968,18 @@
   $('gsearchInput').addEventListener('keydown', function(e){ if (e.key === 'Escape') { gsFecha(); this.blur(); } });
   document.addEventListener('click', function(e){ if (!$('gsearch').contains(e.target)) gsFecha(); });
 
+  // Barra de salvar sempre visível quando há alterações na ficha; Ctrl/Cmd+S também salva.
+  function syncSaveBar(){
+    var mostra = currentView === 'ficha' && isDirty;
+    $('saveBar').classList.toggle('hidden', !mostra);
+    var sb_ = $('saveBtn'); $('saveBarBtn').disabled = sb_.disabled; $('saveBarBtn').textContent = sb_.disabled ? 'Salvando...' : 'Salvar alterações';
+  }
+  setInterval(syncSaveBar, 300);
+  $('saveBarBtn').addEventListener('click', function(){ $('saveBtn').click(); });
+  document.addEventListener('keydown', function(e){
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's' && currentView === 'ficha' && !$('appScreen').classList.contains('hidden')) { e.preventDefault(); if (!$('saveBtn').disabled) $('saveBtn').click(); }
+  });
+
   function openLead(row){
     if (!confirmDiscard()) return;
     applyFormData(row); syncEtapaStatus('status');
