@@ -256,3 +256,17 @@ body.nav-collapsed .main-col{ margin-left:0; }
 .hist-right{ flex-wrap:wrap; max-width:100%; }
 .grid2{ align-items:stretch; }
 .grid2 > .card{ margin:0 !important; }
+
+/* ===== Repaginação: Nova Ficha ===== */
+#fichaView.wrap{ max-width:1320px; }
+#fichaView .subtitle{ background:var(--accent-bg); color:var(--accent-dark); border-radius:10px; padding:10px 14px; font-size:0.88rem; margin:4px 0 18px !important; }
+#fichaView .grid{ grid-template-columns:minmax(0,1.5fr) minmax(320px,1fr); gap:20px; }
+#fichaView .grid > div{ display:flex; flex-direction:column; gap:16px; min-width:0; }
+#fichaView .grid > div:last-child{ position:sticky; top:76px; }
+#fichaView .card{ margin:0 !important; border-radius:14px; box-shadow:0 1px 2px rgba(28,23,34,.05); padding:20px 22px 18px; }
+#fichaView .card h2{ padding-bottom:12px; margin-bottom:14px; border-bottom:1px solid var(--border); }
+#fichaView .card h2 .n{ width:26px; height:26px; background:var(--accent); color:#fff; font-size:0.8rem; }
+#fichaView .row2,#fichaView .row3{ margin-bottom:12px; }
+#fichaView label{ font-size:0.74rem; text-transform:uppercase; letter-spacing:.04em; font-weight:600; }
+#fichaView label.chk{ text-transform:none; letter-spacing:0; font-weight:400; }
+@media (max-width:1000px){ #fichaView .grid{ grid-template-columns:1fr; } #fichaView .grid > div:last-child{ position:static; } }
