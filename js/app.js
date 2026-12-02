@@ -6,7 +6,7 @@
   var sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
   var ids = ['f-empresa','f-contato','f-contato-email','f-contato-telefone','f-canal','f-cargo','f-cidade','f-uf','f-perfil-contato','f-segmento','f-erp','f-produto','f-timeline','f-concorrencia',
-    'f-faturamento','f-num-usuarios','f-sazonalidade','f-stack','f-obs','f-obs-sucessao','f-status','f-proxima-contato','f-tentativas','f-motivo-perda','f-etapa','f-proximo-passo','f-risco-motivo','f-pendencia-interna','f-valor','f-concorrente'];
+    'f-faturamento','f-num-usuarios','f-sazonalidade','f-stack','f-obs','f-obs-sucessao','f-status','f-proxima-contato','f-tentativas','f-motivo-perda','f-etapa','f-proximo-passo','f-risco-motivo','f-pendencia-interna','f-valor','f-concorrente','f-cnpj'];
   var crits = ['perfil','complexidade','dor','momento','decisor','investimento','maturidade','porte'];
   var CUT_A = 33, CUT_B = 23;
   var PRECO = { implantacao:'R$200 mil', mensal:'R$6 mil', acessos:10 };
@@ -250,6 +250,7 @@
     hideModal($('homeConfirmModal'));
     hideModal($('auditModal'));
     hideModal($('contatoModal'));
+    hideModal($('msgModal'));
     document.body.classList.remove('nav-open');
     $('userMenuDropdown').classList.add('hidden');
   });
@@ -442,7 +443,7 @@
     'f-faturamento':'faturamento_faixa', 'f-num-usuarios':'num_usuarios', 'f-sazonalidade':'sazonalidade',
     'f-stack':'stack_atual', 'f-obs':'obs', 'f-obs-sucessao':'obs_sucessao', 'f-status':'status',
     'f-proxima-contato':'proxima_contato', 'f-tentativas':'tentativas', 'f-motivo-perda':'motivo_perda',
-    'f-etapa':'etapa', 'f-proximo-passo':'proximo_passo', 'f-risco-motivo':'risco_motivo', 'f-pendencia-interna':'pendencia_interna', 'f-valor':'valor_oportunidade', 'f-concorrente':'concorrente'
+    'f-etapa':'etapa', 'f-proximo-passo':'proximo_passo', 'f-risco-motivo':'risco_motivo', 'f-pendencia-interna':'pendencia_interna', 'f-valor':'valor_oportunidade', 'f-concorrente':'concorrente', 'f-cnpj':'cnpj'
   };
 
   // Porte estimado: por faturamento anual (faixa) e, na falta, pelo nº de usuários previstos.
@@ -701,6 +702,36 @@
     $('hf-de').value = ''; $('hf-ate').value = '';
     loadHistory(true);
   });
+  var FILTROS_KEY = 'filtrosHistorico';
+  var HF_IDS = ['hf-status','hf-vendedor','hf-empresa','hf-uf','hf-canal','hf-excluidas','hf-de','hf-ate'];
+  function lerFiltros(){ try { return JSON.parse(localStorage.getItem(FILTROS_KEY) || '{}') || {}; } catch (e) { return {}; } }
+  function gravarFiltros(o){ try { localStorage.setItem(FILTROS_KEY, JSON.stringify(o)); return true; } catch (e) { return false; } }
+  function renderFiltrosSalvos(sel){
+    var o = lerFiltros(), s = $('hf-salvos'); s.innerHTML = '<option value="">— escolher —</option>';
+    Object.keys(o).sort().forEach(function(n){ var op = document.createElement('option'); op.value = n; op.textContent = n; s.appendChild(op); });
+    if (sel && o[sel]) s.value = sel;
+    $('hfDelSavedBtn').classList.toggle('hidden', !s.value);
+  }
+  $('hf-salvos').addEventListener('change', function(){
+    var f = lerFiltros()[this.value];
+    $('hfDelSavedBtn').classList.toggle('hidden', !this.value);
+    if (!f) return;
+    HF_IDS.forEach(function(id){ $(id).value = f[id] || ''; });
+    loadHistory(true);
+  });
+  $('hfSaveBtn').addEventListener('click', function(){
+    var nome = (window.prompt('Nome para este filtro:') || '').trim().slice(0, 40);
+    if (!nome) return;
+    var o = lerFiltros(), f = {}; HF_IDS.forEach(function(id){ f[id] = $(id).value; });
+    o[nome] = f;
+    if (!gravarFiltros(o)) { window.alert('Não foi possível salvar o filtro neste navegador.'); return; }
+    renderFiltrosSalvos(nome);
+  });
+  $('hfDelSavedBtn').addEventListener('click', function(){
+    var nome = $('hf-salvos').value; if (!nome || !window.confirm('Excluir o filtro "' + nome + '"?')) return;
+    var o = lerFiltros(); delete o[nome]; gravarFiltros(o); renderFiltrosSalvos();
+  });
+  renderFiltrosSalvos();
   $('histMoreBtn').addEventListener('click', function(){ loadHistory(false); });
 
   async function deleteLead(row){
@@ -1222,6 +1253,71 @@
     });
   }
   function brl(n){ return Number(n || 0).toLocaleString('pt-BR', { style:'currency', currency:'BRL', maximumFractionDigits:0 }); }
+  // ---- Utilidades puras (testadas em tests/utils.test.mjs)
+  function validaCnpj(v){
+    var d = String(v || '').replace(/\D/g, '');
+    if (d.length !== 14 || /^(\d)\1+$/.test(d)) return false;
+    var calc = function(n){
+      var soma = 0, pos = n - 7;
+      for (var i = n; i >= 1; i--) { soma += parseInt(d.charAt(n - i), 10) * pos--; if (pos < 2) pos = 9; }
+      var r = soma % 11; return r < 2 ? 0 : 11 - r;
+    };
+    return calc(12) === parseInt(d.charAt(12), 10) && calc(13) === parseInt(d.charAt(13), 10);
+  }
+  function formataCnpj(v){
+    var d = String(v || '').replace(/\D/g, '').slice(0, 14);
+    return d.length === 14 ? d.replace(/^(\d{2})(\d{3})(\d{3})(\d{4})(\d{2})$/, '$1.$2.$3/$4-$5') : d;
+  }
+  function normalizaTelefone(v){
+    var d = String(v || '').replace(/\D/g, '');
+    if (d.length === 10 || d.length === 11) d = '55' + d;
+    return (d.length === 12 || d.length === 13) && d.indexOf('55') === 0 ? d : '';
+  }
+  var MODELOS_MSG = {
+    'Primeiro contato': '{saudacao} Aqui é {vendedor}, da Systêxtil. Conversamos sobre o sistema de gestão para a {empresa}. Posso te ligar hoje para entender melhor a operação? Qual o melhor horário?',
+    'Demonstração': '{saudacao} Tudo bem? Aqui é {vendedor}, da Systêxtil. Gostaria de agendar a demonstração do sistema para a {empresa}. Tenho horários nesta semana — qual funciona melhor para você e para quem participa da decisão?',
+    'Negociação': '{saudacao} Passando para saber o que achou da demonstração e se ficou alguma dúvida para a {empresa}. Posso ajustar a proposta conforme o que for prioridade para vocês?',
+    'Proposta enviada': '{saudacao} Enviei a proposta para a {empresa}. Conseguiu avaliar? Posso te ligar em 10 minutos para tirar dúvidas e alinhar os próximos passos?',
+    'Aguardando assinatura': '{saudacao} Tudo certo para a assinatura do contrato da {empresa}? Se precisar de qualquer ajuste ou apoio com o fluxo de assinatura, me avise que resolvo hoje.',
+    '': '{saudacao} Aqui é {vendedor}, da Systêxtil. Retomando nossa conversa sobre o sistema para a {empresa}. Podemos falar esta semana?'
+  };
+  function montaMensagem(etapa, row, vendedor){
+    var nome = String((row && row.contato) || '').trim().split(/\s+/)[0];
+    var modelo = MODELOS_MSG[etapa] != null ? MODELOS_MSG[etapa] : MODELOS_MSG[''];
+    return modelo.replace('{saudacao}', nome ? 'Olá, ' + nome + '!' : 'Olá!')
+      .replace('{vendedor}', vendedor || 'seu consultor').replace('{empresa}', (row && row.empresa) || 'sua empresa');
+  }
+
+  var msgRow = null;
+  function atualizaMsgLinks(){
+    var txt = $('msgTexto').value, tel = normalizaTelefone(msgRow.contato_telefone), mail = (msgRow.contato_email || '').trim();
+    var w = $('msgWhats'), e = $('msgEmail'), l = $('msgLigar');
+    w.classList.toggle('hidden', !tel); l.classList.toggle('hidden', !tel); e.classList.toggle('hidden', !mail);
+    if (tel) { w.href = 'https://wa.me/' + tel + '?text=' + encodeURIComponent(txt); l.href = 'tel:+' + tel; }
+    if (mail) e.href = 'mailto:' + encodeURIComponent(mail).replace(/%40/g, '@') + '?subject=' + encodeURIComponent('Systêxtil — ' + (msgRow.empresa || '')) + '&body=' + encodeURIComponent(txt);
+    $('msgAviso').textContent = (!tel && !mail) ? 'Esta ficha não tem telefone válido nem e-mail; use Copiar.' : (!tel && msgRow.contato_telefone ? 'Telefone fora do padrão (DDD + número); WhatsApp e Ligar indisponíveis.' : '');
+  }
+  function openMensagem(row){
+    msgRow = row;
+    var sel = $('msgEtapa'); sel.innerHTML = '';
+    Object.keys(MODELOS_MSG).forEach(function(k){ var o = document.createElement('option'); o.value = k; o.textContent = k || 'Geral (sem etapa)'; sel.appendChild(o); });
+    sel.value = MODELOS_MSG[row.etapa || ''] != null ? (row.etapa || '') : '';
+    $('msgContato').textContent = (row.empresa || 'Sem nome') + (row.contato ? ' · ' + row.contato : '');
+    $('msgTexto').value = montaMensagem(sel.value, row, firstNameFromEmail(currentLoginEmail));
+    atualizaMsgLinks();
+    showModal($('msgModal'));
+  }
+  $('msgEtapa').addEventListener('change', function(){ $('msgTexto').value = montaMensagem(this.value, msgRow, firstNameFromEmail(currentLoginEmail)); atualizaMsgLinks(); });
+  $('f-cnpj').addEventListener('blur', function(){ this.value = formataCnpj(this.value); });
+  $('msgTexto').addEventListener('input', atualizaMsgLinks);
+  $('msgFechar').addEventListener('click', function(){ hideModal($('msgModal')); });
+  $('msgModal').addEventListener('click', function(e){ if (e.target === this) hideModal(this); });
+  $('msgCopiar').addEventListener('click', async function(){
+    try { await navigator.clipboard.writeText($('msgTexto').value); $('msgAviso').textContent = 'Mensagem copiada.'; }
+    catch (e) { $('msgTexto').select(); $('msgAviso').textContent = 'Selecione e copie manualmente (Ctrl+C).'; }
+  });
+  $('msgBtn').addEventListener('click', function(){ if (currentRow) openMensagem(currentRow); });
+
   function comList(el, rows, textFn, emptyMsg, actions){
     el.innerHTML = '';
     if (!rows.length) { var v = document.createElement('p'); v.className = 'side-note'; v.textContent = emptyMsg; el.appendChild(v); return; }
@@ -1242,7 +1338,9 @@
         var b2 = document.createElement('button'); b2.type = 'button'; b2.className = 'copy-btn'; b2.style.margin = '0'; b2.textContent = 'Registrar contato';
         b1.addEventListener('click', function(){ if (dt.value) quickUpdate(r, { proxima_contato: dt.value }, [b1, b2]); });
         b2.addEventListener('click', function(){ openContato(r); });
-        box.appendChild(dt); box.appendChild(b1); box.appendChild(b2); it.appendChild(box);
+        var b3 = document.createElement('button'); b3.type = 'button'; b3.className = 'copy-btn'; b3.style.margin = '0'; b3.textContent = 'Mensagem';
+        b3.addEventListener('click', function(){ openMensagem(r); });
+        box.appendChild(dt); box.appendChild(b1); box.appendChild(b2); box.appendChild(b3); it.appendChild(box);
       }
       el.appendChild(it);
     });
@@ -1496,6 +1594,17 @@
       $('f-motivo-perda').focus();
       return false;
     }
+    var cnpjDig = $('f-cnpj').value.replace(/\D/g, '');
+    if (cnpjDig) {
+      if (!validaCnpj(cnpjDig)) { setSaveStatus('CNPJ inválido. Confira os 14 dígitos.', true); $('f-cnpj').focus(); return false; }
+      var dupC = sb.from('leads').select('id,empresa').is('deleted_at', null).eq('cnpj', cnpjDig).limit(1);
+      if (currentEditId) dupC = dupC.neq('id', currentEditId);
+      var rc = await dupC;
+      if (rc.data && rc.data.length && !window.confirm('Já existe uma ficha com este CNPJ (' + (rc.data[0].empresa || 'sem nome') + '). Salvar mesmo assim?')) {
+        setSaveStatus('Salvamento cancelado: CNPJ já cadastrado.', true);
+        return false;
+      }
+    }
     if (!currentEditId) {
       var nomeExato = $('f-empresa').value.trim().replace(/[\\%_]/g, '\\$&');
       var dup = await sb.from('leads').select('id').is('deleted_at', null).ilike('empresa', nomeExato).limit(1);
@@ -1533,6 +1642,8 @@
       crits.forEach(function(c){ record['crit_'+c] = d['crit_'+c]; });
       var concNome = (d['f-concorrente'] || '').trim();
       if (concNome || currentEditId) record.concorrente = concNome || null;
+      var cnpjNum = (d['f-cnpj'] || '').replace(/\D/g, '');
+      if (cnpjNum || currentEditId) record.cnpj = cnpjNum || null;
 
       var query;
       if (currentEditId) {

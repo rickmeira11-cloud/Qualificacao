@@ -10,6 +10,9 @@
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js" integrity="sha384-GFr3yTh5lJznCbZfpTtXnwboFsxqtTQoeTZCRHhE0579KrRmlCzen5AA8ohaB5ug" crossorigin="anonymous"></script>
 <link rel="stylesheet" href="css/style.css">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#6e2e8e">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 </head>
 <body>
 
@@ -73,7 +76,7 @@
 
   <div class="card hidden" id="agendaCard" style="margin-bottom:18px;"><h2>Contatos pendentes</h2><p class="side-note">Fichas em aberto com próximo contato vencido ou para hoje.</p><div id="agendaList"></div></div>
 
-  <div class="card hidden" id="timelineCard" style="margin-bottom:18px;"><h2>Linha do tempo</h2><button class="copy-btn" id="regContatoBtn" type="button" style="margin:0 0 8px;">Registrar contato</button><div id="timelineList"></div></div>
+  <div class="card hidden" id="timelineCard" style="margin-bottom:18px;"><h2>Linha do tempo</h2><button class="copy-btn" id="regContatoBtn" type="button" style="margin:0 8px 8px 0;">Registrar contato</button><button class="copy-btn" id="msgBtn" type="button" style="margin:0 0 8px;">Mensagem</button><div id="timelineList"></div></div>
 
   <div class="grid">
     <div>
@@ -101,6 +104,9 @@
           </div>
           <div><label for="f-contato-email">E-mail do contato</label><input type="text" id="f-contato-email"></div>
           <div><label for="f-contato-telefone">Telefone do contato</label><input type="text" id="f-contato-telefone"></div>
+        </div>
+        <div class="row3">
+          <div><label for="f-cnpj">CNPJ</label><input type="text" id="f-cnpj" inputmode="numeric" maxlength="18" placeholder="00.000.000/0000-00" autocomplete="off"></div>
         </div>
         <div class="row3">
           <div><label for="f-cargo">Cargo</label><input type="text" id="f-cargo"></div>
@@ -591,7 +597,8 @@
       <div class="row3">
         <div><label for="hf-de">Criado de</label><input type="date" id="hf-de"></div>
         <div><label for="hf-ate">Criado até</label><input type="date" id="hf-ate"></div>
-        <div style="display:flex; align-items:flex-end; gap:8px; flex-wrap:wrap;"><button class="copy-btn" id="hfClearBtn" type="button" style="margin-bottom:12px;">Limpar filtros</button><button class="copy-btn" id="hfExportBtn" type="button" style="margin-bottom:12px;">Exportar CSV</button></div>
+        <div><label for="hf-salvos">Filtros salvos</label><select id="hf-salvos"><option value="">— escolher —</option></select></div>
+        <div style="display:flex; align-items:flex-end; gap:8px; flex-wrap:wrap;"><button class="copy-btn" id="hfSaveBtn" type="button" style="margin-bottom:12px;">Salvar filtro atual</button><button class="copy-btn hidden" id="hfDelSavedBtn" type="button" style="margin-bottom:12px;">Excluir filtro</button><button class="copy-btn" id="hfClearBtn" type="button" style="margin-bottom:12px;">Limpar filtros</button><button class="copy-btn" id="hfExportBtn" type="button" style="margin-bottom:12px;">Exportar CSV</button></div>
       </div>
       <p class="side-note" id="historyStatus" aria-live="polite">Carregando...</p>
       <p class="side-note" id="historySummary"></p>
@@ -627,6 +634,25 @@
       <button class="modal-close" id="closeAuditBtn" type="button" aria-label="Fechar">&times;</button>
     </div>
     <div id="auditList"></div>
+  </div>
+</div>
+
+<div class="modal-overlay hidden" id="msgModal">
+  <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="msgTitle">
+    <div class="modal-head"><h2 id="msgTitle">Mensagem para o contato</h2></div>
+    <p class="side-note" id="msgContato" style="margin-bottom:10px;"></p>
+    <label for="msgEtapa">Modelo</label>
+    <select id="msgEtapa"></select>
+    <label for="msgTexto">Mensagem (edite antes de enviar)</label>
+    <textarea id="msgTexto" rows="7"></textarea>
+    <p class="side-note" id="msgAviso" aria-live="polite"></p>
+    <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:8px;">
+      <button class="copy-btn" id="msgCopiar" type="button">Copiar</button>
+      <a class="copy-btn" id="msgWhats" href="#" target="_blank" rel="noopener" style="text-decoration:none;">WhatsApp</a>
+      <a class="copy-btn" id="msgEmail" href="#" style="text-decoration:none;">E-mail</a>
+      <a class="copy-btn" id="msgLigar" href="#" style="text-decoration:none;">Ligar</a>
+      <button class="copy-btn" id="msgFechar" type="button">Fechar</button>
+    </div>
   </div>
 </div>
 
