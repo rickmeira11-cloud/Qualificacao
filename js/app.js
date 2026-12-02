@@ -1434,6 +1434,27 @@
     reloadOps();
   }
   function reloadOps(){ if (currentView === 'hoje') loadHoje(); else loadCom(); }
+  async function renderTempoEtapa(ids){
+    var el = $('comTempoEtapa'); if (!el) return;
+    var r = await sb.from('lead_etapa_hist').select('lead_id,etapa,dias').limit(5000);
+    el.innerHTML = '';
+    if (r.error) { el.innerHTML = '<p class="side-note">Disponível após rodar migration_etapa_hist.sql.</p>'; return; }
+    var set = {}; ids.forEach(function(i){ set[i] = 1; });
+    var soma = {}, n = {};
+    (r.data || []).forEach(function(x){ if (!set[x.lead_id]) return; soma[x.etapa] = (soma[x.etapa] || 0) + Number(x.dias); n[x.etapa] = (n[x.etapa] || 0) + 1; });
+    var itens = ETAPAS.filter(function(e){ return n[e]; }).map(function(e){ return { label: e, value: Math.round(soma[e] / n[e] * 10) / 10, suffix: ' d', n: n[e] }; });
+    if (!itens.length) { el.innerHTML = '<p class="side-note">Ainda sem dados: aparecem conforme as fichas avançam de etapa.</p>'; return; }
+    var max = Math.max.apply(null, itens.map(function(i){ return i.value; })) || 1;
+    itens.forEach(function(i){
+      var row = document.createElement('div'); row.className = 'bar-row';
+      row.innerHTML = '<span class="bar-label"></span><div class="bar-track"><div class="bar-fill"></div></div><span class="bar-val"></span>';
+      row.children[0].textContent = i.label;
+      row.children[1].firstChild.style.width = Math.max(2, i.value / max * 100) + '%';
+      row.children[2].textContent = i.value + ' d';
+      row.title = i.n + ' passagem(ns)';
+      el.appendChild(row);
+    });
+  }
   async function loadCom(){
     var st = $('comStatus'); st.textContent = 'Carregando...';
     var probP = loadProb();
@@ -1462,6 +1483,7 @@
     lastComAbertas = abertas;
     renderPrevisao(abertas);
     renderMeta(allRaw);
+    renderTempoEtapa(all.map(function(r){ return r.id; }));
     var diasSem = function(r){ return Math.max(0, Math.floor((hojeD - new Date(r.updated_at || r.created_at)) / 86400000)); };
     var atrasada = function(r){ return r.proxima_contato && r.proxima_contato < hoje; };
     var riscos = abertas.filter(function(r){ return r.risco_motivo || atrasada(r); });
