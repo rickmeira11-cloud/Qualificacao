@@ -270,3 +270,34 @@ body.nav-collapsed .main-col{ margin-left:0; }
 #fichaView label{ font-size:0.74rem; text-transform:uppercase; letter-spacing:.04em; font-weight:600; }
 #fichaView label.chk{ text-transform:none; letter-spacing:0; font-weight:400; }
 @media (max-width:1000px){ #fichaView .grid{ grid-template-columns:1fr; } #fichaView .grid > div:last-child{ position:static; } }
+
+/* ===== Repaginação: Histórico + componentes globais ===== */
+#historyView.wrap{ max-width:1320px; }
+#historyView > .card{ border-radius:14px; box-shadow:0 1px 2px rgba(28,23,34,.05); }
+#historyView > .card > h2{ padding-bottom:12px; margin-bottom:14px; border-bottom:1px solid var(--border); font-size:1.05rem; }
+#historyView .row3{ grid-template-columns:repeat(auto-fit,minmax(190px,1fr)); margin-bottom:4px; }
+#historyView .row3 > div{ min-width:0; margin-bottom:8px; }
+#historyView label{ font-size:0.72rem; text-transform:uppercase; letter-spacing:.05em; font-weight:600; }
+#historySummary{ display:inline-block; background:var(--accent-bg); color:var(--accent-dark); border-radius:999px; padding:4px 12px; font-weight:600; }
+#historySummary:empty{ display:none; }
+#historyList{ display:flex; flex-direction:column; gap:8px; margin-top:6px; }
+#historyList .hist-item{ border:1px solid var(--border); border-radius:10px; padding:12px 14px; background:var(--surface); transition:border-color .15s, box-shadow .15s, transform .15s; }
+#historyList .hist-item:first-of-type{ padding-top:12px; }
+#historyList .hist-item:hover{ border-color:var(--accent); box-shadow:0 2px 8px rgba(110,46,142,.12); }
+#historyList .hist-empresa{ font-size:0.95rem; }
+.hist-score{ background:var(--surface-2); border-radius:8px; padding:2px 8px; }
+.hist-pill{ padding:3px 9px; }
+#histMoreBtn{ display:block; margin:14px auto 0; padding:9px 22px; }
+/* globais */
+.copy-btn{ transition:border-color .15s, background .15s, color .15s; font-weight:500; }
+.copy-btn:hover{ background:var(--accent-bg); color:var(--accent-dark); }
+input[type=text], input[type=password], input[type=number], input[type=date], select, textarea{ transition:border-color .15s, box-shadow .15s; }
+input:focus, select:focus, textarea:focus{ box-shadow:0 0 0 3px var(--accent-bg); outline:none; }
+.login-submit{ transition:background .15s, box-shadow .15s; box-shadow:0 2px 6px rgba(110,46,142,.25); }
+.login-submit:hover:not(:disabled){ background:var(--accent-dark); }
+.login-card{ border-radius:16px; box-shadow:0 10px 40px rgba(28,23,34,.12); }
+.modal-overlay{ backdrop-filter:blur(2px); background:rgba(28,23,34,.5); }
+.modal-box{ border-radius:16px; box-shadow:0 20px 60px rgba(0,0,0,.25); }
+.modal-head{ padding-bottom:10px; border-bottom:1px solid var(--border); margin-bottom:14px; }
+.topbar{ box-shadow:0 1px 0 var(--border); }
+.to-top{ box-shadow:0 4px 12px rgba(110,46,142,.35); }
