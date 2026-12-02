@@ -1406,6 +1406,33 @@
       el.appendChild(it);
     });
   }
+  function addLote(el, rows){
+    var items = el.querySelectorAll(':scope > .hist-item');
+    if (!rows.length || items.length !== rows.length) return;
+    var bar = document.createElement('div'); bar.className = 'lote-bar';
+    bar.innerHTML = '<label class="chk"><input type="checkbox" id="loteTodos"> Selecionar todos</label>' +
+      '<select id="loteDias" aria-label="Reagendar para"><option value="1">+1 dia útil</option><option value="2" selected>+2 dias úteis</option><option value="3">+3 dias úteis</option><option value="5">+5 dias úteis</option></select>' +
+      '<button type="button" class="copy-btn" id="loteBtn" disabled style="margin:0;">Reagendar selecionados</button><span class="side-note" id="loteMsg" style="margin:0;"></span>';
+    el.insertBefore(bar, el.firstChild);
+    var boxes = [];
+    items.forEach(function(it){
+      var cb = document.createElement('input'); cb.type = 'checkbox'; cb.className = 'lote-cb'; cb.setAttribute('aria-label', 'Selecionar ficha');
+      cb.addEventListener('click', function(e){ e.stopPropagation(); upd(); });
+      it.insertBefore(cb, it.firstChild); boxes.push(cb);
+    });
+    function upd(){ var n = boxes.filter(function(b){ return b.checked; }).length; $('loteBtn').disabled = !n; $('loteBtn').textContent = n ? 'Reagendar selecionados (' + n + ')' : 'Reagendar selecionados'; }
+    $('loteTodos').addEventListener('change', function(){ var v = this.checked; boxes.forEach(function(b){ b.checked = v; }); upd(); });
+    $('loteBtn').addEventListener('click', async function(){
+      var n = parseInt($('loteDias').value, 10) || 2;
+      var d = new Date(); d.setHours(0,0,0,0);
+      while (n > 0) { d.setDate(d.getDate() + 1); if (d.getDay() !== 0 && d.getDay() !== 6) n--; }
+      var ids = rows.filter(function(r, i){ return boxes[i].checked; }).map(function(r){ return r.id; });
+      $('loteBtn').disabled = true;
+      var res = await sb.from('leads').update({ proxima_contato: isoDay(d) }).in('id', ids);
+      if (res.error) { console.error(res.error); $('loteMsg').textContent = 'Não foi possível reagendar agora.'; $('loteBtn').disabled = false; return; }
+      reloadOps();
+    });
+  }
   // Cadência: dias úteis até o próximo contato conforme a etapa.
   var CADENCIA = { 'Primeiro contato':2, 'Demonstração':3, 'Negociação':3, 'Proposta enviada':5, 'Aguardando assinatura':2 };
   function cadenciaData(etapa){
@@ -1474,6 +1501,7 @@
       var n = atras(r);
       return { alerta: n > 0, meta: (n > 0 ? '⚠ Atrasado há ' + n + ' dia(s)' : 'Hoje') + (r.proximo_passo ? ' · ' + r.proximo_passo : '') + (r.vendedor ? ' · ' + r.vendedor : ''), tag: r.etapa || r.status || 'Rascunho' };
     }, 'Nenhum contato para hoje. 🎉', true);
+    addLote($('hojeAgora'), agora);
     comList($('hojePend'), pend, function(r){ return { meta: r.pendencia_interna + (r.vendedor ? ' · ' + r.vendedor : ''), tag: r.etapa || r.status || 'Rascunho' }; }, 'Nenhuma pendência interna.');
     comList($('hojeRiscos'), riscos, function(r){ return { alerta: true, meta: r.risco_motivo, tag: r.etapa || r.status || 'Rascunho' }; }, 'Nenhum risco registrado.');
     var falta = abertas.map(function(r){
@@ -1539,6 +1567,32 @@
       el.appendChild(row);
     });
   }
+  function renderRanking(rows){
+    var card = $('comRankCard'); card.classList.toggle('hidden', !isGestor); if (!isGestor) return;
+    var por = {};
+    rows.forEach(function(r){
+      var v = r.vendedor || '—'; var o = por[v] = por[v] || { n:0, abertas:0, valorAberto:0, ganhas:0, perdidas:0, valorGanho:0, ciclos:[] };
+      o.n++;
+      if (r.status === 'Ganha') { o.ganhas++; o.valorGanho += valorDe(r); o.ciclos.push((new Date(r.updated_at || r.created_at) - new Date(r.created_at)) / 86400000); }
+      else if (r.status === 'Perdida') o.perdidas++;
+      else if (r.status !== 'Descartada') { o.abertas++; o.valorAberto += valorDe(r); }
+    });
+    var lista = Object.keys(por).map(function(k){
+      var o = por[k]; o.nome = k; var f = o.ganhas + o.perdidas;
+      o.taxa = f ? Math.round(o.ganhas / f * 100) : null;
+      o.ciclo = o.ciclos.length ? Math.round(o.ciclos.reduce(function(a, b){ return a + b; }, 0) / o.ciclos.length) : null;
+      return o;
+    }).sort(function(a, b){ return b.valorGanho - a.valorGanho || b.n - a.n; });
+    var wrap = $('comRanking');
+    if (!lista.length) { wrap.innerHTML = '<p class="side-note">Sem fichas no período.</p>'; return; }
+    var t = '<table class="tbl"><thead><tr><th>#</th><th>Vendedor</th><th>Fichas</th><th>Em aberto</th><th>Valor em aberto</th><th>Ganhas</th><th>Valor ganho</th><th>Taxa de ganho</th><th>Ciclo médio</th></tr></thead><tbody>';
+    lista.forEach(function(o, i){
+      t += '<tr><td data-l="#">' + (i + 1) + '</td><td data-l="Vendedor"><b>' + escapeHtml(o.nome) + '</b></td><td data-l="Fichas">' + o.n + '</td><td data-l="Em aberto">' + o.abertas +
+        '</td><td data-l="Valor em aberto">' + escapeHtml(brl(o.valorAberto)) + '</td><td data-l="Ganhas">' + o.ganhas + '</td><td data-l="Valor ganho">' + escapeHtml(brl(o.valorGanho)) +
+        '</td><td data-l="Taxa de ganho">' + (o.taxa == null ? '—' : o.taxa + '%') + '</td><td data-l="Ciclo médio">' + (o.ciclo == null ? '—' : o.ciclo + ' d') + '</td></tr>';
+    });
+    wrap.innerHTML = t + '</tbody></table>';
+  }
   async function loadCom(){
     var st = $('comStatus'); st.textContent = 'Carregando...';
     var probP = loadProb();
@@ -1562,6 +1616,7 @@
     var hoje = isoDay(hojeD);
     var corte = isNaN(dias) ? null : new Date(hojeD.getTime() - dias * 86400000);
     var noPeriodo = all.filter(function(r){ return !corte || new Date(r.created_at) >= corte; });
+    renderRanking(noPeriodo);
     var FECHADOS = ['Ganha','Perdida','Descartada'];
     var abertas = all.filter(function(r){ return FECHADOS.indexOf(r.status) < 0; });
     lastComAbertas = abertas;
