@@ -218,9 +218,10 @@
       </div>
     </div>
     <div class="topnav-right">
+      <button class="nav-btn" id="fichaBtn" type="button">Ficha</button>
       <button class="nav-btn" id="dashBtn" type="button">Painel</button>
+      <button class="nav-btn" id="comBtn" type="button">Comercial</button>
       <button class="nav-btn" id="histBtn" type="button">Histórico</button>
-      <button class="nav-btn" id="comBtn" type="button">Dashboard Comercial</button>
       <div class="user-menu">
         <button class="nav-btn" id="userMenuBtn" type="button">Usuário ▾</button>
         <div class="dropdown hidden" id="userMenuDropdown">
@@ -434,6 +435,7 @@
           <div class="action" id="actionText">Preencha a pontuação acima para ver a classificação e a próxima ação.</div>
         </div>
         <p class="side-note" id="cutNote" style="margin-top:8px;"></p>
+        <details class="ref" open><summary>Acompanhamento comercial</summary><div class="ref-body" style="color:var(--text);">
         <div class="row2" style="margin-top:14px;">
           <div>
             <label for="f-status">Status da ficha</label>
@@ -491,6 +493,7 @@
         <textarea id="f-obs"></textarea>
         <label for="f-obs-sucessao">Risco de sucessão/família (não pontuado)</label>
         <textarea id="f-obs-sucessao" placeholder="Ex: decisão travada por disputa entre sócios..."></textarea>
+        </div></details>
         <div style="display:flex; gap:8px; flex-wrap:wrap;">
           <button class="copy-btn" id="saveBtn" type="button" style="border-color:var(--accent); color:var(--accent); font-weight:600;">Salvar no histórico</button>
           <button class="copy-btn" id="newBtn" type="button">Nova ficha</button>
@@ -648,16 +651,6 @@
     <div class="card"><h2>Por porte</h2><p class="side-note">Estimado por faturamento anual (faixa) e, na falta, pelo nº de usuários previstos.</p><div id="dashPorte"></div></div>
     <div class="card hidden" id="dashVendCard"><h2>Por vendedor</h2><div id="dashVend"></div></div>
     <div class="card hidden" id="dashVendWinCard"><h2>Taxa de ganho por vendedor</h2><p class="side-note">Entre fichas fechadas (Ganha/Perdida) de cada vendedor.</p><div id="dashVendWin"></div></div>
-    <div class="card">
-      <h2>Leads frios</h2>
-      <p class="side-note" id="leadsFriosDiasLabel">Fichas em aberto sem atualização além do limite por porte. Clique para abrir.</p>
-      <div id="dashLeadsFrios"></div>
-    </div>
-    <div class="card">
-      <h2>Funil (fichas em aberto)</h2>
-      <p class="side-note">Clique em uma ficha para abrir. Mostra só fichas não excluídas e não fechadas.</p>
-      <div class="kanban" id="dashKanban"></div>
-    </div>
   </div>
 
   <div class="wrap hidden" id="comView">
@@ -683,6 +676,16 @@
     <div class="card"><h2>Follow-ups pendentes</h2><p class="side-note">Contato vencido ou aguardando retorno do cliente; dias desde a última atualização.</p><div id="comFollow"></div></div>
     <div class="card"><h2>Pendências internas</h2><p class="side-note">Itens que dependem do vendedor.</p><div id="comPend"></div></div>
     <div class="card"><h2>Agenda dos próximos 14 dias</h2><div id="comAgenda"></div></div>
+    <div class="card">
+      <h2>Leads frios</h2>
+      <p class="side-note" id="leadsFriosDiasLabel">Fichas em aberto sem atualização além do limite por porte. Clique para abrir.</p>
+      <div id="dashLeadsFrios"></div>
+    </div>
+    <div class="card">
+      <h2>Funil (fichas em aberto)</h2>
+      <p class="side-note">Clique em uma ficha para abrir. Mostra só fichas não excluídas e não fechadas.</p>
+      <div class="kanban" id="dashKanban"></div>
+    </div>
   </div>
 
   <div class="wrap hidden" id="historyView">
@@ -871,66 +874,28 @@
 
   // ---------- ABA: Histórico / Usuário / Trocar senha ----------
   function setNavActive(which){
-    $('dashBtn').classList.toggle('active', which === 'dash');
-    $('histBtn').classList.toggle('active', which === 'hist');
-    $('comBtn').classList.toggle('active', which === 'com');
+    ['ficha','dash','com','hist'].forEach(function(k){
+      var b = $(k + 'Btn'); b.classList.toggle('active', which === k);
+      if (which === k) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
+    });
   }
-  function showHistoryView(){
-    $('comView').classList.add('hidden'); $('comBtn').textContent = 'Dashboard Comercial';
-    $('dashView').classList.add('hidden');
-    $('dashBtn').textContent = 'Painel';
-    $('fichaView').classList.add('hidden');
-    $('historyView').classList.remove('hidden');
-    $('histBtn').textContent = 'Ficha atual';
-    setNavActive('hist');
-    loadHistory(true);
+  function showView(which){
+    ['ficha','dash','com','history'].forEach(function(k){ $(k + 'View').classList.toggle('hidden', (k === 'history' ? 'hist' : k) !== which); });
+    setNavActive(which);
   }
-  function showFichaView(){
-    $('comView').classList.add('hidden'); $('comBtn').textContent = 'Dashboard Comercial';
-    $('dashView').classList.add('hidden');
-    $('dashBtn').textContent = 'Painel';
-    $('historyView').classList.add('hidden');
-    $('fichaView').classList.remove('hidden');
-    $('histBtn').textContent = 'Histórico';
-    setNavActive('ficha');
-  }
+  function showHistoryView(){ showView('hist'); loadHistory(true); }
+  function showFichaView(){ showView('ficha'); }
   function showDashView(){
-    $('comView').classList.add('hidden'); $('comBtn').textContent = 'Dashboard Comercial';
-    $('fichaView').classList.add('hidden');
-    $('historyView').classList.add('hidden');
-    $('dashView').classList.remove('hidden');
-    $('histBtn').textContent = 'Histórico';
-    $('dashBtn').textContent = 'Ficha atual';
-    setNavActive('dash');
+    showView('dash');
     $('dashVendCard').classList.toggle('hidden', !isGestor);
     $('dashVendWinCard').classList.toggle('hidden', !isGestor);
     loadDash();
-    loadKanban();
-    loadLeadsFrios();
   }
-  function showComView(){
-    $('fichaView').classList.add('hidden');
-    $('historyView').classList.add('hidden');
-    $('dashView').classList.add('hidden');
-    $('comView').classList.remove('hidden');
-    $('histBtn').textContent = 'Histórico';
-    $('dashBtn').textContent = 'Painel';
-    $('comBtn').textContent = 'Ficha atual';
-    setNavActive('com');
-    loadCom();
-  }
-  $('comBtn').addEventListener('click', function(){
-    if ($('comView').classList.contains('hidden')) showComView();
-    else showFichaView();
-  });
-  $('dashBtn').addEventListener('click', function(){
-    if ($('dashView').classList.contains('hidden')) showDashView();
-    else showFichaView();
-  });
-  $('histBtn').addEventListener('click', function(){
-    if ($('historyView').classList.contains('hidden')) showHistoryView();
-    else showFichaView();
-  });
+  function showComView(){ showView('com'); loadCom(); loadLeadsFrios(); loadKanban(); }
+  $('fichaBtn').addEventListener('click', showFichaView);
+  $('comBtn').addEventListener('click', showComView);
+  $('dashBtn').addEventListener('click', showDashView);
+  $('histBtn').addEventListener('click', showHistoryView);
 
   $('fichaView').addEventListener('input', function(){ isDirty = true; });
   $('fichaView').addEventListener('change', function(){ isDirty = true; });
