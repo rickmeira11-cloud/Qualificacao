@@ -2051,6 +2051,7 @@
       if (!v('f-proxima-contato')) f.push(['f-proxima-contato', 'Próximo contato (data)']);
       if (!v('f-proximo-passo')) f.push(['f-proximo-passo', 'Próximo passo']);
     }
+    if (st === 'Em nutrição' && !v('f-proxima-contato')) f.push(['f-proxima-contato', 'Próximo contato (data)']);
     if (st === 'Ganha' && !(Number(v('f-valor')) > 0)) f.push(['f-valor', 'Valor da oportunidade']);
     return f;
   }
