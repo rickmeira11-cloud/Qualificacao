@@ -868,6 +868,7 @@
     isGestor = !!meta && meta.role === 'gestor';
     $('hfDelWrap').classList.toggle('hidden', !isGestor);
     refreshAuditBtn();
+    setNavActive('ficha');
     computeAndRender();
     subscribeHistory();
   }
