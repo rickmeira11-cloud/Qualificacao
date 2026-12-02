@@ -86,6 +86,7 @@
     isGestor = !!meta && meta.role === 'gestor';
     $('hfDelWrap').classList.toggle('hidden', !isGestor);
     refreshAuditBtn();
+    atualizaBtnAvisos(); iniciarAvisos();
     computeAndRender();
     route();
     subscribeHistory();
@@ -314,6 +315,13 @@
     $('passError').textContent = '';
     showModal($('passModal'));
   }
+  $('notifBtn').addEventListener('click', async function(){
+    if (!('Notification' in window)) return;
+    if (Notification.permission === 'default') await Notification.requestPermission();
+    if (Notification.permission === 'denied') window.alert('As notificações estão bloqueadas no navegador. Libere nas configurações do site.');
+    atualizaBtnAvisos(); iniciarAvisos();
+    $('userMenuDropdown').classList.add('hidden');
+  });
   $('changePassBtn').addEventListener('click', function(){ recoveryMode = false; openPassModal(); });
   function handleSignedOut(){
     if (manualLogout || $('appScreen').classList.contains('hidden')) return;
@@ -958,6 +966,40 @@
     }
   }
   $('hfExportBtn').addEventListener('click', exportCsv);
+  async function fetchAll(tabela){
+    var out = [], de = 0, passo = 1000;
+    for (;;) {
+      var r = await sb.from(tabela).select('*').range(de, de + passo - 1);
+      if (r.error) return { error: r.error, data: out };
+      out = out.concat(r.data || []);
+      if (!r.data || r.data.length < passo) break;
+      de += passo;
+    }
+    return { error: null, data: out };
+  }
+  async function backupCompleto(){
+    var btn = $('hfBackupBtn'), original = btn.textContent;
+    btn.disabled = true; btn.textContent = 'Gerando...';
+    try {
+      var tabelas = ['leads','lead_contatos','lead_audit','lead_etapa_hist','metas','config_comercial'];
+      var dump = { exportado_em: new Date().toISOString(), por: currentUserEmail || null };
+      for (var i = 0; i < tabelas.length; i++) {
+        var r = await fetchAll(tabelas[i]);
+        dump[tabelas[i]] = r.error ? { indisponivel: String(r.error.message || r.error) } : r.data;
+      }
+      if (dump.leads && dump.leads.indisponivel) throw new Error(dump.leads.indisponivel);
+      var blob = new Blob([JSON.stringify(dump, null, 2)], { type:'application/json' });
+      var a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'backup-leads-' + new Date().toISOString().slice(0,10) + '.json';
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(function(){ URL.revokeObjectURL(a.href); }, 1000);
+    } catch(e) {
+      console.error(e); window.alert('Não foi possível gerar o backup agora.');
+    } finally { btn.disabled = false; btn.textContent = original; }
+  }
+  $('hfBackupBtn').addEventListener('click', backupCompleto);
+
 
   function subscribeHistory(){
     loadHistory(true);
@@ -1217,6 +1259,25 @@
       wrap.appendChild(b);
     }
   }
+  function diasUteisMes(){
+    var d = new Date(), y = d.getFullYear(), m = d.getMonth(), hoje = d.getDate();
+    var total = 0, passados = 0, restantes = 0, ult = new Date(y, m + 1, 0).getDate();
+    for (var i = 1; i <= ult; i++) {
+      var w = new Date(y, m, i).getDay(); if (w === 0 || w === 6) continue;
+      total++; if (i < hoje) passados++; else restantes++;
+    }
+    return { total: total, passados: passados, restantes: restantes };
+  }
+  function ritmoMeta(g, m){
+    if (!m) return '';
+    var u = diasUteisMes(), falta = Math.max(0, m - g);
+    if (falta === 0) return '<div class="side-note" style="margin:0 0 6px;">✅ Meta batida.</div>';
+    var esperado = u.total ? m * u.passados / u.total : 0;
+    var ok = g >= esperado, dif = Math.abs(g - esperado);
+    var chip = '<span class="hist-pill ' + (ok ? 'A' : 'C') + '">' + (ok ? 'acima do ritmo' : 'abaixo do ritmo') + '</span>';
+    var txt = u.restantes ? 'Faltam ' + escapeHtml(brl(falta)) + ' em ' + u.restantes + ' dia(s) útil(eis) (' + escapeHtml(brl(falta / u.restantes)) + '/dia).' : 'Faltaram ' + escapeHtml(brl(falta)) + ' no mês.';
+    return '<div class="side-note" style="margin:0 0 6px; display:flex; gap:8px; align-items:center; flex-wrap:wrap;">' + chip + '<span>' + txt + ' ' + (ok ? '+' : '−') + escapeHtml(brl(dif)) + ' vs. ritmo esperado.</span></div>';
+  }
   async function renderMeta(allRaw){
     var box = $('comMeta'); box.innerHTML = '';
     var d = new Date(); var mesIni = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-01';
@@ -1236,7 +1297,7 @@
       var row = document.createElement('div'); row.style.cssText = 'margin:10px 0;';
       row.innerHTML = '<div style="display:flex; justify-content:space-between; gap:10px; flex-wrap:wrap; font-size:0.88rem;"><b>' + escapeHtml(nome) + '</b><span>' +
         escapeHtml(brl(g)) + ' de ' + (m ? escapeHtml(brl(m)) + ' (' + pct + '%)' : 'sem meta definida') + '</span></div>' +
-        '<div class="bar-track" style="margin:6px 0;"><div class="bar-fill A" style="width:' + pct + '%"></div></div>';
+        '<div class="bar-track" style="margin:6px 0;"><div class="bar-fill A" style="width:' + pct + '%"></div></div>' + ritmoMeta(g, m);
       if (isGestor) {
         var inp = document.createElement('input'); inp.type = 'number'; inp.min = '0'; inp.step = '1000'; inp.value = m || ''; inp.placeholder = 'Meta (R$)';
         inp.style.cssText = 'width:150px; margin:0; padding:5px 6px;'; inp.setAttribute('aria-label', 'Meta do mês de ' + nome);
@@ -1434,6 +1495,29 @@
     reloadOps();
   }
   function reloadOps(){ if (currentView === 'hoje') loadHoje(); else loadCom(); }
+
+  // Avisos de follow-up (funcionam com o app aberto/instalado em segundo plano)
+  var avisoTimer = null;
+  async function checarAvisos(){
+    if (!('Notification' in window) || Notification.permission !== 'granted') return;
+    var hoje = isoDay(new Date());
+    var r = await sb.from('leads').select('id', { count:'exact', head:true }).is('deleted_at', null).lte('proxima_contato', hoje).not('status', 'in', '("Ganha","Perdida","Descartada")');
+    var n = r.count || 0; if (r.error || !n) return;
+    var chave = 'avisoFollowup'; var ult = '';
+    try { ult = localStorage.getItem(chave) || ''; } catch(e) {}
+    if (ult === hoje + ':' + n) return;
+    try { localStorage.setItem(chave, hoje + ':' + n); } catch(e) {}
+    new Notification('Follow-ups para hoje', { body: n + ' contato(s) vencido(s) ou para hoje. Abra a tela Hoje.', icon: 'icons/icon-192.png' });
+  }
+  function iniciarAvisos(){
+    if (avisoTimer) clearInterval(avisoTimer);
+    checarAvisos(); avisoTimer = setInterval(checarAvisos, 15 * 60 * 1000);
+  }
+  function atualizaBtnAvisos(){
+    var b = $('notifBtn'); if (!b) return;
+    if (!('Notification' in window)) { b.classList.add('hidden'); return; }
+    b.textContent = Notification.permission === 'granted' ? 'Avisos de follow-up: ativos' : 'Ativar avisos de follow-up';
+  }
   async function renderTempoEtapa(ids){
     var el = $('comTempoEtapa'); if (!el) return;
     var r = await sb.from('lead_etapa_hist').select('lead_id,etapa,dias').limit(5000);

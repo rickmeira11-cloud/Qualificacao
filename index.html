@@ -56,6 +56,7 @@
         <button class="nav-btn side-link" id="userMenuBtn" type="button"><svg class="ico" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg><span>Usuário ▾</span></button>
         <div class="dropdown hidden" id="userMenuDropdown">
           <button class="dropdown-item" id="changePassBtn" type="button">Trocar senha</button>
+          <button class="dropdown-item" id="notifBtn" type="button">Ativar avisos de follow-up</button>
         </div>
       </div>
       <button class="nav-btn side-link" id="logoutBtn" type="button"><svg class="ico" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg><span>Sair da conta</span></button>
@@ -607,7 +608,7 @@
         <div><label for="hf-de">Criado de</label><input type="date" id="hf-de"></div>
         <div><label for="hf-ate">Criado até</label><input type="date" id="hf-ate"></div>
         <div><label for="hf-salvos">Filtros salvos</label><select id="hf-salvos"><option value="">— escolher —</option></select></div>
-        <div style="display:flex; align-items:flex-end; gap:8px; flex-wrap:wrap;"><button class="copy-btn" id="hfSaveBtn" type="button" style="margin-bottom:12px;">Salvar filtro atual</button><button class="copy-btn hidden" id="hfDelSavedBtn" type="button" style="margin-bottom:12px;">Excluir filtro</button><button class="copy-btn" id="hfClearBtn" type="button" style="margin-bottom:12px;">Limpar filtros</button><button class="copy-btn" id="hfExportBtn" type="button" style="margin-bottom:12px;">Exportar CSV</button></div>
+        <div style="display:flex; align-items:flex-end; gap:8px; flex-wrap:wrap;"><button class="copy-btn" id="hfSaveBtn" type="button" style="margin-bottom:12px;">Salvar filtro atual</button><button class="copy-btn hidden" id="hfDelSavedBtn" type="button" style="margin-bottom:12px;">Excluir filtro</button><button class="copy-btn" id="hfClearBtn" type="button" style="margin-bottom:12px;">Limpar filtros</button><button class="copy-btn" id="hfExportBtn" type="button" style="margin-bottom:12px;">Exportar CSV</button><button class="copy-btn" id="hfBackupBtn" type="button" style="margin-bottom:12px;" title="Fichas, contatos, histórico e metas em JSON (inclui excluídas)">Backup completo (JSON)</button></div>
       </div>
       <p class="side-note" id="historyStatus" aria-live="polite">Carregando...</p>
       <p class="side-note" id="historySummary"></p>
