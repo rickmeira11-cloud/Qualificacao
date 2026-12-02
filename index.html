@@ -39,6 +39,7 @@
       </div>
     </div>
     <div class="topnav-right">
+      <button class="nav-btn" id="hojeBtn" type="button">Hoje</button>
       <button class="nav-btn" id="fichaBtn" type="button">Nova Ficha</button>
       <button class="nav-btn" id="histBtn" type="button">Histórico de Fichas</button>
       <button class="nav-btn" id="dashBtn" type="button">Painel</button>
@@ -58,7 +59,7 @@
 
   <div class="card hidden" id="agendaCard" style="margin-bottom:18px;"><h2>Contatos pendentes</h2><p class="side-note">Fichas em aberto com próximo contato vencido ou para hoje.</p><div id="agendaList"></div></div>
 
-  <div class="card hidden" id="timelineCard" style="margin-bottom:18px;"><h2>Linha do tempo</h2><div id="timelineList"></div></div>
+  <div class="card hidden" id="timelineCard" style="margin-bottom:18px;"><h2>Linha do tempo</h2><button class="copy-btn" id="regContatoBtn" type="button" style="margin:0 0 8px;">Registrar contato</button><div id="timelineList"></div></div>
 
   <div class="grid">
     <div>
@@ -468,11 +469,24 @@
     <div class="card"><h2>Por classificação</h2><div id="dashClass"></div></div>
     <div class="card"><h2>Por status</h2><div id="dashStatusBars"></div></div>
     <div class="card"><h2>Por canal de origem</h2><div id="dashCanal"></div></div>
+    <div class="card"><h2>Taxa de ganho por classificação</h2><p class="side-note">Entre fichas fechadas (Ganha/Perdida). Mostra se a pontuação separa quem fecha de quem não fecha.</p><div id="dashClassWin"></div></div>
     <div class="card"><h2>Taxa de ganho por canal</h2><p class="side-note">Entre fichas fechadas (Ganha/Perdida) de cada canal.</p><div id="dashCanalWin"></div></div>
     <div class="card"><h2>Principais motivos de perda</h2><p class="side-note">Fichas Perdida/Descartada com motivo registrado.</p><div id="dashMotivoPerda"></div></div>
     <div class="card"><h2>Por porte</h2><p class="side-note">Estimado por faturamento anual (faixa) e, na falta, pelo nº de usuários previstos.</p><div id="dashPorte"></div></div>
     <div class="card hidden" id="dashVendCard"><h2>Por vendedor</h2><div id="dashVend"></div></div>
     <div class="card hidden" id="dashVendWinCard"><h2>Taxa de ganho por vendedor</h2><p class="side-note">Entre fichas fechadas (Ganha/Perdida) de cada vendedor.</p><div id="dashVendWin"></div></div>
+  </div>
+
+  <div class="wrap hidden" id="hojeView">
+    <div class="card">
+      <h2>Hoje</h2>
+      <p class="side-note" id="hojeStatus" aria-live="polite"></p>
+      <div class="row3" id="hojeKpis"></div>
+    </div>
+    <div class="card"><h2>Contatos de hoje e atrasados</h2><p class="side-note">Registre o contato para anotar a conversa e agendar o próximo.</p><div id="hojeAgora"></div></div>
+    <div class="card"><h2>Pendências internas</h2><p class="side-note">Itens que dependem de você.</p><div id="hojePend"></div></div>
+    <div class="card"><h2>Riscos</h2><div id="hojeRiscos"></div></div>
+    <div class="card"><h2>Sem próximo contato agendado</h2><p class="side-note">Fichas em aberto sem data. Defina uma data para não esquecer.</p><div id="hojeSemAgenda"></div></div>
   </div>
 
   <div class="wrap hidden" id="comView">
@@ -592,6 +606,22 @@
       <button class="modal-close" id="closeAuditBtn" type="button" aria-label="Fechar">&times;</button>
     </div>
     <div id="auditList"></div>
+  </div>
+</div>
+
+<div class="modal-overlay hidden" id="contatoModal">
+  <div class="modal-box modal-box-sm" role="dialog" aria-modal="true" aria-labelledby="contatoTitle">
+    <div class="modal-head"><h2 id="contatoTitle">Registrar contato</h2></div>
+    <p class="side-note" id="contatoEmpresa" style="margin-bottom:10px;"></p>
+    <label for="contatoTexto">O que foi tratado?</label>
+    <textarea id="contatoTexto" maxlength="500" placeholder="Ex: falou com o diretor, pediu proposta revisada"></textarea>
+    <label for="contatoProx">Próximo contato (sugerido pela etapa)</label>
+    <input type="date" id="contatoProx">
+    <p class="side-note" id="contatoErro" style="color:var(--bad);" role="alert"></p>
+    <div style="display:flex; flex-direction:column; gap:8px; margin-top:8px;">
+      <button class="login-submit" id="contatoSalvar" type="button">Salvar contato</button>
+      <button class="copy-btn" id="contatoCancelar" type="button">Cancelar</button>
+    </div>
   </div>
 </div>
 

@@ -13,6 +13,7 @@
   var critWeights = { perfil:2, complexidade:2, dor:3, momento:2, decisor:3, investimento:3, maturidade:2, porte:3 };
   var maxScore = crits.reduce(function(s,c){ return s + 2*critWeights[c]; }, 0);
   var currentEditId = null;
+  var currentRow = null;
   var currentUserEmail = '';
   var currentLoginEmail = '';
   var isDirty = false;
@@ -92,22 +93,23 @@
 
   // ---------- ABA: Histórico / Usuário / Trocar senha ----------
   function setNavActive(which){
-    ['ficha','dash','com','hist'].forEach(function(k){
+    ['hoje','ficha','dash','com','hist'].forEach(function(k){
       var b = $(k + 'Btn'); b.classList.toggle('active', which === k);
       if (which === k) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
     });
   }
-  var ROTAS = { ficha:'nova-ficha', hist:'historico', dash:'painel', com:'comercial' };
+  var ROTAS = { hoje:'hoje', ficha:'nova-ficha', hist:'historico', dash:'painel', com:'comercial' };
   var currentView = null;
   function showView(which){
     currentView = which;
-    ['ficha','dash','com','history'].forEach(function(k){ $(k + 'View').classList.toggle('hidden', (k === 'history' ? 'hist' : k) !== which); });
+    ['hoje','ficha','dash','com','history'].forEach(function(k){ $(k + 'View').classList.toggle('hidden', (k === 'history' ? 'hist' : k) !== which); });
     setNavActive(which);
     var h = '#/' + ROTAS[which];
     if (location.hash !== h) location.hash = h;
   }
   function showHistoryView(){ showView('hist'); loadHistory(true); }
   function showFichaView(){ showView('ficha'); }
+  function showHojeView(){ showView('hoje'); loadHoje(); }
   function showDashView(){
     showView('dash');
     $('dashVendCard').classList.toggle('hidden', !isGestor);
@@ -117,11 +119,12 @@
   function showComView(){ showView('com'); loadCom(); loadLeadsFrios(); loadKanban(); }
   function route(){
     var nome = (location.hash || '').replace(/^#\/?/, '');
-    var alvo = Object.keys(ROTAS).filter(function(k){ return ROTAS[k] === nome; })[0] || 'ficha';
+    var alvo = Object.keys(ROTAS).filter(function(k){ return ROTAS[k] === nome; })[0] || 'hoje';
     if (alvo === currentView) return;
-    ({ ficha:showFichaView, hist:showHistoryView, dash:showDashView, com:showComView })[alvo]();
+    ({ hoje:showHojeView, ficha:showFichaView, hist:showHistoryView, dash:showDashView, com:showComView })[alvo]();
   }
   window.addEventListener('hashchange', function(){ if (!$('appScreen').classList.contains('hidden')) route(); });
+  $('hojeBtn').addEventListener('click', function(){ location.hash = '#/' + ROTAS.hoje; });
   $('fichaBtn').addEventListener('click', function(){ location.hash = '#/' + ROTAS.ficha; });
   $('comBtn').addEventListener('click', function(){ location.hash = '#/' + ROTAS.com; });
   $('dashBtn').addEventListener('click', function(){ location.hash = '#/' + ROTAS.dash; });
@@ -228,6 +231,7 @@
     hideModal($('passModal'));
     hideModal($('homeConfirmModal'));
     hideModal($('auditModal'));
+    hideModal($('contatoModal'));
     $('userMenuDropdown').classList.add('hidden');
   });
   $('homeCancelBtn').addEventListener('click', function(){
@@ -535,13 +539,15 @@
     document.querySelectorAll('.resp-input[data-key]').forEach(function(el){ el.value = roteiroRespostas[el.dataset.key] || ''; });
     document.querySelectorAll('.resp-input[data-sync]').forEach(function(el){ el.value = $(el.dataset.sync).value || ''; });
     renderTimeline(row);
+    loadContatosTimeline(row);
     updatePorteEPersona();
     isDirty = false;
     computeAndRender();
   }
 
-  function renderTimeline(row){
+  function renderTimeline(row, contatos){
     var eventos = [];
+    (contatos || []).forEach(function(c){ eventos.push({ ts:c.created_at, texto:'Contato: ' + c.texto }); });
     if (row.created_at) eventos.push({ ts:row.created_at, texto:'Ficha criada' });
     if (row.apresentacao_enviada_em) eventos.push({ ts:row.apresentacao_enviada_em, texto:'Apresentação enviada' });
     if (row.proposta_enviada_em) eventos.push({ ts:row.proposta_enviada_em, texto:'Proposta enviada' });
@@ -561,6 +567,13 @@
     });
   }
 
+  async function loadContatosTimeline(row){
+    if (!row || !row.id) return;
+    var res = await sb.from('lead_contatos').select('texto,created_at').eq('lead_id', row.id).order('created_at', { ascending:false }).limit(50);
+    if (res.error || !res.data || !res.data.length || currentEditId !== row.id) return;
+    renderTimeline(row, res.data);
+  }
+
   function clearForm(){
     ids.forEach(function(id){ $(id).value = ''; });
     $('f-vendedor').value = firstNameFromEmail(currentLoginEmail);
@@ -578,7 +591,7 @@
     document.querySelectorAll('.resp-input').forEach(function(el){ el.value = ''; });
     $('timelineCard').classList.add('hidden');
     updatePorteEPersona();
-    currentEditId = null;
+    currentEditId = null; currentRow = null;
     isDirty = false;
     refreshAuditBtn();
     computeAndRender();
@@ -699,7 +712,7 @@
   function openLead(row){
     if (!confirmDiscard()) return;
     applyFormData(row); syncEtapaStatus('status');
-    currentEditId = row.id;
+    currentEditId = row.id; currentRow = row;
     refreshAuditBtn();
     showFichaView();
     setSaveStatus('Ficha de "' + (row.empresa || 'lead') + '" carregada. Salvar vai atualizar este registro.');
@@ -806,7 +819,7 @@
     });
   }
 
-  function onLeadsChanged(){ scheduleHistoryReload(); loadAgenda(); }
+  function onLeadsChanged(){ scheduleHistoryReload(); loadAgenda(); if (currentView === 'hoje') loadHoje(); else if (currentView === 'com') loadCom(); }
 
   function csvCell(v){
     if (typeof v === 'number') return String(v);
@@ -983,7 +996,7 @@
     if (res.error) { console.error(res.error); $('dashStatus').textContent = 'Não foi possível carregar o painel agora.'; return; }
     var rows = res.data || [];
     $('dashStatus').textContent = rows.length >= 5000 ? 'Mostrando as 5000 fichas mais recentes do período.' : '';
-    var cls = { A:0, B:0, C:0, I:0 }, st = {}, vend = {}, vendFechadas = {}, canal = {}, canalFechadas = {}, porte = {}, motivo = {}, soma = 0, ciclos = [];
+    var cls = { A:0, B:0, C:0, I:0 }, clsFechadas = {}, st = {}, vend = {}, vendFechadas = {}, canal = {}, canalFechadas = {}, porte = {}, motivo = {}, soma = 0, ciclos = [];
     rows.forEach(function(r){
       if (cls[r.classificacao] != null) cls[r.classificacao]++;
       var k = r.status || 'Rascunho'; st[k] = (st[k] || 0) + 1;
@@ -992,6 +1005,10 @@
       var p = classifyPorte(r.faturamento_faixa, r.num_usuarios) || 'Não informado'; porte[p] = (porte[p] || 0) + 1;
       soma += r.total || 0;
       if (r.status === 'Ganha' || r.status === 'Perdida') {
+        var ck = r.classificacao || 'I';
+        if (!clsFechadas[ck]) clsFechadas[ck] = { ganhas:0, total:0 };
+        clsFechadas[ck].total++;
+        if (r.status === 'Ganha') clsFechadas[ck].ganhas++;
         if (!vendFechadas[v]) vendFechadas[v] = { ganhas:0, total:0 };
         vendFechadas[v].total++;
         if (r.status === 'Ganha') vendFechadas[v].ganhas++;
@@ -1036,6 +1053,12 @@
       .map(function(c){ return { c:c, pct:Math.round(canalFechadas[c].ganhas / canalFechadas[c].total * 100), n:canalFechadas[c].total }; })
       .sort(function(a, b){ return b.pct - a.pct; });
     renderBars($('dashCanalWin'), canalWin.map(function(x){ return { label:x.c + ' (' + x.n + ' fechadas)', value:x.pct, cls:'A' }; }));
+    var CLS_NOMES = { A:'A — Qualificado', B:'B — Maturação', C:'C — Desqualificado', I:'Incompleta' };
+    var clsWin = ['A','B','C','I'].filter(function(k){ return clsFechadas[k]; }).map(function(k){
+      return { label:CLS_NOMES[k] + ' (' + clsFechadas[k].total + ' fechadas)', value:Math.round(clsFechadas[k].ganhas / clsFechadas[k].total * 100), cls:k };
+    });
+    renderBars($('dashClassWin'), clsWin);
+    if (!clsWin.length) $('dashClassWin').textContent = 'Sem fichas fechadas no período.';
     if (!canalWin.length) $('dashCanalWin').textContent = 'Sem fichas fechadas no período.';
     var motivoOrdenado = Object.keys(motivo).sort(function(a, b){ return motivo[b] - motivo[a]; });
     renderBars($('dashMotivoPerda'), motivoOrdenado.map(function(m){ return { label:m, value:motivo[m], cls:'C' }; }));
@@ -1107,23 +1130,96 @@
         var dt = document.createElement('input'); dt.type = 'date'; dt.style.cssText = 'width:auto; margin:0; padding:5px 6px; font-size:0.8rem;';
         dt.setAttribute('aria-label', 'Nova data de contato para ' + (r.empresa || 'ficha')); dt.value = r.proxima_contato || '';
         var b1 = document.createElement('button'); b1.type = 'button'; b1.className = 'copy-btn'; b1.style.margin = '0'; b1.textContent = 'Reagendar';
-        var b2 = document.createElement('button'); b2.type = 'button'; b2.className = 'copy-btn'; b2.style.margin = '0'; b2.textContent = 'Contato feito (+3d)';
+        var b2 = document.createElement('button'); b2.type = 'button'; b2.className = 'copy-btn'; b2.style.margin = '0'; b2.textContent = 'Registrar contato';
         b1.addEventListener('click', function(){ if (dt.value) quickUpdate(r, { proxima_contato: dt.value }, [b1, b2]); });
-        b2.addEventListener('click', function(){
-          var d = new Date(); d.setDate(d.getDate() + 3);
-          quickUpdate(r, { proxima_contato: isoDay(d), tentativas: (r.tentativas || 0) + 1 }, [b1, b2]);
-        });
+        b2.addEventListener('click', function(){ openContato(r); });
         box.appendChild(dt); box.appendChild(b1); box.appendChild(b2); it.appendChild(box);
       }
       el.appendChild(it);
     });
   }
+  // Cadência: dias úteis até o próximo contato conforme a etapa.
+  var CADENCIA = { 'Primeiro contato':2, 'Demonstração':3, 'Negociação':3, 'Proposta enviada':5, 'Aguardando assinatura':2 };
+  function cadenciaData(etapa){
+    var d = new Date(); d.setHours(0,0,0,0);
+    var n = CADENCIA[etapa] || 3;
+    while (n > 0) { d.setDate(d.getDate() + 1); if (d.getDay() !== 0 && d.getDay() !== 6) n--; }
+    return isoDay(d);
+  }
+  var contatoRow = null;
+  function openContato(row){
+    contatoRow = row;
+    $('contatoEmpresa').textContent = (row.empresa || 'Sem nome') + (row.etapa ? ' · ' + row.etapa : '');
+    $('contatoTexto').value = '';
+    $('contatoProx').value = cadenciaData(row.etapa);
+    $('contatoErro').textContent = '';
+    showModal($('contatoModal'));
+  }
+  $('contatoCancelar').addEventListener('click', function(){ hideModal($('contatoModal')); });
+  $('contatoModal').addEventListener('click', function(e){ if (e.target === this) hideModal(this); });
+  $('regContatoBtn').addEventListener('click', function(){ if (currentRow) openContato(currentRow); });
+  $('contatoSalvar').addEventListener('click', async function(){
+    var texto = $('contatoTexto').value.trim();
+    if (!texto) { $('contatoErro').textContent = 'Descreva em uma linha o que foi tratado.'; return; }
+    var btn = this; btn.disabled = true; $('contatoErro').textContent = '';
+    var row = contatoRow, prox = $('contatoProx').value || null;
+    var ins = await sb.from('lead_contatos').insert({ lead_id: row.id, texto: texto });
+    if (ins.error) {
+      console.error(ins.error); btn.disabled = false;
+      $('contatoErro').textContent = /lead_contatos/.test(ins.error.message || '') ? 'Tabela de contatos ausente: rode migration_contatos.sql no Supabase.' : 'Não foi possível salvar o contato agora.';
+      return;
+    }
+    var tentativas = (row.tentativas || 0) + 1;
+    var upd = await sb.from('leads').update({ proxima_contato: prox, tentativas: tentativas }).eq('id', row.id);
+    btn.disabled = false;
+    if (upd.error) { console.error(upd.error); $('contatoErro').textContent = 'Contato salvo, mas não foi possível reagendar a ficha.'; return; }
+    row.proxima_contato = prox; row.tentativas = tentativas;
+    if (currentEditId === row.id) {
+      $('f-proxima-contato').value = prox || ''; $('f-tentativas').value = tentativas;
+      loadContatosTimeline(row);
+    }
+    hideModal($('contatoModal'));
+    reloadOps();
+  });
+
+  async function loadHoje(){
+    var st = $('hojeStatus'); st.textContent = 'Carregando...';
+    var res = await sb.from('leads').select('*').is('deleted_at', null).not('status', 'in', '(Ganha,Perdida,Descartada)').order('proxima_contato', { ascending:true }).limit(5000);
+    if (res.error) { console.error(res.error); st.textContent = 'Não foi possível carregar agora.'; return; }
+    st.textContent = '';
+    var abertas = res.data || [];
+    var hojeD = new Date(); hojeD.setHours(0,0,0,0); var hoje = isoDay(hojeD);
+    var atras = function(r){ return Math.round((hojeD - new Date(r.proxima_contato + 'T00:00:00')) / 86400000); };
+    var agora = abertas.filter(function(r){ return r.proxima_contato && r.proxima_contato <= hoje; });
+    var semAgenda = abertas.filter(function(r){ return !r.proxima_contato; });
+    var pend = abertas.filter(function(r){ return r.pendencia_interna; });
+    var riscos = abertas.filter(function(r){ return r.risco_motivo; });
+    var kEl = $('hojeKpis'); kEl.innerHTML = '';
+    [[agora.filter(function(r){ return r.proxima_contato === hoje; }).length, 'Contatos de hoje'],
+     [agora.filter(function(r){ return r.proxima_contato < hoje; }).length, 'Atrasados'],
+     [semAgenda.length, 'Sem próximo contato'],
+     [pend.length, 'Pendências internas']].forEach(function(k){
+      var d = document.createElement('div'); d.className = 'kpi';
+      d.innerHTML = '<b>' + escapeHtml(String(k[0])) + '</b><span>' + escapeHtml(k[1]) + '</span>'; kEl.appendChild(d);
+    });
+    comList($('hojeAgora'), agora, function(r){
+      var n = atras(r);
+      return { alerta: n > 0, meta: (n > 0 ? '⚠ Atrasado há ' + n + ' dia(s)' : 'Hoje') + (r.proximo_passo ? ' · ' + r.proximo_passo : '') + (r.vendedor ? ' · ' + r.vendedor : ''), tag: r.etapa || r.status || 'Rascunho' };
+    }, 'Nenhum contato para hoje. 🎉', true);
+    comList($('hojePend'), pend, function(r){ return { meta: r.pendencia_interna + (r.vendedor ? ' · ' + r.vendedor : ''), tag: r.etapa || r.status || 'Rascunho' }; }, 'Nenhuma pendência interna.');
+    comList($('hojeRiscos'), riscos, function(r){ return { alerta: true, meta: r.risco_motivo, tag: r.etapa || r.status || 'Rascunho' }; }, 'Nenhum risco registrado.');
+    comList($('hojeSemAgenda'), semAgenda.slice(0, 30), function(r){
+      return { meta: 'Última atualização ' + fmtDate(r.updated_at || r.created_at) + (r.vendedor ? ' · ' + r.vendedor : ''), tag: r.etapa || r.status || 'Rascunho' };
+    }, 'Todas as fichas têm próximo contato.', true);
+  }
+
   async function quickUpdate(r, patch, btns){
     btns.forEach(function(b){ b.disabled = true; });
     var res = await sb.from('leads').update(patch).eq('id', r.id);
     if (res.error) { console.error(res.error); $('comStatus').textContent = 'Não foi possível atualizar a ficha agora.'; btns.forEach(function(b){ b.disabled = false; }); return; }
-    loadCom();
+    reloadOps();
   }
+  function reloadOps(){ if (currentView === 'hoje') loadHoje(); else loadCom(); }
   async function loadCom(){
     var st = $('comStatus'); st.textContent = 'Carregando...';
     var res = await sb.from('leads').select('*').is('deleted_at', null).order('created_at', { ascending:false }).limit(5000);
