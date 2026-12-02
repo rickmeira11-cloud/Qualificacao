@@ -1145,6 +1145,77 @@
   function isoDay(d){ return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0'); }
   function diasEtapa(r){ return Math.max(0, Math.floor((Date.now() - new Date(r.etapa_desde || r.updated_at || r.created_at)) / 86400000)); }
   var lastComAbertas = [];
+  var PROB_PADRAO = { 'Primeiro contato':10, 'Demonstração':25, 'Negociação':50, 'Proposta enviada':70, 'Aguardando assinatura':90 };
+  var probEtapa = Object.assign({}, PROB_PADRAO);
+  async function loadProb(){
+    var r = await sb.from('config_comercial').select('value').eq('key', 'prob_etapa').maybeSingle();
+    if (!r.error && r.data && r.data.value) probEtapa = Object.assign({}, PROB_PADRAO, r.data.value);
+  }
+  function valorDe(r){ return Number(r.valor_oportunidade) || 0; }
+  function renderPrevisao(abertas){
+    var wrap = $('comPrevisao'); wrap.innerHTML = '';
+    var tbl = document.createElement('table'); tbl.className = 'tbl';
+    tbl.innerHTML = '<thead><tr><th>Etapa</th><th>Probabilidade</th><th>Valor em aberto</th><th>Ponderado</th></tr></thead>';
+    var tb = document.createElement('tbody'), totV = 0, totP = 0;
+    ETAPAS.forEach(function(et){
+      var v = abertas.filter(function(r){ return r.etapa === et; }).reduce(function(a, r){ return a + valorDe(r); }, 0);
+      var p = Number(probEtapa[et]) || 0; totV += v; totP += v * p / 100;
+      var tr = document.createElement('tr');
+      tr.innerHTML = '<td data-l="Etapa">' + escapeHtml(et) + '</td><td data-l="Probabilidade">' +
+        (isGestor ? '<input type="number" min="0" max="100" step="1" data-etapa="' + escapeHtml(et) + '" value="' + p + '" style="width:80px; margin:0; padding:5px 6px;" aria-label="Probabilidade de ' + escapeHtml(et) + ' em %"> %' : p + '%') +
+        '</td><td data-l="Valor em aberto">' + escapeHtml(brl(v)) + '</td><td data-l="Ponderado">' + escapeHtml(brl(v * p / 100)) + '</td>';
+      tb.appendChild(tr);
+    });
+    var f = document.createElement('tr'); f.className = 'grp';
+    f.innerHTML = '<td colspan="2">Total</td><td>' + escapeHtml(brl(totV)) + '</td><td>' + escapeHtml(brl(totP)) + '</td>'; tb.appendChild(f);
+    tbl.appendChild(tb); wrap.appendChild(tbl);
+    if (isGestor) {
+      var b = document.createElement('button'); b.type = 'button'; b.className = 'copy-btn'; b.textContent = 'Salvar probabilidades';
+      b.addEventListener('click', async function(){
+        var obj = {};
+        wrap.querySelectorAll('input[data-etapa]').forEach(function(i){ obj[i.dataset.etapa] = Math.min(100, Math.max(0, parseInt(i.value, 10) || 0)); });
+        var r = await sb.from('config_comercial').upsert({ key:'prob_etapa', value:obj, updated_at:new Date().toISOString() });
+        $('comPrevisaoMsg').textContent = r.error ? 'Não foi possível salvar (rode migration_metas_previsao.sql).' : 'Probabilidades salvas.';
+        if (!r.error) { probEtapa = Object.assign({}, PROB_PADRAO, obj); loadCom(); }
+      });
+      wrap.appendChild(b);
+    }
+  }
+  async function renderMeta(allRaw){
+    var box = $('comMeta'); box.innerHTML = '';
+    var d = new Date(); var mesIni = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-01';
+    var ini = new Date(mesIni + 'T00:00:00');
+    var res = await sb.from('metas').select('vendedor,valor').eq('mes', mesIni);
+    var metas = {}; if (!res.error) (res.data || []).forEach(function(m){ metas[m.vendedor] = Number(m.valor) || 0; });
+    var ganho = {}, nomes = {};
+    allRaw.forEach(function(r){
+      if (r.vendedor) nomes[r.vendedor] = 1;
+      if (r.status === 'Ganha' && new Date(r.updated_at || r.created_at) >= ini) ganho[r.vendedor || '—'] = (ganho[r.vendedor || '—'] || 0) + valorDe(r);
+    });
+    Object.keys(metas).forEach(function(k){ nomes[k] = 1; });
+    var lista = isGestor ? Object.keys(nomes).sort() : [firstNameFromEmail(currentLoginEmail)];
+    if (!lista.length) { box.innerHTML = '<p class="side-note">Sem vendedores no período.</p>'; return; }
+    lista.forEach(function(nome){
+      var g = ganho[nome] || 0, m = metas[nome] || 0, pct = m ? Math.min(100, Math.round(g / m * 100)) : 0;
+      var row = document.createElement('div'); row.style.cssText = 'margin:10px 0;';
+      row.innerHTML = '<div style="display:flex; justify-content:space-between; gap:10px; flex-wrap:wrap; font-size:0.88rem;"><b>' + escapeHtml(nome) + '</b><span>' +
+        escapeHtml(brl(g)) + ' de ' + (m ? escapeHtml(brl(m)) + ' (' + pct + '%)' : 'sem meta definida') + '</span></div>' +
+        '<div class="bar-track" style="margin:6px 0;"><div class="bar-fill A" style="width:' + pct + '%"></div></div>';
+      if (isGestor) {
+        var inp = document.createElement('input'); inp.type = 'number'; inp.min = '0'; inp.step = '1000'; inp.value = m || ''; inp.placeholder = 'Meta (R$)';
+        inp.style.cssText = 'width:150px; margin:0; padding:5px 6px;'; inp.setAttribute('aria-label', 'Meta do mês de ' + nome);
+        var b = document.createElement('button'); b.type = 'button'; b.className = 'copy-btn'; b.style.cssText = 'margin:0 0 0 6px;'; b.textContent = 'Salvar meta';
+        b.addEventListener('click', async function(){
+          var v = Math.max(0, Number(inp.value) || 0);
+          var r = await sb.from('metas').upsert({ vendedor:nome, mes:mesIni, valor:v, updated_at:new Date().toISOString() });
+          $('comMetaMsg').textContent = r.error ? 'Não foi possível salvar (rode migration_metas_previsao.sql).' : 'Meta de ' + nome + ' salva.';
+          if (!r.error) renderMeta(allRaw);
+        });
+        row.appendChild(inp); row.appendChild(b);
+      }
+      box.appendChild(row);
+    });
+  }
   function brl(n){ return Number(n || 0).toLocaleString('pt-BR', { style:'currency', currency:'BRL', maximumFractionDigits:0 }); }
   function comList(el, rows, textFn, emptyMsg, actions){
     el.innerHTML = '';
@@ -1262,10 +1333,12 @@
   function reloadOps(){ if (currentView === 'hoje') loadHoje(); else loadCom(); }
   async function loadCom(){
     var st = $('comStatus'); st.textContent = 'Carregando...';
+    var probP = loadProb();
     var res = await sb.from('leads').select('*').is('deleted_at', null).order('created_at', { ascending:false }).limit(5000);
+    await probP;
     if (res.error) { console.error(res.error); st.textContent = 'Não foi possível carregar o dashboard agora.'; return; }
     st.textContent = '';
-    var all = res.data || [];
+    var all = res.data || [], allRaw = all;
     if (isGestor) {
       var vs = $('com-vendedor'), cur = vs.value;
       var nomes = Array.from(new Set(all.map(function(r){ return r.vendedor; }).filter(Boolean))).sort();
@@ -1284,6 +1357,8 @@
     var FECHADOS = ['Ganha','Perdida','Descartada'];
     var abertas = all.filter(function(r){ return FECHADOS.indexOf(r.status) < 0; });
     lastComAbertas = abertas;
+    renderPrevisao(abertas);
+    renderMeta(allRaw);
     var diasSem = function(r){ return Math.max(0, Math.floor((hojeD - new Date(r.updated_at || r.created_at)) / 86400000)); };
     var atrasada = function(r){ return r.proxima_contato && r.proxima_contato < hoje; };
     var riscos = abertas.filter(function(r){ return r.risco_motivo || atrasada(r); });
@@ -1299,7 +1374,8 @@
       [pct(qual, noPeriodo.length), '% qualificadas (A)'],
       [pct(ganhas, ganhas + perdidas), 'Taxa de ganho (Ganha/Perdida)'],
       [riscos.length, 'Follow-ups em risco'],
-      [brl(abertas.reduce(function(a, r){ return a + (Number(r.valor_oportunidade) || 0); }, 0)), 'Valor em aberto (pipeline)']
+      [brl(abertas.reduce(function(a, r){ return a + (Number(r.valor_oportunidade) || 0); }, 0)), 'Valor em aberto (pipeline)'],
+      [brl(abertas.reduce(function(a, r){ return a + valorDe(r) * (Number(probEtapa[r.etapa]) || 0) / 100; }, 0)), 'Previsão ponderada']
     ];
     var kEl = $('comKpis'); kEl.innerHTML = '';
     kpis.forEach(function(k){

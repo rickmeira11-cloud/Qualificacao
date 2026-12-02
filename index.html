@@ -532,6 +532,8 @@
       <div class="row3" id="comKpis"></div>
     </div>
     <div class="card"><h2>Pipeline por etapa</h2><p class="side-note">Fichas em aberto. Clique em uma linha para abrir.</p><button class="copy-btn" id="comExportBtn" type="button" style="margin:0 0 10px;">Exportar pipeline (CSV)</button><div class="tbl-wrap" id="comPipeline"></div></div>
+    <div class="card"><h2>Previsão de receita</h2><p class="side-note">Valor em aberto ponderado pela probabilidade de cada etapa. Fichas sem etapa ou sem valor não entram.</p><div class="tbl-wrap" id="comPrevisao"></div><p class="side-note" id="comPrevisaoMsg" aria-live="polite"></p></div>
+    <div class="card"><h2>Meta do mês</h2><p class="side-note">Ganho = valor das fichas Ganha atualizadas neste mês.</p><div id="comMeta"></div><p class="side-note" id="comMetaMsg" aria-live="polite"></p></div>
     <div class="card"><h2>Riscos</h2><p class="side-note">Risco registrado na ficha ou contato atrasado.</p><div id="comRiscos"></div></div>
     <div class="card"><h2>Follow-ups pendentes</h2><p class="side-note">Contato vencido ou aguardando retorno do cliente; dias desde a última atualização.</p><div id="comFollow"></div></div>
     <div class="card"><h2>Pendências internas</h2><p class="side-note">Itens que dependem do vendedor.</p><div id="comPend"></div></div>
