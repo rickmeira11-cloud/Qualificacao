@@ -162,6 +162,7 @@
   $('fichaView').addEventListener('input', function(){ isDirty = true; });
   $('fichaView').addEventListener('change', function(){ isDirty = true; });
 
+  function irTopo(){ window.scrollTo({ top:0, behavior:'smooth' }); var m = document.querySelector('main'); if (m) m.scrollTop = 0; }
   function goHome(){
     if (isDirty) {
       showModal($('homeConfirmModal'));
@@ -169,6 +170,7 @@
     }
     clearForm();
     showFichaView();
+    irTopo();
   }
   var ANEXO_MAX = 10 * 1024 * 1024;
   function fmtTam(b){ return b >= 1048576 ? (b / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(b / 1024)) + ' KB'; }
@@ -317,6 +319,7 @@
     hideModal($('homeConfirmModal'));
     clearForm();
     showFichaView();
+    irTopo();
   });
   $('homeSaveBtn').addEventListener('click', async function(){
     var ok = await saveLead();
@@ -324,6 +327,7 @@
       hideModal($('homeConfirmModal'));
       clearForm();
       showFichaView();
+      irTopo();
     }
   });
 
