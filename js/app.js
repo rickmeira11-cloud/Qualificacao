@@ -1448,10 +1448,28 @@
     if (!r.error && r.data && r.data.value) probEtapa = Object.assign({}, PROB_PADRAO, r.data.value);
   }
   function valorDe(r){ return Number(r.valor_oportunidade) || 0; }
+  async function taxaHistorica(){
+    var a = await sb.from('leads').select('id,status,etapa').is('deleted_at', null).limit(5000);
+    var h = await sb.from('lead_etapa_hist').select('lead_id,etapa').limit(5000);
+    var out = {};
+    if (a.error) return out;
+    var max = {};
+    if (!h.error) (h.data || []).forEach(function(x){ var i = ETAPAS.indexOf(x.etapa); if (i >= 0 && !(max[x.lead_id] >= i)) max[x.lead_id] = i; });
+    var tot = {}, gan = {};
+    (a.data || []).forEach(function(l){
+      var fechada = l.status === 'Ganha' || l.status === 'Perdida' || l.status === 'Descartada';
+      if (!fechada) return;
+      var i = ETAPAS.indexOf(l.etapa); if (l.status === 'Ganha') i = ETAPAS.length;
+      if (max[l.id] != null && max[l.id] + 1 > i) i = max[l.id] + 1;
+      for (var k = 0; k <= i && k < ETAPAS.length; k++) { var e = ETAPAS[k]; tot[e] = (tot[e] || 0) + 1; if (l.status === 'Ganha') gan[e] = (gan[e] || 0) + 1; }
+    });
+    ETAPAS.forEach(function(e){ if (tot[e]) out[e] = { n: tot[e], pct: Math.round((gan[e] || 0) / tot[e] * 100) }; });
+    return out;
+  }
   function renderPrevisao(abertas){
     var wrap = $('comPrevisao'); wrap.innerHTML = '';
     var tbl = document.createElement('table'); tbl.className = 'tbl';
-    tbl.innerHTML = '<thead><tr><th>Etapa</th><th>Probabilidade</th><th>Valor em aberto</th><th>Ponderado</th></tr></thead>';
+    tbl.innerHTML = '<thead><tr><th>Etapa</th><th>Probabilidade</th><th>Histórico real</th><th>Valor em aberto</th><th>Ponderado</th></tr></thead>';
     var tb = document.createElement('tbody'), totV = 0, totP = 0;
     ETAPAS.forEach(function(et){
       var v = abertas.filter(function(r){ return r.etapa === et; }).reduce(function(a, r){ return a + valorDe(r); }, 0);
@@ -1459,12 +1477,31 @@
       var tr = document.createElement('tr');
       tr.innerHTML = '<td data-l="Etapa">' + escapeHtml(et) + '</td><td data-l="Probabilidade">' +
         (isGestor ? '<input type="number" min="0" max="100" step="1" data-etapa="' + escapeHtml(et) + '" value="' + p + '" style="width:80px; margin:0; padding:5px 6px;" aria-label="Probabilidade de ' + escapeHtml(et) + ' em %"> %' : p + '%') +
-        '</td><td data-l="Valor em aberto">' + escapeHtml(brl(v)) + '</td><td data-l="Ponderado">' + escapeHtml(brl(v * p / 100)) + '</td>';
+        '</td><td data-l="Histórico real" data-hist="' + escapeHtml(et) + '">…</td><td data-l="Valor em aberto">' + escapeHtml(brl(v)) + '</td><td data-l="Ponderado">' + escapeHtml(brl(v * p / 100)) + '</td>';
       tb.appendChild(tr);
     });
     var f = document.createElement('tr'); f.className = 'grp';
-    f.innerHTML = '<td colspan="2">Total</td><td>' + escapeHtml(brl(totV)) + '</td><td>' + escapeHtml(brl(totP)) + '</td>'; tb.appendChild(f);
+    f.innerHTML = '<td colspan="3">Total</td><td>' + escapeHtml(brl(totV)) + '</td><td>' + escapeHtml(brl(totP)) + '</td>'; tb.appendChild(f);
     tbl.appendChild(tb); wrap.appendChild(tbl);
+    taxaHistorica().then(function(t){
+      ETAPAS.forEach(function(et){
+        var td = tbl.querySelector('td[data-hist="' + et + '"]'); if (!td) return;
+        var x = t[et];
+        td.textContent = x && x.n >= 5 ? x.pct + '% (' + x.n + ' fechadas)' : 'sem base';
+        td.title = 'Das fichas que passaram por esta etapa e já fecharam, % que foi Ganha. Mínimo de 5 fechadas.';
+        if (x && x.n >= 5) td.dataset.pct = x.pct;
+      });
+    });
+    if (isGestor) {
+      var bh = document.createElement('button'); bh.type = 'button'; bh.className = 'copy-btn'; bh.style.marginRight = '8px'; bh.textContent = 'Usar histórico real';
+      bh.addEventListener('click', function(){
+        wrap.querySelectorAll('td[data-pct]').forEach(function(td){
+          var i = wrap.querySelector('input[data-etapa="' + td.dataset.hist + '"]'); if (i) i.value = td.dataset.pct;
+        });
+        $('comPrevisaoMsg').textContent = 'Valores preenchidos. Clique em "Salvar probabilidades" para aplicar.';
+      });
+      wrap.appendChild(bh);
+    }
     if (isGestor) {
       var b = document.createElement('button'); b.type = 'button'; b.className = 'copy-btn'; b.textContent = 'Salvar probabilidades';
       b.addEventListener('click', async function(){
