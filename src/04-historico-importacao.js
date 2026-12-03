@@ -14,13 +14,24 @@
 
   function likePattern(s){ return '%' + s.replace(/[\\%_]/g, '\\$&') + '%'; }
 
-  function buildHistoryQuery(cols){
+  function semAcento(s){ return String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(); }
+
+  async function buildHistoryQuery(cols){
     var f = getHistoryFilters();
     var q = sb.from('leads').select(cols || '*').order('created_at', { ascending:false });
     if (f.status) q = q.eq('status', f.status);
     q = f.excluidas ? q.not('deleted_at', 'is', null) : q.is('deleted_at', null);
     if (f.vendedor) q = q.ilike('vendedor', likePattern(f.vendedor));
-    if (f.empresa) q = q.ilike('empresa', likePattern(f.empresa));
+    if (f.empresa) {
+      var ids = [];
+      var rr = await sb.rpc('buscar_leads', { q: f.empresa, lim: 50 });
+      if (!rr.error && Array.isArray(rr.data)) {
+        var n = semAcento(f.empresa);
+        ids = rr.data.filter(function(x){ return semAcento(x.empresa).indexOf(n) >= 0; }).map(function(x){ return x.id; });
+      }
+      if (ids.length) q = q.or('empresa.ilike.' + likePattern(f.empresa).replace(/[,()]/g, ' ') + ',id.in.(' + ids.join(',') + ')');
+      else q = q.ilike('empresa', likePattern(f.empresa));
+    }
     if (f.uf) q = q.eq('uf', f.uf);
     if (f.canal) q = q.eq('canal', f.canal);
     if (f.tag) q = q.ilike('tags', likePattern(f.tag));
@@ -29,7 +40,7 @@
       var fim = new Date(f.ate + 'T00:00:00'); fim.setDate(fim.getDate() + 1);
       q = q.lt('created_at', fim.toISOString());
     }
-    return q;
+    return { q: q };
   }
 
   function fmtDay(s){
@@ -362,7 +373,7 @@
     if (reset) { histPage = 0; }
     var from = histPage * PAGE_SIZE;
     $('historyStatus').textContent = 'Carregando...';
-    var res = await buildHistoryQuery().range(from, from + PAGE_SIZE - 1);
+    var res = await (await buildHistoryQuery()).q.range(from, from + PAGE_SIZE - 1);
     if (seq !== histSeq) return;
     if (res.error) {
       console.error(res.error);
@@ -377,7 +388,7 @@
   }
 
   async function loadSummary(){
-    var res = await buildHistoryQuery('classificacao,status').limit(5000);
+    var res = await (await buildHistoryQuery('classificacao,status')).q.limit(5000);
     var el = $('historySummary');
     if (res.error || !res.data) { el.textContent = ''; return; }
     var c = { A:0, B:0, C:0 }, st = {};
@@ -439,7 +450,7 @@
     var original = btn.textContent;
     btn.textContent = 'Exportando...';
     try{
-      var res = await buildHistoryQuery().limit(5000);
+      var res = await (await buildHistoryQuery()).q.limit(5000);
       if (res.error) throw res.error;
       var sim = function(v){ return v ? 'Sim' : 'Não'; };
       var colunas = [
