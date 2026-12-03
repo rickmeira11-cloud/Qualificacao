@@ -1786,7 +1786,7 @@
   function reloadOps(){ if (currentView === 'hoje') loadHoje(); else loadCom(); }
 
   // Push no celular (app fechado): exige VAPID_PUBLIC preenchida, migration_push.sql e a função push-diario.
-  var VAPID_PUBLIC = '';
+  var VAPID_PUBLIC = 'BBPihp8PmHyf28oQ1KqZXRfCBp9R_hrBqSv5gRosEIeLK3VObctG2j_FBhE8KmYN0IyI31R56wVPiInf-6Qq_Yg';
   function b64ToU8(b){ var p = '='.repeat((4 - b.length % 4) % 4), s = (b + p).replace(/-/g, '+').replace(/_/g, '/'), r = atob(s), o = new Uint8Array(r.length); for (var i = 0; i < r.length; i++) o[i] = r.charCodeAt(i); return o; }
   async function ativaPush(){
     if (!VAPID_PUBLIC || !('serviceWorker' in navigator) || !('PushManager' in window) || Notification.permission !== 'granted') return;
