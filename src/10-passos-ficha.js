@@ -12,7 +12,7 @@
     var n = stepAtual, tem = !!currentEditId, bloqueado = n > 1 && !tem;
     document.querySelectorAll('#fichaView [data-step]').forEach(function(el){ el.classList.toggle('step-hidden', Number(el.dataset.step) !== n || bloqueado); });
     $('semCliente').classList.toggle('hidden', !bloqueado);
-    $('agendaCard').classList.toggle('step-hidden', n !== 1);
+    $('agendaCard').classList.add('step-hidden');
     $('timelineCard').classList.toggle('step-hidden', n !== 3);
     $('stepActions').classList.toggle('step-hidden', bloqueado);
     var emp = ($('f-empresa').value || '').trim(), cnpj = ($('f-cnpj').value || '').trim();
