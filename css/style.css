@@ -470,8 +470,6 @@ input:focus, select:focus, textarea:focus{ box-shadow:0 0 0 3px var(--accent-bg)
 .pager .copy-btn{ margin:0; }
 .pager .copy-btn:disabled{ opacity:.45; cursor:default; }
 .hist-new{ width:auto !important; padding:8px 16px !important; }
-.side-new{ margin:6px 0 4px !important; border:1px dashed rgba(255,255,255,.28) !important; color:#fff !important; font-weight:600; }
-.side-new:hover{ background:rgba(255,255,255,.1) !important; }
 .hist-item.novo{ animation:histNovo 2.6s ease-out 1; }
 @keyframes histNovo{ 0%,40%{ background:var(--accent-bg); box-shadow:inset 3px 0 0 var(--accent); } 100%{ background:transparent; box-shadow:inset 3px 0 0 transparent; } }
 
