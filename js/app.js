@@ -170,10 +170,56 @@
     clearForm();
     showFichaView();
   }
+  var ANEXO_MAX = 10 * 1024 * 1024;
+  function fmtTam(b){ return b >= 1048576 ? (b / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(b / 1024)) + ' KB'; }
+  async function loadAnexos(){
+    var box = $('anexosBox'); if (!box) return;
+    box.classList.toggle('hidden', !currentEditId);
+    var el = $('anexoList'); el.innerHTML = ''; $('anexoMsg').textContent = '';
+    if (!currentEditId) return;
+    var id = currentEditId;
+    var r = await sb.from('lead_arquivos').select('*').eq('lead_id', id).order('created_at', { ascending:false });
+    if (id !== currentEditId) return;
+    if (r.error) { $('anexoMsg').textContent = 'Upload disponível após rodar migration_anexos.sql.'; $('anexoFile').disabled = true; return; }
+    $('anexoFile').disabled = false;
+    (r.data || []).forEach(function(a){
+      var row = document.createElement('div'); row.className = 'link-chip';
+      var ab = document.createElement('a'); ab.href = '#'; ab.textContent = '📎 ' + a.nome + (a.tamanho ? ' (' + fmtTam(a.tamanho) + ')' : '');
+      ab.addEventListener('click', async function(e){
+        e.preventDefault();
+        var s = await sb.storage.from('anexos').createSignedUrl(a.path, 60);
+        if (s.error || !s.data) { $('anexoMsg').textContent = 'Não foi possível abrir o arquivo.'; return; }
+        window.open(s.data.signedUrl, '_blank', 'noopener');
+      });
+      var del = document.createElement('button'); del.type = 'button'; del.className = 'copy-btn'; del.style.margin = '0 0 0 8px'; del.textContent = 'Excluir';
+      del.addEventListener('click', async function(){
+        if (!window.confirm('Excluir o arquivo "' + a.nome + '"?')) return;
+        var d = await sb.from('lead_arquivos').delete().eq('id', a.id);
+        if (d.error) { $('anexoMsg').textContent = 'Sem permissão para excluir (só quem enviou ou o gestor).'; return; }
+        await sb.storage.from('anexos').remove([a.path]);
+        loadAnexos();
+      });
+      row.appendChild(ab); row.appendChild(del); el.appendChild(row);
+    });
+  }
+  $('anexoFile').addEventListener('change', async function(){
+    var f = this.files && this.files[0]; this.value = '';
+    if (!f || !currentEditId) return;
+    if (f.size > ANEXO_MAX) { $('anexoMsg').textContent = 'Arquivo acima de 10 MB.'; return; }
+    var id = currentEditId, safe = f.name.replace(/[^A-Za-z0-9._-]+/g, '_').slice(-80);
+    var path = id + '/' + Date.now() + '_' + safe;
+    $('anexoMsg').textContent = 'Enviando...';
+    var up = await sb.storage.from('anexos').upload(path, f, { contentType: f.type || 'application/octet-stream' });
+    if (up.error) { console.error(up.error); $('anexoMsg').textContent = 'Falha no envio.'; return; }
+    var ins = await sb.from('lead_arquivos').insert({ lead_id: id, nome: f.name.slice(0, 200), path: path, tamanho: f.size });
+    if (ins.error) { console.error(ins.error); await sb.storage.from('anexos').remove([path]); $('anexoMsg').textContent = 'Falha ao registrar o arquivo.'; return; }
+    loadAnexos();
+  });
   function refreshAuditBtn(){
     $('auditBtn').classList.toggle('hidden', !currentEditId);
     $('rdSyncBtn').classList.toggle('hidden', !currentEditId);
     $('mergeBtn').classList.toggle('hidden', !currentEditId);
+    loadAnexos();
   }
 
   var AUDIT_IGNORE = { updated_at:1, updated_by:1 };
