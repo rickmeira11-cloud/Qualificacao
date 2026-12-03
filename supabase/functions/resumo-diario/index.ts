@@ -1,4 +1,5 @@
-// Edge Function: resumo diário por e-mail para o gestor (via Resend).
+// Edge Function: resumo diário por e-mail (via Resend): gestor recebe tudo; cada vendedor recebe só as próprias fichas
+// (vendedores só são avisados com domínio verificado no Resend, ou seja, RESEND_FROM fora de resend.dev, e SEND_VENDEDORES != '0').
 // Chamada por pg_cron (ver migration_resumo_diario.sql) com o header x-cron-secret.
 //
 // Deploy:
@@ -36,41 +37,65 @@ Deno.serve(async (req) => {
     const hoje = new Date(now.getTime() - 3 * 3600e3).toISOString().slice(0, 10); // America/Sao_Paulo (UTC-3)
     const dias = (r: any) => Math.floor((now.getTime() - new Date(r.updated_at || r.created_at).getTime()) / 86400e3);
 
-    const atrasados = rows.filter((r) => r.proxima_contato && r.proxima_contato < hoje);
-    const deHoje = rows.filter((r) => r.proxima_contato === hoje);
-    const semRetorno = rows.filter((r) => dias(r) >= 7);
-    const riscos = rows.filter((r) => r.risco_motivo);
-    const pend = rows.filter((r) => r.pendencia_interna);
-    const valor = rows.reduce((a, r) => a + (Number(r.valor_oportunidade) || 0), 0);
-
-    if (!atrasados.length && !deHoje.length && !semRetorno.length && !riscos.length && !pend.length) {
-      return Response.json({ enviado: false, motivo: 'nada pendente' });
-    }
-
-    const lista = (titulo: string, itens: any[], txt: (r: any) => string) => itens.length
+    const lista = (titulo: string, itens: any[], txt: (r: any) => string, mostraVend: boolean) => itens.length
       ? `<h3 style="margin:18px 0 6px;color:#6E2E8E">${esc(titulo)} (${itens.length})</h3><ul style="margin:0;padding-left:18px">` +
-        itens.slice(0, 15).map((r) => `<li><b>${esc(r.empresa || 'Sem nome')}</b> — ${esc(txt(r))}${r.vendedor ? ' · ' + esc(r.vendedor) : ''}</li>`).join('') +
+        itens.slice(0, 15).map((r) => `<li><b>${esc(r.empresa || 'Sem nome')}</b> — ${esc(txt(r))}${mostraVend && r.vendedor ? ' · ' + esc(r.vendedor) : ''}</li>`).join('') +
         (itens.length > 15 ? `<li>… e mais ${itens.length - 15}</li>` : '') + '</ul>'
       : '';
 
-    const html = `<div style="font-family:Arial,sans-serif;color:#1F1B24;max-width:640px">
-      <h2 style="color:#6E2E8E;margin:0 0 4px">Resumo comercial do dia</h2>
-      <p style="margin:0;color:#6B6670">${rows.length} fichas em aberto · ${esc(brl(valor))} em pipeline</p>
-      ${lista('Contatos atrasados', atrasados, (r) => 'previsto para ' + fmtDay(r.proxima_contato))}
-      ${lista('Contatos de hoje', deHoje, (r) => r.proximo_passo || 'contato agendado')}
-      ${lista('Sem retorno há 7+ dias', semRetorno, (r) => dias(r) + ' dias')}
-      ${lista('Riscos', riscos, (r) => r.risco_motivo)}
-      ${lista('Pendências internas', pend, (r) => r.pendencia_interna)}
-      <p style="margin-top:22px"><a href="${esc(APP_URL)}/#/comercial" style="background:#6E2E8E;color:#fff;padding:9px 16px;border-radius:8px;text-decoration:none">Abrir Dashboard Comercial</a></p>
+    // Monta o HTML de um conjunto de fichas; retorna null se não há nada pendente.
+    const monta = (rs: any[], titulo: string, mostraVend: boolean, link: string) => {
+      const atrasados = rs.filter((r) => r.proxima_contato && r.proxima_contato < hoje);
+      const deHoje = rs.filter((r) => r.proxima_contato === hoje);
+      const semRetorno = rs.filter((r) => dias(r) >= 7);
+      const riscos = rs.filter((r) => r.risco_motivo);
+      const pend = rs.filter((r) => r.pendencia_interna);
+      if (!atrasados.length && !deHoje.length && !semRetorno.length && !riscos.length && !pend.length) return null;
+      const valor = rs.reduce((a, r) => a + (Number(r.valor_oportunidade) || 0), 0);
+      return `<div style="font-family:Arial,sans-serif;color:#1F1B24;max-width:640px">
+      <h2 style="color:#6E2E8E;margin:0 0 4px">${esc(titulo)}</h2>
+      <p style="margin:0;color:#6B6670">${rs.length} fichas em aberto · ${esc(brl(valor))} em pipeline</p>
+      ${lista('Contatos atrasados', atrasados, (r) => 'previsto para ' + fmtDay(r.proxima_contato), mostraVend)}
+      ${lista('Contatos de hoje', deHoje, (r) => r.proximo_passo || 'contato agendado', mostraVend)}
+      ${lista('Sem retorno há 7+ dias', semRetorno, (r) => dias(r) + ' dias', mostraVend)}
+      ${lista('Riscos', riscos, (r) => r.risco_motivo, mostraVend)}
+      ${lista('Pendências internas', pend, (r) => r.pendencia_interna, mostraVend)}
+      <p style="margin-top:22px"><a href="${esc(APP_URL)}/#/${link}" style="background:#6E2E8E;color:#fff;padding:9px 16px;border-radius:8px;text-decoration:none">Abrir ${link === 'hoje' ? 'a tela Hoje' : 'Dashboard Comercial'}</a></p>
     </div>`;
+    };
 
-    const mail = await fetch('https://api.resend.com/emails', {
-      method: 'POST',
-      headers: { Authorization: 'Bearer ' + RESEND_API_KEY, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ from: RESEND_FROM, to: [GESTOR_EMAIL], subject: `Resumo comercial — ${fmtDay(hoje)}`, html }),
-    });
-    if (!mail.ok) throw new Error('Resend: ' + mail.status + ' ' + (await mail.text()));
-    return Response.json({ enviado: true });
+    const enviar = async (to: string, html: string) => {
+      const mail = await fetch('https://api.resend.com/emails', {
+        method: 'POST',
+        headers: { Authorization: 'Bearer ' + RESEND_API_KEY, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ from: RESEND_FROM, to: [to], subject: `Resumo comercial — ${fmtDay(hoje)}`, html }),
+      });
+      if (!mail.ok) throw new Error('Resend: ' + mail.status + ' ' + (await mail.text()));
+    };
+
+    const out: Record<string, unknown> = {};
+    const htmlGestor = monta(rows, 'Resumo comercial do dia', true, 'comercial');
+    if (htmlGestor) { await enviar(GESTOR_EMAIL, htmlGestor); out.enviado = true; } else { out.enviado = false; out.motivo = 'nada pendente'; }
+
+    // Vendedores: um e-mail por pessoa, só com as próprias fichas (nome = 1º nome do e-mail, como no app).
+    const dominioProprio = !/resend\.dev/i.test(RESEND_FROM);
+    if (Deno.env.get('SEND_VENDEDORES') !== '0') {
+      if (!dominioProprio) { out.vendedores = 'ignorado: requer domínio verificado no Resend (RESEND_FROM)'; }
+      else {
+        const us = await sb.auth.admin.listUsers({ page: 1, perPage: 200 });
+        const primeiro = (e: string) => { const f = (e.split('@')[0] || '').split(/[._\-+]+/)[0] || ''; return f ? f.charAt(0).toUpperCase() + f.slice(1).toLowerCase() : ''; };
+        let n = 0;
+        for (const u of us.data?.users || []) {
+          const email = (u.email || '').toLowerCase();
+          if (!email || email === GESTOR_EMAIL.toLowerCase() || (u.app_metadata as any)?.role === 'gestor') continue;
+          const meus = rows.filter((r) => (r.vendedor || '') === primeiro(email));
+          const h = monta(meus, 'Seu resumo do dia', false, 'hoje');
+          if (h) { await enviar(email, h); n++; }
+        }
+        out.vendedores = n;
+      }
+    }
+    return Response.json(out);
   } catch (e) {
     console.error(e);
     return Response.json({ erro: String((e as Error).message || e) }, { status: 500 });
