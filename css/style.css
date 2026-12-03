@@ -363,3 +363,4 @@ input:focus, select:focus, textarea:focus{ box-shadow:0 0 0 3px var(--accent-bg)
 @media (max-width:560px){ #fichaView .row-valor{ grid-template-columns:1fr; } }
 #historyView .row3 > .hf-actions{ grid-column:1 / -1; display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin:0 0 8px; }
 #historyView .hf-actions .copy-btn{ margin:0 !important; }
+.login-card h1, .login-card .subtitle{ text-align:center; }
