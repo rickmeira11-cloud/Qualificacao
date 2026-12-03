@@ -1,0 +1,94 @@
+// Testes de tela (Playwright) com Supabase simulado. Uso: node tests/e2e/smoke.mjs
+import http from 'node:http';
+import fs from 'node:fs';
+import path from 'node:path';
+import { createRequire } from 'node:module';
+import { fileURLToPath } from 'node:url';
+
+const require = createRequire(import.meta.url);
+let chromium;
+try { ({ chromium } = require('playwright')); } catch (e) { console.log('playwright não instalado: testes de tela ignorados.'); process.exit(0); }
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
+const MIME = { '.html':'text/html', '.js':'text/javascript', '.css':'text/css', '.json':'application/json', '.webmanifest':'application/json', '.png':'image/png', '.svg':'image/svg+xml' };
+const server = http.createServer((req, res) => {
+  const p = path.join(root, decodeURIComponent(req.url.split('?')[0]).replace(/^\/$/, '/index.html'));
+  if (!p.startsWith(root) || !fs.existsSync(p) || fs.statSync(p).isDirectory()) { res.writeHead(404); return res.end(); }
+  let body = fs.readFileSync(p);
+  if (p.endsWith('index.html')) body = Buffer.from(body.toString().replace(/ integrity="[^"]*"/g, '').replace(/ crossorigin="[^"]*"/g, ''));
+  res.writeHead(200, { 'content-type': MIME[path.extname(p)] || 'application/octet-stream' }); res.end(body);
+});
+await new Promise(r => server.listen(0, r));
+const base = 'http://127.0.0.1:' + server.address().port;
+
+const iso = n => new Date(Date.now() + n * 864e5).toISOString().slice(0, 10);
+const now = new Date().toISOString();
+const old = new Date(Date.now() - 40 * 864e5).toISOString();
+const LEADS = [
+  { id: 1, empresa: 'Alfa', contato: 'Maria', contato_telefone: '(47) 99999-1234', contato_email: 'm@alfa.com', vendedor: 'Ricardo', status: 'Em andamento', etapa: 'Proposta enviada', proxima_contato: iso(-1), classificacao: 'A', created_at: now, updated_at: now, etapa_desde: old },
+  { id: 2, empresa: 'Beta Têxtil', vendedor: 'Ricardo', status: 'Ganha', etapa: 'Aguardando assinatura', classificacao: 'B', valor_oportunidade: 1000, created_at: now, updated_at: now },
+];
+const stub = `var R=${JSON.stringify(LEADS)};window.__ops=[];
+function chain(t){var c={};['select','gte','lte','lt','order','limit','range','eq','ilike','in','single','is','not','neq','or'].forEach(function(m){c[m]=function(){return c;};});
+c.insert=function(p){window.__ops.push([t,'insert',p]);return c;};c.update=function(p){window.__ops.push([t,'update',p]);return c;};c.upsert=function(){return c;};c.delete=function(){return c;};
+c.maybeSingle=function(){return Promise.resolve({data:null,error:null});};
+c.then=function(res){var d=t==='leads'?R:[];return Promise.resolve({data:d,error:null,count:d.length}).then(res);};return c;}
+window.supabase={createClient:function(){return {rpc:function(){return Promise.resolve({error:null});},from:chain,
+channel:function(){var x={on:function(){return x;},subscribe:function(){return x;}};return x;},removeChannel:function(){},
+storage:{from:function(){return {upload:async function(){return {error:null};},remove:async function(){return {error:null};},createSignedUrl:async function(){return {data:{signedUrl:'about:blank'},error:null};}};}},
+auth:{getSession:async function(){return {data:{session:{user:{email:'ricardo.bueno@x.com',app_metadata:{role:'gestor'}}}}};},onAuthStateChange:function(){}}};}};`;
+
+const browser = await chromium.launch();
+const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+const pg = await ctx.newPage();
+const errs = [];
+pg.on('pageerror', e => errs.push(e.message));
+await pg.route('**/supabase.min.js', r => r.fulfill({ contentType: 'text/javascript', body: stub }));
+await pg.route(/fonts\.(googleapis|gstatic)\.com/, r => r.abort());
+pg.on('dialog', d => d.accept());
+
+let falhas = 0;
+const ok = (nome, cond, extra) => { console.log((cond ? 'OK   ' : 'FALHA') + ' ' + nome + (cond ? '' : ' → ' + extra)); if (!cond) falhas++; };
+
+await pg.goto(base + '/index.html'); await pg.waitForTimeout(700);
+
+// 1. Todas as telas abrem sem erro de JS
+for (const h of ['hoje', 'nova-ficha', 'historico', 'painel', 'comercial']) {
+  await pg.evaluate(x => { location.hash = '#/' + x; }, h); await pg.waitForTimeout(400);
+}
+ok('telas abrem sem erro de JS', errs.length === 0, errs.join(' | '));
+
+// 2. Validação de campos obrigatórios por status
+await pg.evaluate(() => { location.hash = '#/nova-ficha'; }); await pg.waitForTimeout(300);
+await pg.fill('#f-empresa', 'Ok SA'); await pg.fill('#f-cnpj', '11.222.333/0001-81');
+await pg.selectOption('#f-status', 'Em andamento'); await pg.click('#saveBtn'); await pg.waitForTimeout(300);
+const msg = await pg.textContent('#saveStatus');
+ok('Em andamento sem dados é bloqueado', /obrigat/i.test(msg) && /Contato/.test(msg) && /Etapa/.test(msg), msg);
+const ins = await pg.evaluate(() => window.__ops.filter(o => o[0] === 'leads' && o[1] === 'insert').length);
+ok('nada foi gravado ao bloquear', ins === 0, String(ins));
+
+// 3. Hoje: botões de um toque e card de fichas paradas
+await pg.evaluate(() => { location.hash = '#/hoje'; }); await pg.waitForTimeout(600);
+const btns = await pg.locator('#hojeAgora button', { hasText: 'Liguei' }).count();
+ok('botão "Liguei" em Hoje', btns >= 1, String(btns));
+const wa = await pg.locator('#hojeAgora button', { hasText: 'WhatsApp' }).count();
+ok('botão "WhatsApp" em Hoje', wa >= 1, String(wa));
+const par = (await pg.textContent('#hojeParadas')) || '';
+ok('Alfa aparece em fichas paradas', /Alfa/.test(par), par);
+await pg.locator('#hojeAgora button', { hasText: 'Liguei' }).first().click(); await pg.waitForTimeout(300);
+const ops = await pg.evaluate(() => window.__ops.map(o => o[0] + ':' + o[1]).join(','));
+ok('"Liguei" registra contato e reagenda', /lead_contatos:insert/.test(ops) && /leads:update/.test(ops), ops);
+
+// 4. Comercial: funil e previsão
+await pg.evaluate(() => { location.hash = '#/comercial'; }); await pg.waitForTimeout(700);
+const funil = (await pg.textContent('#comFunil')) || '';
+ok('funil de conversão renderiza', /Primeiro contato/.test(funil) && /Ganha/.test(funil), funil);
+const prev = (await pg.textContent('#comPrevisao')) || '';
+ok('previsão tem coluna Histórico real', /Histórico real/.test(prev), prev.slice(0, 120));
+
+// 5. Sem erros de JS ao longo do fluxo
+ok('sem erro de JS no fluxo', errs.length === 0, errs.join(' | '));
+
+await browser.close(); server.close();
+console.log(falhas ? falhas + ' falha(s).' : 'Todos os testes de tela passaram.');
+process.exit(falhas ? 1 : 0);
