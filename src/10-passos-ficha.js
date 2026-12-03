@@ -22,6 +22,7 @@
     $('stepNext').classList.toggle('hidden', n === 3);
     $('stepNext').textContent = n === 1 ? (tem ? 'Continuar →' : 'Salvar e continuar →') : 'Continuar →';
     $('stepScore').classList.toggle('hidden', n === 1 || bloqueado);
+    $('cbNovo').classList.toggle('hidden', n !== 1);
     aplicaRoteiro();
   }
   ['f-empresa', 'f-cnpj'].forEach(function(id){ $(id).addEventListener('input', atualizaTelaFicha); });

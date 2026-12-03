@@ -84,6 +84,7 @@ ok('roteiro aparece ao clicar', await pg.isVisible('#fichaSide'), '');
 await go('acompanhamento');
 ok('roteiro e botão ocultos fora da qualificação', !(await pg.isVisible('#fichaSide')) && !(await pg.isVisible('#roteiroToggle')), '');
 await go('qualificacao'); await pg.click('#roteiroToggle');
+ok('"+ Novo lead" só aparece no Cadastro', !(await pg.isVisible('#cbNovo')), '');
 
 // 2c. Acompanhamento Comercial: status exige campos ao sair de Rascunho
 await go('acompanhamento');
