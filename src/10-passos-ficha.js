@@ -10,7 +10,7 @@
   }
   function atualizaTelaFicha(){
     var n = stepAtual, tem = !!currentEditId, bloqueado = n > 1 && !tem;
-    document.querySelectorAll('#fichaView [data-step]').forEach(function(el){ el.classList.toggle('step-hidden', Number(el.dataset.step) !== n || bloqueado); });
+    document.querySelectorAll('#fichaView [data-step]').forEach(function(el){ el.classList.toggle('step-hidden', el.dataset.step.split(' ').indexOf(String(n)) < 0 || bloqueado); });
     $('semCliente').classList.toggle('hidden', !bloqueado);
     $('agendaCard').classList.add('step-hidden');
     $('timelineCard').classList.toggle('step-hidden', n !== 3);
@@ -21,13 +21,13 @@
     $('stepPrev').classList.toggle('hidden', n === 1);
     $('stepNext').classList.toggle('hidden', n === 3);
     $('stepNext').textContent = n === 1 ? (tem ? 'Continuar →' : 'Salvar e continuar →') : 'Continuar →';
-    $('stepScore').classList.toggle('hidden', n !== 2 || bloqueado);
+    $('stepScore').classList.toggle('hidden', n === 1 || bloqueado);
     aplicaRoteiro();
   }
   ['f-empresa', 'f-cnpj'].forEach(function(id){ $(id).addEventListener('input', atualizaTelaFicha); });
   function focaCampo(id){
     var el = $(id); if (!el) return;
-    var st = el.closest('[data-step]'); if (st) showView(ROTA_PASSO[Number(st.dataset.step)]);
+    var st = el.closest('[data-step]'); if (st) showView(ROTA_PASSO[Number(st.dataset.step.split(' ')[0])]);
     el.focus();
   }
   $('stepPrev').addEventListener('click', function(){ location.hash = '#/' + ROTAS[ROTA_PASSO[Math.max(1, stepAtual - 1)]]; window.scrollTo({ top:0, behavior:'smooth' }); });

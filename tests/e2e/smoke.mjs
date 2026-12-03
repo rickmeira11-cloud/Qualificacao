@@ -85,6 +85,7 @@ await go('qualificacao'); await pg.click('#roteiroToggle');
 
 // 2c. Acompanhamento Comercial: status exige campos ao sair de Rascunho
 await go('acompanhamento');
+ok('acompanhamento mostra o resultado em tempo real', await pg.isVisible('#resultBox') && /\/40/.test(await pg.textContent('#stepScore')), '');
 ok('título da tela 3', /Acompanhamento Comercial/.test(await pg.textContent('#viewTitle')), await pg.textContent('#viewTitle'));
 await pg.selectOption('#f-status', 'Em andamento');
 await go('qualificacao'); await pg.click('#saveBtn'); await pg.waitForTimeout(300);
