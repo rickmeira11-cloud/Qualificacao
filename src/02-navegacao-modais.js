@@ -235,6 +235,7 @@
   document.addEventListener('keydown', function(e){
     if (e.key !== 'Escape') return;
     hideModal($('passModal'));
+    hideModal($('filtroModal'));
     hideModal($('homeConfirmModal'));
     hideModal($('auditModal'));
     hideModal($('contatoModal'));

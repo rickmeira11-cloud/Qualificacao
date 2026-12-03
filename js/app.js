@@ -329,6 +329,7 @@
   document.addEventListener('keydown', function(e){
     if (e.key !== 'Escape') return;
     hideModal($('passModal'));
+    hideModal($('filtroModal'));
     hideModal($('homeConfirmModal'));
     hideModal($('auditModal'));
     hideModal($('contatoModal'));
@@ -772,9 +773,9 @@
 
   function semAcento(s){ return String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(); }
 
-  async function buildHistoryQuery(cols){
+  async function buildHistoryQuery(cols, opts){
     var f = getHistoryFilters();
-    var q = sb.from('leads').select(cols || '*').order('created_at', { ascending:false });
+    var q = sb.from('leads').select(cols || '*', opts).order('created_at', { ascending:false });
     if (f.status) q = q.eq('status', f.status);
     q = f.excluidas ? q.not('deleted_at', 'is', null) : q.is('deleted_at', null);
     if (f.vendedor) q = q.ilike('vendedor', likePattern(f.vendedor));
@@ -811,18 +812,31 @@
 
   function scheduleHistoryReload(){
     clearTimeout(histDebounce);
-    histDebounce = setTimeout(function(){ loadHistory(true); }, 300);
+    histDebounce = setTimeout(function(){ loadHistory(false); }, 300);
   }
 
-  ['hf-status','hf-vendedor','hf-empresa','hf-uf','hf-canal','hf-tag','hf-excluidas','hf-de','hf-ate'].forEach(function(id){
-    $(id).addEventListener('input', scheduleHistoryReload);
-    $(id).addEventListener('change', scheduleHistoryReload);
-  });
-  $('hfClearBtn').addEventListener('click', function(){
-    $('hf-status').value = ''; $('hf-vendedor').value = ''; $('hf-empresa').value = ''; $('hf-uf').value = ''; $('hf-canal').value = ''; $('hf-tag').value = ''; $('hf-excluidas').value = '';
-    $('hf-de').value = ''; $('hf-ate').value = '';
-    loadHistory(true);
-  });
+  var HF_ROTULOS = { 'hf-status':'Status', 'hf-vendedor':'Vendedor', 'hf-empresa':'Empresa', 'hf-uf':'UF', 'hf-canal':'Canal', 'hf-tag':'Tag', 'hf-excluidas':'Excluídas', 'hf-de':'De', 'hf-ate':'Até' };
+  function limpaCamposFiltro(){ Object.keys(HF_ROTULOS).forEach(function(id){ $(id).value = ''; }); $('hf-salvos').value = ''; $('hfDelSavedBtn').classList.add('hidden'); }
+  function renderChips(){
+    var box = $('hfChips'); box.innerHTML = ''; var n = 0;
+    Object.keys(HF_ROTULOS).forEach(function(id){
+      var el = $(id), v = el.value; if (!v) return; n++;
+      var txt = id === 'hf-excluidas' ? 'Só excluídas' : (/^hf-(de|ate)$/.test(id) ? fmtDay(v) : v);
+      var c = document.createElement('button'); c.type = 'button'; c.className = 'hf-chip';
+      c.innerHTML = '<span>' + escapeHtml(HF_ROTULOS[id] + ': ' + txt) + '</span><b aria-hidden="true">&times;</b>';
+      c.setAttribute('aria-label', 'Remover filtro ' + HF_ROTULOS[id]);
+      c.addEventListener('click', function(){ el.value = ''; loadHistory(true); });
+      box.appendChild(c);
+    });
+    var ct = $('hfCount'); ct.textContent = n; ct.classList.toggle('hidden', !n);
+    $('hfOpenBtn').classList.toggle('on', n > 0);
+  }
+  $('hfOpenBtn').addEventListener('click', function(){ showModal($('filtroModal')); });
+  $('filtroClose').addEventListener('click', function(){ hideModal($('filtroModal')); });
+  $('filtroModal').addEventListener('mousedown', function(e){ if (e.target === this) hideModal(this); });
+  $('filtroModal').addEventListener('keydown', function(e){ if (e.key === 'Enter' && e.target.tagName === 'INPUT') { e.preventDefault(); $('hfApplyBtn').click(); } });
+  $('hfApplyBtn').addEventListener('click', function(){ hideModal($('filtroModal')); loadHistory(true); });
+  $('hfClearBtn').addEventListener('click', function(){ limpaCamposFiltro(); hideModal($('filtroModal')); loadHistory(true); });
   var FILTROS_KEY = 'filtrosHistorico';
   var HF_IDS = ['hf-status','hf-vendedor','hf-empresa','hf-uf','hf-canal','hf-tag','hf-excluidas','hf-de','hf-ate'];
   function lerFiltros(){ try { return JSON.parse(localStorage.getItem(FILTROS_KEY) || '{}') || {}; } catch (e) { return {}; } }
@@ -838,7 +852,6 @@
     $('hfDelSavedBtn').classList.toggle('hidden', !this.value);
     if (!f) return;
     HF_IDS.forEach(function(id){ $(id).value = f[id] || ''; });
-    loadHistory(true);
   });
   $('hfSaveBtn').addEventListener('click', function(){
     var nome = (window.prompt('Nome para este filtro:') || '').trim().slice(0, 40);
@@ -853,7 +866,8 @@
     var o = lerFiltros(); delete o[nome]; gravarFiltros(o); renderFiltrosSalvos();
   });
   renderFiltrosSalvos();
-  $('histMoreBtn').addEventListener('click', function(){ loadHistory(false); });
+  $('histPrevBtn').addEventListener('click', function(){ if (histPage > 0) loadHistory(false, histPage - 1); });
+  $('histNextBtn').addEventListener('click', function(){ loadHistory(false, histPage + 1); });
 
   async function deleteLead(row){
     if (!window.confirm('Excluir a ficha de "' + (row.empresa || 'sem nome') + '"?')) return;
@@ -864,7 +878,7 @@
       return;
     }
     if (currentEditId === row.id) clearForm();
-    loadHistory(true);
+    loadHistory(false);
     loadAgenda();
   }
 
@@ -1084,15 +1098,22 @@
     window.scrollTo({ top:0, behavior:'smooth' });
   }
 
-  function renderHistory(rows, hasMore){
+  var histTotal = null;
+  function renderHistory(rows, total){
     var container = $('historyList');
-    $('histMoreBtn').classList.toggle('hidden', !hasMore);
     container.innerHTML = '';
+    var pages = total != null ? Math.max(1, Math.ceil(total / HIST_SIZE)) : null;
+    var temProx = pages != null ? histPage + 1 < pages : rows.length === HIST_SIZE;
+    $('histPager').classList.toggle('hidden', histPage === 0 && !temProx);
+    $('histPrevBtn').disabled = histPage === 0;
+    $('histNextBtn').disabled = !temProx;
+    $('histPageInfo').textContent = 'Página ' + (histPage + 1) + (pages != null ? ' de ' + pages : '');
     if(!rows || !rows.length){
       $('historyStatus').textContent = 'Nenhuma ficha encontrada.';
       return;
     }
-    $('historyStatus').textContent = rows.length + ' ficha(s) carregada(s)' + (hasMore ? ' — há mais.' : '.') + ' Clique para abrir.';
+    var ini = histPage * HIST_SIZE;
+    $('historyStatus').textContent = 'Mostrando ' + (ini + 1) + '–' + (ini + rows.length) + (total != null ? ' de ' + total : '') + ' ficha(s). Clique para abrir.';
     rows.forEach(function(row){
       var item = document.createElement('div');
       item.className = 'hist-item';
@@ -1124,12 +1145,14 @@
     });
   }
 
-  async function loadHistory(reset){
+  var HIST_SIZE = 10;
+  async function loadHistory(reset, page){
     var seq = ++histSeq;
-    if (reset) { histPage = 0; }
-    var from = histPage * PAGE_SIZE;
+    if (reset) histPage = 0; else if (page != null) histPage = page;
+    renderChips();
+    var from = histPage * HIST_SIZE;
     $('historyStatus').textContent = 'Carregando...';
-    var res = await (await buildHistoryQuery()).q.range(from, from + PAGE_SIZE - 1);
+    var res = await (await buildHistoryQuery('*', { count:'exact' })).q.range(from, from + HIST_SIZE - 1);
     if (seq !== histSeq) return;
     if (res.error) {
       console.error(res.error);
@@ -1137,23 +1160,10 @@
       return;
     }
     var data = res.data || [];
-    allHistoryRows = reset ? data : allHistoryRows.concat(data);
-    histPage++;
-    renderHistory(allHistoryRows, data.length === PAGE_SIZE);
-    if (reset) loadSummary();
-  }
-
-  async function loadSummary(){
-    var res = await (await buildHistoryQuery('classificacao,status')).q.limit(5000);
-    var el = $('historySummary');
-    if (res.error || !res.data) { el.textContent = ''; return; }
-    var c = { A:0, B:0, C:0 }, st = {};
-    res.data.forEach(function(r){
-      if (c[r.classificacao] != null) c[r.classificacao]++;
-      st[r.status || 'Rascunho'] = (st[r.status || 'Rascunho'] || 0) + 1;
-    });
-    var partes = Object.keys(st).map(function(k){ return k + ': ' + st[k]; });
-    el.textContent = 'Resumo (' + res.data.length + '): A ' + c.A + ' · B ' + c.B + ' · C ' + c.C + (partes.length ? ' — ' + partes.join(' · ') : '');
+    histTotal = typeof res.count === 'number' ? res.count : null;
+    if (!data.length && histPage > 0) { histPage = Math.max(0, Math.ceil((histTotal || 0) / HIST_SIZE) - 1); return loadHistory(false, histPage); }
+    allHistoryRows = data;
+    renderHistory(data, histTotal);
   }
 
   async function loadAgenda(){

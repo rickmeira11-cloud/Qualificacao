@@ -65,6 +65,13 @@ ok('telas abrem sem erro de JS', errs.length === 0, errs.join(' | '));
     const r = await pg.evaluate(t => ({ tabs: !document.getElementById('dashTabsWrap').classList.contains('hidden'), on: document.getElementById(t).classList.contains('active'), nav: document.getElementById('dashBtn').classList.contains('active') }), tab);
     ok('aba ' + tab + ' ativa em #/' + h, r.tabs && r.on && r.nav, JSON.stringify(r));
   }
+  await pg.evaluate(() => { location.hash = '#/historico'; }); await pg.waitForTimeout(400);
+  await pg.click('#hfOpenBtn'); await pg.fill('#hf-empresa', 'alfa');
+  const dlg = await pg.evaluate(() => !document.getElementById('filtroModal').classList.contains('hidden'));
+  await pg.click('#hfApplyBtn'); await pg.waitForTimeout(400);
+  const ap = await pg.evaluate(() => ({ fechou: document.getElementById('filtroModal').classList.contains('hidden'), chip: document.querySelectorAll('#hfChips .hf-chip').length, n: document.getElementById('hfCount').textContent }));
+  ok('filtro abre em dialog e só aplica ao clicar Aplicar', dlg && ap.fechou && ap.chip === 1 && ap.n === '1', JSON.stringify(ap));
+  await pg.evaluate(() => { location.hash = '#/hoje'; }); await pg.waitForTimeout(300);
   await pg.click('#tabHoje'); await pg.waitForTimeout(300);
   ok('clicar na aba muda a rota', (await pg.evaluate(() => location.hash)) === '#/hoje');
 }

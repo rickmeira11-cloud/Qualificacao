@@ -630,7 +630,35 @@
 
   <div class="wrap hidden" id="historyView">
     <div class="card">
-      <h2>Histórico de fichas</h2>
+      <div class="hist-head">
+        <h2>Histórico de fichas</h2>
+        <div class="hist-tools">
+          <button class="copy-btn hf-filter-btn" id="hfOpenBtn" type="button" aria-haspopup="dialog"><svg class="ico" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h18l-7 8v6l-4 2v-8z"/></svg><span>Filtros</span><b id="hfCount" class="hf-count hidden">0</b></button>
+          <button class="copy-btn" id="hfExportBtn" type="button">Exportar CSV</button>
+          <button class="copy-btn" id="hfImportBtn" type="button" title="Cadastrar várias fichas de uma planilha CSV">Importar CSV</button><input type="file" id="hfImportFile" accept=".csv,text/csv" class="hidden">
+          <button class="copy-btn" id="hfBackupBtn" type="button" title="Fichas, contatos, histórico e metas em JSON (inclui excluídas)">Backup completo (JSON)</button>
+        </div>
+      </div>
+      <div class="hf-chips" id="hfChips"></div>
+      <p class="side-note" id="historyStatus" aria-live="polite">Carregando...</p>
+      <div id="historyList"></div>
+      <div class="pager hidden" id="histPager">
+        <button class="copy-btn" id="histPrevBtn" type="button">← Anterior</button>
+        <span id="histPageInfo" aria-live="polite"></span>
+        <button class="copy-btn" id="histNextBtn" type="button">Próxima →</button>
+      </div>
+    </div>
+  </div>
+  </div>
+  </div>
+  </div>
+
+<div class="modal-overlay hidden" id="filtroModal">
+  <div class="modal-box modal-box-lg" role="dialog" aria-modal="true" aria-labelledby="filtroTitle">
+    <div class="modal-head">
+      <h2 id="filtroTitle">Filtrar fichas</h2>
+      <button class="modal-close" id="filtroClose" type="button" aria-label="Fechar">&times;</button>
+    </div>
       <div class="row3">
         <div>
           <label for="hf-status">Status</label>
@@ -671,17 +699,16 @@
         <div><label for="hf-de">Criado de</label><input type="date" id="hf-de"></div>
         <div><label for="hf-ate">Criado até</label><input type="date" id="hf-ate"></div>
         <div><label for="hf-salvos">Filtros salvos</label><select id="hf-salvos"><option value="">— escolher —</option></select></div>
-        <div class="hf-actions"><button class="copy-btn" id="hfSaveBtn" type="button" style="margin-bottom:12px;">Salvar filtro atual</button><button class="copy-btn hidden" id="hfDelSavedBtn" type="button" style="margin-bottom:12px;">Excluir filtro</button><button class="copy-btn" id="hfClearBtn" type="button" style="margin-bottom:12px;">Limpar filtros</button><button class="copy-btn" id="hfExportBtn" type="button" style="margin-bottom:12px;">Exportar CSV</button><button class="copy-btn" id="hfImportBtn" type="button" style="margin-bottom:12px;" title="Cadastrar várias fichas de uma planilha CSV">Importar CSV</button><input type="file" id="hfImportFile" accept=".csv,text/csv" class="hidden"><button class="copy-btn" id="hfBackupBtn" type="button" style="margin-bottom:12px;" title="Fichas, contatos, histórico e metas em JSON (inclui excluídas)">Backup completo (JSON)</button></div>
       </div>
-      <p class="side-note" id="historyStatus" aria-live="polite">Carregando...</p>
-      <p class="side-note" id="historySummary"></p>
-      <div id="historyList"></div>
-      <button class="copy-btn hidden" id="histMoreBtn" type="button">Carregar mais</button>
+    <div class="hf-actions">
+      <button class="copy-btn" id="hfSaveBtn" type="button">Salvar filtro atual</button>
+      <button class="copy-btn hidden" id="hfDelSavedBtn" type="button">Excluir filtro</button>
+      <span class="grow"></span>
+      <button class="copy-btn" id="hfClearBtn" type="button">Limpar</button>
+      <button class="login-submit" id="hfApplyBtn" type="button">Aplicar</button>
     </div>
   </div>
-  </div>
-  </div>
-  </div>
+</div>
 
 <div class="modal-overlay hidden" id="passModal">
   <div class="modal-box modal-box-sm" role="dialog" aria-modal="true" aria-labelledby="passTitle">

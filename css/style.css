@@ -447,3 +447,25 @@ input:focus, select:focus, textarea:focus{ box-shadow:0 0 0 3px var(--accent-bg)
 #comView .kanban-col{ border-radius:14px; border:1px solid var(--border); }
 #comView .kanban-card{ border-radius:10px; box-shadow:0 1px 2px rgba(28,23,34,.05); transition:transform .12s,box-shadow .12s; }
 #comView .kanban-card:hover{ transform:translateY(-1px); box-shadow:0 4px 10px rgba(28,23,34,.1); }
+
+/* ===== Histórico: barra, filtros em dialog, chips, paginação ===== */
+#historyView .hist-head{ display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px 16px; margin-bottom:10px; }
+#historyView .hist-head h2{ margin:0; }
+.hist-tools{ display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+.hist-tools .copy-btn,.hf-actions .copy-btn{ margin:0 !important; }
+.hf-filter-btn{ display:inline-flex; align-items:center; gap:7px; font-weight:600; }
+.hf-filter-btn.on{ border-color:var(--accent); background:var(--accent-bg); color:var(--accent-dark); }
+.hf-count{ background:var(--accent); color:var(--accent-ink); border-radius:999px; font-size:0.7rem; min-width:18px; height:18px; display:inline-flex; align-items:center; justify-content:center; padding:0 5px; }
+.hf-chips{ display:flex; flex-wrap:wrap; gap:6px; margin:0 0 10px; }
+.hf-chips:empty{ display:none; }
+.hf-chip{ display:inline-flex; align-items:center; gap:6px; border:1px solid var(--accent); background:var(--accent-bg); color:var(--accent-dark); border-radius:999px; padding:3px 6px 3px 11px; font:600 0.78rem var(--font-body); cursor:pointer; }
+.hf-chip:hover{ background:var(--accent); color:var(--accent-ink); }
+.modal-box-lg{ max-width:680px; }
+#filtroModal .row3{ grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); margin-bottom:4px; }
+#filtroModal .row3 > div{ min-width:0; margin-bottom:6px; }
+#filtroModal .hf-actions{ display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin-top:10px; padding-top:14px; border-top:1px solid var(--border); }
+#filtroModal .hf-actions .grow{ flex:1; }
+#filtroModal .hf-actions .login-submit{ width:auto; padding:9px 26px; }
+.pager{ display:flex; align-items:center; justify-content:center; gap:14px; margin-top:14px; font-size:0.85rem; color:var(--text-dim); }
+.pager .copy-btn{ margin:0; }
+.pager .copy-btn:disabled{ opacity:.45; cursor:default; }
