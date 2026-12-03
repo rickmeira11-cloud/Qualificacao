@@ -1876,11 +1876,11 @@
     });
     if (!cont[0]) { el.innerHTML = '<p class="side-note">Sem dados no período.</p>'; return; }
     etapas.forEach(function(e, k){
-      var row = document.createElement('div'); row.className = 'bar-row';
+      var row = document.createElement('div'); row.className = 'bar-row funil';
       row.innerHTML = '<span class="bar-label"></span><div class="bar-track"><div class="bar-fill"></div></div><span class="bar-val"></span>';
       row.children[0].textContent = e;
       row.children[1].firstChild.style.width = Math.max(2, cont[k] / cont[0] * 100) + '%';
-      row.children[2].textContent = cont[k] + (k ? ' (' + (cont[k - 1] ? Math.round(cont[k] / cont[k - 1] * 100) : 0) + '%)' : '');
+      row.children[2].innerHTML = '<b>' + cont[k] + '</b>' + (k ? '<small>' + (cont[k - 1] ? Math.round(cont[k] / cont[k - 1] * 100) : 0) + '%</small>' : '');
       el.appendChild(row);
     });
   }
