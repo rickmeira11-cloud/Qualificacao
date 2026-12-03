@@ -474,3 +474,18 @@ input:focus, select:focus, textarea:focus{ box-shadow:0 0 0 3px var(--accent-bg)
 .side-new:hover{ background:rgba(255,255,255,.1) !important; }
 .hist-item.novo{ animation:histNovo 2.6s ease-out 1; }
 @keyframes histNovo{ 0%,40%{ background:var(--accent-bg); box-shadow:inset 3px 0 0 var(--accent); } 100%{ background:transparent; box-shadow:inset 3px 0 0 transparent; } }
+
+/* ===== Comercial: padronização com a Visão Geral ===== */
+#comView .grid2.prev-grid{ align-items:stretch; }
+#comView #comMeta .bar-row,#comView #comMeta > div{ margin-top:6px; }
+#comView .tbl tr.grp td{ background:var(--surface-2); font-size:.74rem; font-weight:700; letter-spacing:.04em; text-transform:uppercase; color:var(--text-dim); padding:8px 10px; }
+#comView .tbl tr.grp td:first-child{ border-left:3px solid var(--accent); }
+#comView #comPrevisao .pct-wrap input{ width:68px !important; padding:5px 8px; }
+#comView #comPrevisao .tbl td{ padding:8px 10px; vertical-align:middle; }
+#comView .kanban{ align-items:stretch; gap:14px; }
+#comView .kanban-col{ background:var(--surface-2); padding:12px; min-height:120px; }
+#comView .kanban-col h3{ border-bottom:0; padding-bottom:0; margin-bottom:10px; display:flex; justify-content:space-between; }
+#comView .kanban-col > .side-note,#comView .kanban-col > p{ text-align:center; margin:18px 0; opacity:.7; }
+#comView #comFollow .hist-item,#comView #comRiscos .hist-item,#comView #comPend .hist-item{ padding:10px; }
+#comView .copy-btn{ margin-top:0; }
+@media (max-width:560px){ #comView .kpi-grid{ grid-template-columns:1fr 1fr; } }
