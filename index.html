@@ -87,16 +87,16 @@
   <div class="card hidden" id="timelineCard" style="margin-bottom:18px;"><h2>Linha do tempo</h2><button class="copy-btn" id="regContatoBtn" type="button" style="margin:0 8px 8px 0;">Registrar contato</button><button class="copy-btn" id="msgBtn" type="button" style="margin:0 0 8px;">Mensagem</button><div id="timelineList"></div></div>
 
   <nav class="stepper" aria-label="Etapas da ficha">
-    <button type="button" class="step active" data-go="1"><span class="n">1</span><span>Empresa e contato</span></button>
-    <button type="button" class="step" data-go="2"><span class="n">2</span><span>Qualificação</span></button>
-    <button type="button" class="step" data-go="3"><span class="n">3</span><span>Acompanhamento</span></button>
+    <button type="button" class="step active" data-go="1"><span class="n">1</span><span>Cadastro de leads</span></button>
+    <button type="button" class="step" data-go="2"><span class="n">2</span><span>Qualificação</span><span class="step-score I" id="stepScore">0/40 · incompleta</span></button>
+    <button type="button" class="step" data-go="3"><span class="n">3</span><span>Comercial</span></button>
     <button type="button" class="copy-btn step-help" id="roteiroToggle" aria-expanded="false">📖 Roteiro de apoio</button>
   </nav>
 
   <div class="grid no-side" id="fichaGrid">
     <div>
       <div class="card" data-step="1">
-        <h2><span class="n">1</span>Dados da empresa</h2>
+        <h2><span class="n">1</span>Cadastro de leads</h2>
         <div class="row3">
           <div><label for="f-vendedor">Vendedor</label><input type="text" id="f-vendedor" readonly></div>
           <div><label for="f-empresa">Empresa</label><input type="text" id="f-empresa"></div>
@@ -297,7 +297,7 @@
       </div>
 
       <div class="card" data-step="3">
-        <h2><span class="n">3</span>Acompanhamento comercial</h2>
+        <h2><span class="n">3</span>Comercial · acompanhamento</h2>
         <div class="ref-body" style="color:var(--text);">
         <div class="row2" style="margin-top:14px;">
           <div>

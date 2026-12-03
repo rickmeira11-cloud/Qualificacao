@@ -38,6 +38,8 @@
     var box = $('resultBox');
     box.classList.remove('A','B','C','I');
     box.classList.add(r.cls);
+    var chip = $('stepScore');
+    if (chip) { chip.textContent = total + '/40 · ' + (r.cls === 'I' ? 'incompleta' : r.cls); chip.className = 'step-score ' + r.cls; }
     return r;
   }
 

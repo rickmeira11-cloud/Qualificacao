@@ -61,11 +61,22 @@ ok('telas abrem sem erro de JS', errs.length === 0, errs.join(' | '));
 // 2. Validação de campos obrigatórios por status
 await pg.evaluate(() => { location.hash = '#/nova-ficha'; }); await pg.waitForTimeout(300);
 await pg.fill('#f-empresa', 'Ok SA'); await pg.fill('#f-cnpj', '11.222.333/0001-81');
-await pg.selectOption('#f-status', 'Em andamento'); await pg.click('#saveBtn'); await pg.waitForTimeout(300);
+await pg.click('.stepper [data-go="3"]'); await pg.selectOption('#f-status', 'Em andamento'); await pg.click('#saveBtn'); await pg.waitForTimeout(300);
 const msg = await pg.textContent('#saveStatus');
 ok('Em andamento sem dados é bloqueado', /obrigat/i.test(msg) && /Contato/.test(msg) && /Etapa/.test(msg), msg);
 const ins = await pg.evaluate(() => window.__ops.filter(o => o[0] === 'leads' && o[1] === 'insert').length);
 ok('nada foi gravado ao bloquear', ins === 0, String(ins));
+
+// 2b. Ficha em 3 passos: navegação, resultado em tempo real e foco no campo obrigatório de outro passo
+await pg.click('.stepper [data-go="2"]');
+ok('passo 2 mostra pontuação e oculta cadastro', await pg.isVisible('#resultBox') && !(await pg.isVisible('#f-empresa')), '');
+await pg.selectOption('.crit[data-crit="perfil"]', '2');
+const chip = await pg.textContent('#stepScore');
+ok('resultado em tempo real no passo 2', /\/40/.test(chip), chip);
+await pg.click('.stepper [data-go="1"]');
+await pg.click('.stepper [data-go="3"]'); await pg.selectOption('#f-status', 'Em andamento');
+await pg.click('.stepper [data-go="2"]'); await pg.click('#saveBtn'); await pg.waitForTimeout(300);
+ok('erro de obrigatório leva ao passo do campo', await pg.isVisible('#f-contato'), 'campo de cadastro não visível');
 
 // 3. Hoje: botões de um toque e card de fichas paradas
 await pg.evaluate(() => { location.hash = '#/hoje'; }); await pg.waitForTimeout(600);
@@ -89,7 +100,7 @@ ok('previsão tem coluna Histórico real', /Histórico real/.test(prev), prev.sl
 // 5. Edição offline de ficha existente: enfileira e envia ao voltar o sinal
 await pg.evaluate(() => { location.hash = '#/hoje'; }); await pg.waitForTimeout(500);
 await pg.locator('#hojeAgora .hist-empresa', { hasText: 'Alfa' }).first().click(); await pg.waitForTimeout(500);
-await pg.fill('#f-obs', 'editado offline');
+await pg.click('.stepper [data-go="3"]'); await pg.fill('#f-obs', 'editado offline');
 await ctx.setOffline(true); await pg.waitForTimeout(200);
 await pg.evaluate(() => { window.__ops.length = 0; });
 await pg.click('#saveBtn'); await pg.waitForTimeout(400);
