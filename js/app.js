@@ -1662,7 +1662,22 @@
         b2.addEventListener('click', function(){ openContato(r); });
         var b3 = document.createElement('button'); b3.type = 'button'; b3.className = 'copy-btn'; b3.style.margin = '0'; b3.textContent = 'Mensagem';
         b3.addEventListener('click', function(){ openMensagem(r); });
-        box.appendChild(dt); box.appendChild(b1); box.appendChild(b2); box.appendChild(b3); it.appendChild(box);
+        var b4 = document.createElement('button'); b4.type = 'button'; b4.className = 'copy-btn'; b4.style.margin = '0'; b4.textContent = '📞 Liguei';
+        b4.title = 'Registra ligação feita e reagenda pela cadência da etapa';
+        b4.addEventListener('click', function(){ quickRegistro(r, 'Ligação realizada.', [b1, b2, b3, b4]); });
+        box.appendChild(dt); box.appendChild(b1); box.appendChild(b2); box.appendChild(b3); box.appendChild(b4);
+        var tel = normalizaTelefone(r.contato_telefone);
+        if (tel) {
+          var b5 = document.createElement('button'); b5.type = 'button'; b5.className = 'copy-btn'; b5.style.margin = '0'; b5.textContent = '💬 WhatsApp';
+          b5.title = 'Abre o WhatsApp com a mensagem da etapa e registra o envio';
+          b5.addEventListener('click', function(){
+            var msg = montaMensagem(MODELOS_MSG[r.etapa || ''] != null ? (r.etapa || '') : '', r, firstNameFromEmail(currentLoginEmail));
+            window.open('https://wa.me/' + tel + '?text=' + encodeURIComponent(msg), '_blank', 'noopener');
+            quickRegistro(r, 'WhatsApp enviado.', [b1, b2, b3, b4, b5]);
+          });
+          box.appendChild(b5);
+        }
+        it.appendChild(box);
       }
       el.appendChild(it);
     });
@@ -1701,6 +1716,22 @@
     var n = CADENCIA[etapa] || 3;
     while (n > 0) { d.setDate(d.getDate() + 1); if (d.getDay() !== 0 && d.getDay() !== 6) n--; }
     return isoDay(d);
+  }
+  async function mediaEtapas(){
+    var r = await sb.from('lead_etapa_hist').select('etapa,dias').limit(5000), soma = {}, n = {};
+    if (r.error) return {};
+    (r.data || []).forEach(function(x){ soma[x.etapa] = (soma[x.etapa] || 0) + Number(x.dias); n[x.etapa] = (n[x.etapa] || 0) + 1; });
+    var out = {}; Object.keys(n).forEach(function(e){ out[e] = { media: soma[e] / n[e], n: n[e] }; });
+    return out;
+  }
+  // Registro de contato em um toque: grava o contato e reagenda pela cadência da etapa.
+  async function quickRegistro(row, texto, btns){
+    btns.forEach(function(b){ b.disabled = true; });
+    var ins = await sb.from('lead_contatos').insert({ lead_id: row.id, texto: texto });
+    if (ins.error) { console.error(ins.error); btns.forEach(function(b){ b.disabled = false; }); window.alert('Não foi possível registrar o contato agora.'); return; }
+    var upd = await sb.from('leads').update({ proxima_contato: cadenciaData(row.etapa), tentativas: (row.tentativas || 0) + 1 }).eq('id', row.id);
+    if (upd.error) console.error(upd.error);
+    reloadOps();
   }
   var contatoRow = null;
   function openContato(row){
@@ -1763,6 +1794,16 @@
       return { alerta: n > 0, meta: (n > 0 ? '⚠ Atrasado há ' + n + ' dia(s)' : 'Hoje') + (r.proximo_passo ? ' · ' + r.proximo_passo : '') + (r.vendedor ? ' · ' + r.vendedor : ''), tag: r.etapa || r.status || 'Rascunho' };
     }, 'Nenhum contato para hoje. 🎉', true);
     addLote($('hojeAgora'), agora);
+    var med = await mediaEtapas();
+    var paradas = abertas.filter(function(r){
+      if (!r.etapa) return false;
+      var m = med[r.etapa], lim = (m && m.n >= 3) ? Math.max(3, Math.ceil(m.media)) : 14;
+      r.__lim = lim; r.__media = (m && m.n >= 3) ? Math.round(m.media * 10) / 10 : null;
+      return diasEtapa(r) > lim;
+    }).sort(function(a, b){ return (diasEtapa(b) - b.__lim) - (diasEtapa(a) - a.__lim); }).slice(0, 20);
+    comList($('hojeParadas'), paradas, function(r){
+      return { alerta: true, meta: 'Há ' + diasEtapa(r) + ' dias em ' + r.etapa + (r.__media != null ? ' (média ' + r.__media + ' d)' : ' (limite ' + r.__lim + ' d)') + (r.vendedor ? ' · ' + r.vendedor : ''), tag: r.etapa };
+    }, 'Nenhuma ficha parada além do normal.', true);
     comList($('hojePend'), pend, function(r){ return { meta: r.pendencia_interna + (r.vendedor ? ' · ' + r.vendedor : ''), tag: r.etapa || r.status || 'Rascunho' }; }, 'Nenhuma pendência interna.');
     comList($('hojeRiscos'), riscos, function(r){ return { alerta: true, meta: r.risco_motivo, tag: r.etapa || r.status || 'Rascunho' }; }, 'Nenhum risco registrado.');
     var falta = abertas.map(function(r){
