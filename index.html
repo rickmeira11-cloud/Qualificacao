@@ -43,12 +43,12 @@
       </div>
     </div>
     <nav class="side-nav">
-      <div class="side-section">Visão geral</div>
-      <button class="nav-btn side-link" id="hojeBtn" type="button"><svg class="ico" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg><span>Hoje</span></button>
-      <button class="nav-btn side-link" id="dashBtn" type="button"><svg class="ico" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg><span>Painel</span></button>
       <div class="side-section">Leads</div>
       <button class="nav-btn side-link" id="fichaBtn" type="button"><svg class="ico" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M12 18v-6M9 15h6"/></svg><span>Nova Ficha</span></button>
       <button class="nav-btn side-link" id="histBtn" type="button"><svg class="ico" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg><span>Histórico de Fichas</span></button>
+      <div class="side-section">Visão geral</div>
+      <button class="nav-btn side-link" id="hojeBtn" type="button"><svg class="ico" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg><span>Hoje</span></button>
+      <button class="nav-btn side-link" id="dashBtn" type="button"><svg class="ico" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg><span>Painel</span></button>
       <div class="side-section">Comercial</div>
       <button class="nav-btn side-link" id="comBtn" type="button"><svg class="ico" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8"/><path d="M14 7h7v7"/></svg><span>Comercial</span></button>
     </nav>
@@ -114,7 +114,7 @@
           <div><label for="f-contato-telefone">Telefone do contato</label><input type="text" id="f-contato-telefone"></div>
         </div>
         <div class="row3">
-          <div><label for="f-cnpj">CNPJ *</label><input type="text" id="f-cnpj" inputmode="numeric" maxlength="18" placeholder="00.000.000/0000-00" autocomplete="off" required><button type="button" class="copy-btn" id="cnpjBuscaBtn" style="margin-top:6px;">Preencher pelo CNPJ</button></div>
+          <div><label for="f-cnpj">CNPJ *</label><input type="text" id="f-cnpj" inputmode="numeric" maxlength="18" placeholder="Digite o CNPJ" autocomplete="off" required><button type="button" class="copy-btn" id="cnpjBuscaBtn" style="margin-top:6px;">Preencher pelo CNPJ</button></div>
           <div><label for="f-cep">CEP</label><input type="text" id="f-cep" inputmode="numeric" maxlength="9" placeholder="00000-000" autocomplete="off"></div>
           <div><label for="f-endereco">Endereço</label><input type="text" id="f-endereco" maxlength="200" placeholder="Rua, número, bairro"></div>
         </div>
@@ -334,7 +334,7 @@
           </div>
           <div><label for="f-proximo-passo">Próximo passo</label><input type="text" id="f-proximo-passo" maxlength="200" placeholder="Ex: enviar proposta revisada"></div>
         </div>
-        <div class="row3">
+        <div class="row3 row-valor">
           <div><label for="f-valor">Valor da oportunidade (R$)</label><input type="number" min="0" step="0.01" id="f-valor" placeholder="Ex: 85000"></div>
           <div><label for="f-risco-motivo">Risco (motivo em uma linha)</label><input type="text" id="f-risco-motivo" maxlength="200" placeholder="Ex: decisor sumiu após demo"></div>
           <div><label for="f-pendencia-interna">Pendência interna (depende do vendedor)</label><input type="text" id="f-pendencia-interna" maxlength="200" placeholder="Ex: montar cronograma de implantação"></div>
@@ -569,7 +569,7 @@
     <p class="side-note" id="comStatus" aria-live="polite"></p>
     <div class="kpi-grid" id="comKpis"></div>
     <div class="card"><h2>Pipeline por etapa</h2><p class="side-note">Fichas em aberto. Clique em uma linha para abrir.</p><button class="copy-btn" id="comExportBtn" type="button" style="margin:0 0 10px;">Exportar pipeline (CSV)</button><div class="tbl-wrap" id="comPipeline"></div></div>
-    <div class="grid2">
+    <div class="grid2 prev-grid">
       <div class="card"><h2>Previsão de receita</h2><p class="side-note">Valor em aberto ponderado pela probabilidade de cada etapa. Fichas sem etapa ou sem valor não entram.</p><div class="tbl-wrap" id="comPrevisao"></div><p class="side-note" id="comPrevisaoMsg" aria-live="polite"></p></div>
       <div class="card"><h2>Meta do mês</h2><p class="side-note">Ganho = valor das fichas Ganha atualizadas neste mês.</p><div id="comMeta"></div><p class="side-note" id="comMetaMsg" aria-live="polite"></p></div>
     </div>
@@ -639,7 +639,7 @@
         <div><label for="hf-de">Criado de</label><input type="date" id="hf-de"></div>
         <div><label for="hf-ate">Criado até</label><input type="date" id="hf-ate"></div>
         <div><label for="hf-salvos">Filtros salvos</label><select id="hf-salvos"><option value="">— escolher —</option></select></div>
-        <div style="display:flex; align-items:flex-end; gap:8px; flex-wrap:wrap;"><button class="copy-btn" id="hfSaveBtn" type="button" style="margin-bottom:12px;">Salvar filtro atual</button><button class="copy-btn hidden" id="hfDelSavedBtn" type="button" style="margin-bottom:12px;">Excluir filtro</button><button class="copy-btn" id="hfClearBtn" type="button" style="margin-bottom:12px;">Limpar filtros</button><button class="copy-btn" id="hfExportBtn" type="button" style="margin-bottom:12px;">Exportar CSV</button><button class="copy-btn" id="hfImportBtn" type="button" style="margin-bottom:12px;" title="Cadastrar várias fichas de uma planilha CSV">Importar CSV</button><input type="file" id="hfImportFile" accept=".csv,text/csv" class="hidden"><button class="copy-btn" id="hfBackupBtn" type="button" style="margin-bottom:12px;" title="Fichas, contatos, histórico e metas em JSON (inclui excluídas)">Backup completo (JSON)</button></div>
+        <div class="hf-actions"><button class="copy-btn" id="hfSaveBtn" type="button" style="margin-bottom:12px;">Salvar filtro atual</button><button class="copy-btn hidden" id="hfDelSavedBtn" type="button" style="margin-bottom:12px;">Excluir filtro</button><button class="copy-btn" id="hfClearBtn" type="button" style="margin-bottom:12px;">Limpar filtros</button><button class="copy-btn" id="hfExportBtn" type="button" style="margin-bottom:12px;">Exportar CSV</button><button class="copy-btn" id="hfImportBtn" type="button" style="margin-bottom:12px;" title="Cadastrar várias fichas de uma planilha CSV">Importar CSV</button><input type="file" id="hfImportFile" accept=".csv,text/csv" class="hidden"><button class="copy-btn" id="hfBackupBtn" type="button" style="margin-bottom:12px;" title="Fichas, contatos, histórico e metas em JSON (inclui excluídas)">Backup completo (JSON)</button></div>
       </div>
       <p class="side-note" id="historyStatus" aria-live="polite">Carregando...</p>
       <p class="side-note" id="historySummary"></p>
