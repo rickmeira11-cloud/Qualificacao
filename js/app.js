@@ -94,10 +94,18 @@
 
   // ---------- ABA: Histórico / Usuário / Trocar senha ----------
   function setNavActive(which){
-    ['hoje','cad','qual','acom','dash','com','hist'].forEach(function(k){
-      var b = $(k + 'Btn'); b.classList.toggle('active', which === k);
-      if (which === k) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
+    var ativo = (which === 'hoje' || which === 'com') ? 'dash' : which;
+    ['cad','qual','acom','dash','hist'].forEach(function(k){
+      var b = $(k + 'Btn'); b.classList.toggle('active', ativo === k);
+      if (ativo === k) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
     });
+    var emDash = which === 'hoje' || which === 'dash' || which === 'com';
+    $('dashTabsWrap').classList.toggle('hidden', !emDash);
+    [['hoje','tabHoje'],['dash','tabDash'],['com','tabCom']].forEach(function(t){
+      var b = $(t[1]), on = which === t[0];
+      b.classList.toggle('active', on); b.setAttribute('aria-selected', String(on)); b.tabIndex = on ? 0 : -1;
+    });
+    if (emDash) { try { localStorage.setItem('dashTab', which); } catch (e) {} }
   }
   var mqMobile = window.matchMedia('(max-width: 900px)');
   function isNavVisible(){ return mqMobile.matches ? document.body.classList.contains('nav-open') : !document.body.classList.contains('nav-collapsed'); }
@@ -115,7 +123,7 @@
   var STEP_DE = { cad:1, qual:2, acom:3 };
   function isFichaView(){ return !!STEP_DE[currentView]; }
   var currentView = null;
-  var TITULOS = { hoje:['Visão geral','Hoje'], dash:['Visão geral','Painel'], cad:['Leads','Cadastro de Leads'], qual:['Leads','Qualificação'], acom:['Leads','Acompanhamento Comercial'], hist:['Leads','Histórico de Fichas'], com:['Comercial','Dashboard Comercial'] };
+  var TITULOS = { hoje:['Dashboard','Hoje'], dash:['Dashboard','Visão Geral'], cad:['Leads','Cadastro de Leads'], qual:['Leads','Qualificação'], acom:['Leads','Acompanhamento Comercial'], hist:['Leads','Histórico de Fichas'], com:['Dashboard','Comercial'] };
   function showView(which){
     currentView = which;
     $('viewEyebrow').textContent = TITULOS[which][0];
@@ -148,10 +156,20 @@
     ({ hoje:showHojeView, cad:function(){ showView('cad'); }, qual:function(){ showView('qual'); }, acom:function(){ showView('acom'); }, hist:showHistoryView, dash:showDashView, com:showComView })[alvo]();
   }
   window.addEventListener('hashchange', function(){ if (!$('appScreen').classList.contains('hidden')) route(); });
-  $('hojeBtn').addEventListener('click', function(){ location.hash = '#/' + ROTAS.hoje; });
   ['cad','qual','acom'].forEach(function(k){ $(k + 'Btn').addEventListener('click', function(){ location.hash = '#/' + ROTAS[k]; }); });
-  $('comBtn').addEventListener('click', function(){ location.hash = '#/' + ROTAS.com; });
-  $('dashBtn').addEventListener('click', function(){ location.hash = '#/' + ROTAS.dash; });
+  $('dashBtn').addEventListener('click', function(){
+    var t = 'hoje'; try { t = localStorage.getItem('dashTab') || 'hoje'; } catch (e) {}
+    if (!ROTAS[t] || ['hoje','dash','com'].indexOf(t) < 0) t = 'hoje';
+    location.hash = '#/' + ROTAS[t];
+  });
+  [['hoje','tabHoje'],['dash','tabDash'],['com','tabCom']].forEach(function(t, i, arr){
+    var b = $(t[1]);
+    b.addEventListener('click', function(){ location.hash = '#/' + ROTAS[t[0]]; });
+    b.addEventListener('keydown', function(e){
+      var d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0; if (!d) return;
+      var n = arr[(i + d + arr.length) % arr.length]; location.hash = '#/' + ROTAS[n[0]]; $(n[1]).focus();
+    });
+  });
   $('histBtn').addEventListener('click', function(){ location.hash = '#/' + ROTAS.hist; });
 
   function syncEtapaStatus(src){

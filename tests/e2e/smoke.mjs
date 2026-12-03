@@ -57,6 +57,17 @@ for (const h of ['hoje', 'nova-ficha', 'historico', 'painel', 'comercial']) {
   await pg.evaluate(x => { location.hash = '#/' + x; }, h); await pg.waitForTimeout(400);
 }
 ok('telas abrem sem erro de JS', errs.length === 0, errs.join(' | '));
+{
+  const menu = await pg.evaluate(() => ({ dash: !!document.getElementById('dashBtn'), hoje: !!document.getElementById('hojeBtn'), com: !!document.getElementById('comBtn') }));
+  ok('menu tem só "Dashboard" (sem Hoje/Comercial soltos)', menu.dash && !menu.hoje && !menu.com);
+  for (const [h, tab] of [['hoje', 'tabHoje'], ['painel', 'tabDash'], ['comercial', 'tabCom']]) {
+    await pg.evaluate(x => { location.hash = '#/' + x; }, h); await pg.waitForTimeout(300);
+    const r = await pg.evaluate(t => ({ tabs: !document.getElementById('dashTabsWrap').classList.contains('hidden'), on: document.getElementById(t).classList.contains('active'), nav: document.getElementById('dashBtn').classList.contains('active') }), tab);
+    ok('aba ' + tab + ' ativa em #/' + h, r.tabs && r.on && r.nav, JSON.stringify(r));
+  }
+  await pg.click('#tabHoje'); await pg.waitForTimeout(300);
+  ok('clicar na aba muda a rota', (await pg.evaluate(() => location.hash)) === '#/hoje');
+}
 
 // 2. Cadastro de Leads: salva Rascunho e libera as demais telas
 const go = async h => { await pg.evaluate(x => { location.hash = '#/' + x; }, h); await pg.waitForTimeout(350); };
