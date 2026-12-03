@@ -2178,12 +2178,20 @@
   function lerFila(){ try { return JSON.parse(localStorage.getItem(FILA_KEY) || '[]'); } catch(e) { return []; } }
   function gravaFila(f){ try { localStorage.setItem(FILA_KEY, JSON.stringify(f)); } catch(e) {} }
   function enfileira(rec){ var f = lerFila(); f.push(rec); gravaFila(f); }
+  // Edição de ficha existente feita sem conexão: mantém só a última por ficha e guarda a data-base para detectar conflito.
+  function enfileiraEdicao(id, record, base){
+    var f = lerFila(), ant = null;
+    f = f.filter(function(x){ if (x.tipo === 'update' && x.id === id) { ant = x; return false; } return true; });
+    f.push({ tipo: 'update', id: id, record: record, base: ant ? ant.base : base });
+    gravaFila(f);
+    if (currentRow && currentRow.id === id) Object.keys(record).forEach(function(k){ currentRow[k] = record[k]; });
+  }
   function ehErroRede(err){ return !err.code && !err.status && /fetch|network|failed|load/i.test(String(err.message || '')) || err.status === 0; }
   function atualizaOffline(){
     var bar = $('offlineBar'); if (!bar) return;
     var n = lerFila().length, off = navigator.onLine === false;
     bar.classList.toggle('hidden', !off && !n);
-    bar.textContent = (off ? 'Sem conexão. ' : '') + (n ? n + ' ficha(s) aguardando envio.' : 'Você pode preencher novas fichas; elas serão enviadas quando o sinal voltar.');
+    bar.textContent = (off ? 'Sem conexão. ' : '') + (n ? n + ' alteração(ões) aguardando envio.' : 'Você pode preencher novas fichas; elas serão enviadas quando o sinal voltar.');
   }
   var enviando = false;
   async function enviaFila(){
@@ -2192,11 +2200,20 @@
     enviando = true;
     var restantes = [], enviadas = 0;
     for (var i = 0; i < f.length; i++) {
-      var r = await sb.from('leads').insert(f[i]);
-      if (r.error) restantes.push(f[i]); else enviadas++;
+      var it = f[i], r;
+      if (it.tipo === 'update') {
+        var cur = await sb.from('leads').select('updated_at').eq('id', it.id).maybeSingle();
+        if (cur.error) { restantes.push(it); continue; }
+        if (cur.data && it.base && cur.data.updated_at && new Date(cur.data.updated_at) > new Date(it.base) &&
+            !window.confirm('A ficha "' + (it.record.empresa || '') + '" foi alterada por outra pessoa enquanto você estava offline. Sobrescrever com a sua edição?')) continue;
+        r = await sb.from('leads').update(it.record).eq('id', it.id);
+      } else {
+        r = await sb.from('leads').insert(it);
+      }
+      if (r.error) restantes.push(it); else enviadas++;
     }
     gravaFila(restantes); enviando = false; atualizaOffline();
-    if (enviadas) { setSaveStatus(enviadas + ' ficha(s) guardada(s) offline foram enviadas.'); try { loadAgenda(); } catch(e) {} }
+    if (enviadas) { setSaveStatus(enviadas + ' alteração(ões) guardada(s) offline foram enviadas.'); try { loadAgenda(); } catch(e) {} }
   }
   window.addEventListener('online', function(){ atualizaOffline(); enviaFila(); });
   window.addEventListener('offline', atualizaOffline);
@@ -2296,12 +2313,14 @@
 
       var query;
       if (currentEditId) {
+        if (navigator.onLine === false) { enfileiraEdicao(currentEditId, record, currentRow && currentRow.updated_at); isDirty = false; setSaveStatus('Sem conexão: alterações de "' + d['f-empresa'] + '" guardadas no aparelho e serão enviadas quando o sinal voltar.'); atualizaOffline(); return true; }
         query = sb.from('leads').update(record).eq('id', currentEditId).select().single();
       } else {
         if (navigator.onLine === false) { enfileira(record); isDirty = false; setSaveStatus('Sem conexão: ficha de "' + d['f-empresa'] + '" guardada no aparelho e será enviada quando o sinal voltar.'); atualizaOffline(); return true; }
         query = sb.from('leads').insert(record).select().single();
       }
       var { data, error } = await query;
+      if (error && currentEditId && ehErroRede(error)) { enfileiraEdicao(currentEditId, record, currentRow && currentRow.updated_at); isDirty = false; setSaveStatus('Sem conexão: alterações de "' + d['f-empresa'] + '" guardadas no aparelho e serão enviadas quando o sinal voltar.'); atualizaOffline(); return true; }
       if (error && !currentEditId && ehErroRede(error)) { enfileira(record); isDirty = false; setSaveStatus('Sem conexão: ficha de "' + d['f-empresa'] + '" guardada no aparelho e será enviada quando o sinal voltar.'); atualizaOffline(); return true; }
       if (error) throw error;
       currentEditId = data.id;

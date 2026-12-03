@@ -25,7 +25,7 @@ const iso = n => new Date(Date.now() + n * 864e5).toISOString().slice(0, 10);
 const now = new Date().toISOString();
 const old = new Date(Date.now() - 40 * 864e5).toISOString();
 const LEADS = [
-  { id: 1, empresa: 'Alfa', contato: 'Maria', contato_telefone: '(47) 99999-1234', contato_email: 'm@alfa.com', vendedor: 'Ricardo', status: 'Em andamento', etapa: 'Proposta enviada', proxima_contato: iso(-1), classificacao: 'A', created_at: now, updated_at: now, etapa_desde: old },
+  { id: 1, empresa: 'Alfa', contato: 'Maria', contato_telefone: '(47) 99999-1234', contato_email: 'm@alfa.com', vendedor: 'Ricardo', status: 'Em andamento', etapa: 'Proposta enviada', proxima_contato: iso(-1), classificacao: 'A', created_at: now, updated_at: now, etapa_desde: old, cnpj: '11222333000181', canal: 'Site', contato: 'Maria', proximo_passo: 'Ligar' },
   { id: 2, empresa: 'Beta Têxtil', vendedor: 'Ricardo', status: 'Ganha', etapa: 'Aguardando assinatura', classificacao: 'B', valor_oportunidade: 1000, created_at: now, updated_at: now },
 ];
 const stub = `var R=${JSON.stringify(LEADS)};window.__ops=[];
@@ -86,7 +86,21 @@ ok('funil de conversão renderiza', /Primeiro contato/.test(funil) && /Ganha/.te
 const prev = (await pg.textContent('#comPrevisao')) || '';
 ok('previsão tem coluna Histórico real', /Histórico real/.test(prev), prev.slice(0, 120));
 
-// 5. Sem erros de JS ao longo do fluxo
+// 5. Edição offline de ficha existente: enfileira e envia ao voltar o sinal
+await pg.evaluate(() => { location.hash = '#/hoje'; }); await pg.waitForTimeout(500);
+await pg.locator('#hojeAgora .hist-empresa', { hasText: 'Alfa' }).first().click(); await pg.waitForTimeout(500);
+await pg.fill('#f-obs', 'editado offline');
+await ctx.setOffline(true); await pg.waitForTimeout(200);
+await pg.evaluate(() => { window.__ops.length = 0; });
+await pg.click('#saveBtn'); await pg.waitForTimeout(400);
+const fila = await pg.evaluate(() => JSON.parse(localStorage.getItem('filaOffline') || '[]'));
+ok('edição offline entra na fila', fila.length === 1 && fila[0].tipo === 'update' && fila[0].id === 1 && fila[0].record.obs === 'editado offline', JSON.stringify(fila).slice(0, 200));
+await ctx.setOffline(false); await pg.evaluate(() => window.dispatchEvent(new Event('online'))); await pg.waitForTimeout(600);
+const ops2 = await pg.evaluate(() => window.__ops.filter(o => o[0] === 'leads' && o[1] === 'update').length);
+const fila2 = await pg.evaluate(() => JSON.parse(localStorage.getItem('filaOffline') || '[]'));
+ok('fila é enviada e esvaziada ao voltar o sinal', ops2 === 1 && fila2.length === 0, ops2 + ' / ' + fila2.length);
+
+// 6. Sem erros de JS ao longo do fluxo
 ok('sem erro de JS no fluxo', errs.length === 0, errs.join(' | '));
 
 await browser.close(); server.close();
