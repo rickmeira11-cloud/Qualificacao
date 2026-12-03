@@ -122,6 +122,7 @@
       };
       crits.forEach(function(c){ record['crit_'+c] = d['crit_'+c]; });
       var concNome = (d['f-concorrente'] || '').trim();
+      if (currentEditId) record.updated_at = new Date().toISOString();
       if (concNome || currentEditId) record.concorrente = concNome || null;
       var tagsTxt = normTags(d['f-tags']);
       if (tagsTxt || currentEditId) record.tags = tagsTxt || null;
@@ -165,7 +166,18 @@
     return ok;
   }
 
-  $('saveBtn').addEventListener('click', saveLead);
+  // Salvar: grava e volta ao Histórico de Leads (lista atualizada, mais recentes primeiro).
+  async function salvarEVoltar(){
+    var id0 = currentEditId;
+    var ok = await saveLead();
+    if (!ok) return;
+    histDestaque = currentEditId || id0 || null;
+    histAviso = navigator.onLine === false || (typeof filaOffline !== 'undefined' && filaOffline && filaOffline.length) ? 'Há alterações aguardando sincronização; elas aparecem aqui quando o sinal voltar.' : '';
+    location.hash = '#/' + ROTAS.hist;
+    if (currentView === 'hist') loadHistory(true);
+    window.scrollTo({ top:0 });
+  }
+  $('saveBtn').addEventListener('click', salvarEVoltar);
 
   $('copyBtn').addEventListener('click', function(){
     var d = collectFormData();

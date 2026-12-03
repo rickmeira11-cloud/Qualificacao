@@ -126,6 +126,17 @@ ok('busca usa a função sem acento do banco', await pg.evaluate(() => window.__
 ok('buscar e selecionar não pergunta sobre descartar alterações', confirms === 0, String(confirms));
 ok('selecionar cliente carrega a ficha', /Alfa/.test(await pg.textContent('#cbAtual')), await pg.textContent('#cbAtual'));
 
+// 2e. Menu e fluxo Histórico de Leads
+{
+  const mn = await pg.evaluate(() => ({ cad: !!document.getElementById('cadBtn'), novo: !!document.getElementById('novoBtn'), txt: document.getElementById('histBtn').textContent.trim() }));
+  ok('menu: Histórico de Leads no lugar de Cadastro, com botão Novo Lead', !mn.cad && mn.novo && /Histórico de Leads/.test(mn.txt), JSON.stringify(mn));
+  await go('historico'); await pg.click('#histNovoBtn'); await pg.waitForTimeout(300);
+  ok('Novo Lead abre cadastro em branco', (await pg.evaluate(() => location.hash)) === '#/cadastro' && (await pg.inputValue('#f-empresa')) === '', '');
+  await pg.fill('#f-empresa', 'Gama Ltda'); await pg.fill('#f-cnpj', '11.444.777/0001-61');
+  await pg.click('#saveBtn'); await pg.waitForTimeout(700);
+  ok('Salvar volta ao Histórico de Leads', (await pg.evaluate(() => location.hash)) === '#/historico', await pg.evaluate(() => location.hash));
+}
+
 // 3. Hoje: botões de um toque e card de fichas paradas
 await pg.evaluate(() => { location.hash = '#/hoje'; }); await pg.waitForTimeout(600);
 const btns = await pg.locator('#hojeAgora button', { hasText: 'Liguei' }).count();

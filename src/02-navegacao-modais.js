@@ -1,7 +1,7 @@
   // ---------- ABA: Histórico / Usuário / Trocar senha ----------
   function setNavActive(which){
-    var ativo = (which === 'hoje' || which === 'com') ? 'dash' : which;
-    ['cad','qual','acom','dash','hist'].forEach(function(k){
+    var ativo = (which === 'hoje' || which === 'com') ? 'dash' : (which === 'cad' ? 'hist' : which);
+    ['qual','acom','dash','hist'].forEach(function(k){
       var b = $(k + 'Btn'); b.classList.toggle('active', ativo === k);
       if (ativo === k) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
     });
@@ -29,7 +29,7 @@
   var STEP_DE = { cad:1, qual:2, acom:3 };
   function isFichaView(){ return !!STEP_DE[currentView]; }
   var currentView = null;
-  var TITULOS = { hoje:['Dashboard','Hoje'], dash:['Dashboard','Visão Geral'], cad:['Leads','Cadastro de Leads'], qual:['Leads','Qualificação'], acom:['Leads','Acompanhamento Comercial'], hist:['Leads','Histórico de Fichas'], com:['Dashboard','Comercial'] };
+  var TITULOS = { hoje:['Dashboard','Hoje'], dash:['Dashboard','Visão Geral'], cad:['Leads','Cadastro de Leads'], qual:['Leads','Qualificação'], acom:['Leads','Acompanhamento Comercial'], hist:['Leads','Histórico de Leads'], com:['Dashboard','Comercial'] };
   function showView(which){
     currentView = which;
     $('viewEyebrow').textContent = TITULOS[which][0];
@@ -62,7 +62,7 @@
     ({ hoje:showHojeView, cad:function(){ showView('cad'); }, qual:function(){ showView('qual'); }, acom:function(){ showView('acom'); }, hist:showHistoryView, dash:showDashView, com:showComView })[alvo]();
   }
   window.addEventListener('hashchange', function(){ if (!$('appScreen').classList.contains('hidden')) route(); });
-  ['cad','qual','acom'].forEach(function(k){ $(k + 'Btn').addEventListener('click', function(){ location.hash = '#/' + ROTAS[k]; }); });
+  ['qual','acom'].forEach(function(k){ $(k + 'Btn').addEventListener('click', function(){ location.hash = '#/' + ROTAS[k]; }); });
   $('dashBtn').addEventListener('click', function(){
     var t = 'hoje'; try { t = localStorage.getItem('dashTab') || 'hoje'; } catch (e) {}
     if (!ROTAS[t] || ['hoje','dash','com'].indexOf(t) < 0) t = 'hoje';
@@ -76,6 +76,9 @@
       var n = arr[(i + d + arr.length) % arr.length]; location.hash = '#/' + ROTAS[n[0]]; $(n[1]).focus();
     });
   });
+  function novoLead(){ if (!confirmDiscard()) return; clearForm(); showView('cad'); $('cbInput').value = ''; setSaveStatus('Ficha em branco pronta para preencher.'); $('f-empresa').focus(); }
+  $('novoBtn').addEventListener('click', novoLead);
+  $('histNovoBtn').addEventListener('click', novoLead);
   $('histBtn').addEventListener('click', function(){ location.hash = '#/' + ROTAS.hist; });
 
   function syncEtapaStatus(src){

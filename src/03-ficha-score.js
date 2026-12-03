@@ -280,6 +280,7 @@
 
   var allHistoryRows = [];
   var histPage = 0;
+  var histDestaque = null, histAviso = '';
   var histSeq = 0;
   var histChannel = null;
   var histDebounce = null;

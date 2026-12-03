@@ -94,8 +94,8 @@
 
   // ---------- ABA: Histórico / Usuário / Trocar senha ----------
   function setNavActive(which){
-    var ativo = (which === 'hoje' || which === 'com') ? 'dash' : which;
-    ['cad','qual','acom','dash','hist'].forEach(function(k){
+    var ativo = (which === 'hoje' || which === 'com') ? 'dash' : (which === 'cad' ? 'hist' : which);
+    ['qual','acom','dash','hist'].forEach(function(k){
       var b = $(k + 'Btn'); b.classList.toggle('active', ativo === k);
       if (ativo === k) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
     });
@@ -123,7 +123,7 @@
   var STEP_DE = { cad:1, qual:2, acom:3 };
   function isFichaView(){ return !!STEP_DE[currentView]; }
   var currentView = null;
-  var TITULOS = { hoje:['Dashboard','Hoje'], dash:['Dashboard','Visão Geral'], cad:['Leads','Cadastro de Leads'], qual:['Leads','Qualificação'], acom:['Leads','Acompanhamento Comercial'], hist:['Leads','Histórico de Fichas'], com:['Dashboard','Comercial'] };
+  var TITULOS = { hoje:['Dashboard','Hoje'], dash:['Dashboard','Visão Geral'], cad:['Leads','Cadastro de Leads'], qual:['Leads','Qualificação'], acom:['Leads','Acompanhamento Comercial'], hist:['Leads','Histórico de Leads'], com:['Dashboard','Comercial'] };
   function showView(which){
     currentView = which;
     $('viewEyebrow').textContent = TITULOS[which][0];
@@ -156,7 +156,7 @@
     ({ hoje:showHojeView, cad:function(){ showView('cad'); }, qual:function(){ showView('qual'); }, acom:function(){ showView('acom'); }, hist:showHistoryView, dash:showDashView, com:showComView })[alvo]();
   }
   window.addEventListener('hashchange', function(){ if (!$('appScreen').classList.contains('hidden')) route(); });
-  ['cad','qual','acom'].forEach(function(k){ $(k + 'Btn').addEventListener('click', function(){ location.hash = '#/' + ROTAS[k]; }); });
+  ['qual','acom'].forEach(function(k){ $(k + 'Btn').addEventListener('click', function(){ location.hash = '#/' + ROTAS[k]; }); });
   $('dashBtn').addEventListener('click', function(){
     var t = 'hoje'; try { t = localStorage.getItem('dashTab') || 'hoje'; } catch (e) {}
     if (!ROTAS[t] || ['hoje','dash','com'].indexOf(t) < 0) t = 'hoje';
@@ -170,6 +170,9 @@
       var n = arr[(i + d + arr.length) % arr.length]; location.hash = '#/' + ROTAS[n[0]]; $(n[1]).focus();
     });
   });
+  function novoLead(){ if (!confirmDiscard()) return; clearForm(); showView('cad'); $('cbInput').value = ''; setSaveStatus('Ficha em branco pronta para preencher.'); $('f-empresa').focus(); }
+  $('novoBtn').addEventListener('click', novoLead);
+  $('histNovoBtn').addEventListener('click', novoLead);
   $('histBtn').addEventListener('click', function(){ location.hash = '#/' + ROTAS.hist; });
 
   function syncEtapaStatus(src){
@@ -751,6 +754,7 @@
 
   var allHistoryRows = [];
   var histPage = 0;
+  var histDestaque = null, histAviso = '';
   var histSeq = 0;
   var histChannel = null;
   var histDebounce = null;
@@ -775,7 +779,7 @@
 
   async function buildHistoryQuery(cols, opts){
     var f = getHistoryFilters();
-    var q = sb.from('leads').select(cols || '*', opts).order('created_at', { ascending:false });
+    var q = sb.from('leads').select(cols || '*', opts).order('updated_at', { ascending:false, nullsFirst:false }).order('id', { ascending:false });
     if (f.status) q = q.eq('status', f.status);
     q = f.excluidas ? q.not('deleted_at', 'is', null) : q.is('deleted_at', null);
     if (f.vendedor) q = q.ilike('vendedor', likePattern(f.vendedor));
@@ -1113,10 +1117,10 @@
       return;
     }
     var ini = histPage * HIST_SIZE;
-    $('historyStatus').textContent = 'Mostrando ' + (ini + 1) + '–' + (ini + rows.length) + (total != null ? ' de ' + total : '') + ' ficha(s). Clique para abrir.';
+    $('historyStatus').textContent = (histAviso ? histAviso + ' ' : '') + 'Mostrando ' + (ini + 1) + '–' + (ini + rows.length) + (total != null ? ' de ' + total : '') + ' lead(s). Clique para abrir.';
     rows.forEach(function(row){
       var item = document.createElement('div');
-      item.className = 'hist-item';
+      item.className = 'hist-item' + (histDestaque && row.id === histDestaque ? ' novo' : '');
       item.setAttribute('role', 'button');
       item.tabIndex = 0;
       var cls = ['A','B','C','I'].indexOf(row.classificacao) !== -1 ? row.classificacao : 'C';
@@ -1125,7 +1129,7 @@
       item.innerHTML =
         '<div class="hist-main">' +
           '<div class="hist-empresa">' + escapeHtml(row.empresa || 'Sem nome') + '</div>' +
-          '<div class="hist-meta">' + escapeHtml(fmtDate(row.created_at)) + escapeHtml(vendedorTxt) + escapeHtml(proximoTxt) + '</div>' +
+          '<div class="hist-meta">' + escapeHtml('Atualizado ' + fmtDate(row.updated_at || row.created_at)) + escapeHtml(vendedorTxt) + escapeHtml(proximoTxt) + '</div>' +
         '</div>' +
         '<div class="hist-right">' +
           '<span class="hist-score">' + escapeHtml(row.total != null ? row.total : '–') + '</span>' +
@@ -1164,6 +1168,7 @@
     if (!data.length && histPage > 0) { histPage = Math.max(0, Math.ceil((histTotal || 0) / HIST_SIZE) - 1); return loadHistory(false, histPage); }
     allHistoryRows = data;
     renderHistory(data, histTotal);
+    histDestaque = null; histAviso = '';
   }
 
   async function loadAgenda(){
@@ -2359,6 +2364,7 @@
       };
       crits.forEach(function(c){ record['crit_'+c] = d['crit_'+c]; });
       var concNome = (d['f-concorrente'] || '').trim();
+      if (currentEditId) record.updated_at = new Date().toISOString();
       if (concNome || currentEditId) record.concorrente = concNome || null;
       var tagsTxt = normTags(d['f-tags']);
       if (tagsTxt || currentEditId) record.tags = tagsTxt || null;
@@ -2402,7 +2408,18 @@
     return ok;
   }
 
-  $('saveBtn').addEventListener('click', saveLead);
+  // Salvar: grava e volta ao Histórico de Leads (lista atualizada, mais recentes primeiro).
+  async function salvarEVoltar(){
+    var id0 = currentEditId;
+    var ok = await saveLead();
+    if (!ok) return;
+    histDestaque = currentEditId || id0 || null;
+    histAviso = navigator.onLine === false || (typeof filaOffline !== 'undefined' && filaOffline && filaOffline.length) ? 'Há alterações aguardando sincronização; elas aparecem aqui quando o sinal voltar.' : '';
+    location.hash = '#/' + ROTAS.hist;
+    if (currentView === 'hist') loadHistory(true);
+    window.scrollTo({ top:0 });
+  }
+  $('saveBtn').addEventListener('click', salvarEVoltar);
 
   $('copyBtn').addEventListener('click', function(){
     var d = collectFormData();
@@ -2485,7 +2502,7 @@
   }
   $('stepPrev').addEventListener('click', function(){ location.hash = '#/' + ROTAS[ROTA_PASSO[Math.max(1, stepAtual - 1)]]; window.scrollTo({ top:0, behavior:'smooth' }); });
   $('stepNext').addEventListener('click', async function(){
-    if (stepAtual === 1 && !currentEditId) { var ok = await saveLead(); if (!ok || !currentEditId) return; }
+    if ((!currentEditId && stepAtual === 1) || isDirty) { var ok = await saveLead(); if (!ok || !currentEditId) return; }
     location.hash = '#/' + ROTAS[ROTA_PASSO[Math.min(3, stepAtual + 1)]]; window.scrollTo({ top:0, behavior:'smooth' });
   });
   $('semClienteCad').addEventListener('click', function(){ location.hash = '#/' + ROTAS.cad; });

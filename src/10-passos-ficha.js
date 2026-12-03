@@ -33,7 +33,7 @@
   }
   $('stepPrev').addEventListener('click', function(){ location.hash = '#/' + ROTAS[ROTA_PASSO[Math.max(1, stepAtual - 1)]]; window.scrollTo({ top:0, behavior:'smooth' }); });
   $('stepNext').addEventListener('click', async function(){
-    if (stepAtual === 1 && !currentEditId) { var ok = await saveLead(); if (!ok || !currentEditId) return; }
+    if ((!currentEditId && stepAtual === 1) || isDirty) { var ok = await saveLead(); if (!ok || !currentEditId) return; }
     location.hash = '#/' + ROTAS[ROTA_PASSO[Math.min(3, stepAtual + 1)]]; window.scrollTo({ top:0, behavior:'smooth' });
   });
   $('semClienteCad').addEventListener('click', function(){ location.hash = '#/' + ROTAS.cad; });

@@ -18,7 +18,7 @@
 
   async function buildHistoryQuery(cols, opts){
     var f = getHistoryFilters();
-    var q = sb.from('leads').select(cols || '*', opts).order('created_at', { ascending:false });
+    var q = sb.from('leads').select(cols || '*', opts).order('updated_at', { ascending:false, nullsFirst:false }).order('id', { ascending:false });
     if (f.status) q = q.eq('status', f.status);
     q = f.excluidas ? q.not('deleted_at', 'is', null) : q.is('deleted_at', null);
     if (f.vendedor) q = q.ilike('vendedor', likePattern(f.vendedor));
@@ -356,10 +356,10 @@
       return;
     }
     var ini = histPage * HIST_SIZE;
-    $('historyStatus').textContent = 'Mostrando ' + (ini + 1) + '–' + (ini + rows.length) + (total != null ? ' de ' + total : '') + ' ficha(s). Clique para abrir.';
+    $('historyStatus').textContent = (histAviso ? histAviso + ' ' : '') + 'Mostrando ' + (ini + 1) + '–' + (ini + rows.length) + (total != null ? ' de ' + total : '') + ' lead(s). Clique para abrir.';
     rows.forEach(function(row){
       var item = document.createElement('div');
-      item.className = 'hist-item';
+      item.className = 'hist-item' + (histDestaque && row.id === histDestaque ? ' novo' : '');
       item.setAttribute('role', 'button');
       item.tabIndex = 0;
       var cls = ['A','B','C','I'].indexOf(row.classificacao) !== -1 ? row.classificacao : 'C';
@@ -368,7 +368,7 @@
       item.innerHTML =
         '<div class="hist-main">' +
           '<div class="hist-empresa">' + escapeHtml(row.empresa || 'Sem nome') + '</div>' +
-          '<div class="hist-meta">' + escapeHtml(fmtDate(row.created_at)) + escapeHtml(vendedorTxt) + escapeHtml(proximoTxt) + '</div>' +
+          '<div class="hist-meta">' + escapeHtml('Atualizado ' + fmtDate(row.updated_at || row.created_at)) + escapeHtml(vendedorTxt) + escapeHtml(proximoTxt) + '</div>' +
         '</div>' +
         '<div class="hist-right">' +
           '<span class="hist-score">' + escapeHtml(row.total != null ? row.total : '–') + '</span>' +
@@ -407,6 +407,7 @@
     if (!data.length && histPage > 0) { histPage = Math.max(0, Math.ceil((histTotal || 0) / HIST_SIZE) - 1); return loadHistory(false, histPage); }
     allHistoryRows = data;
     renderHistory(data, histTotal);
+    histDestaque = null; histAviso = '';
   }
 
   async function loadAgenda(){
