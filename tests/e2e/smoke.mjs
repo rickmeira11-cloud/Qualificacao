@@ -39,7 +39,7 @@ storage:{from:function(){return {upload:async function(){return {error:null};},r
 auth:{getSession:async function(){return {data:{session:{user:{email:'ricardo.bueno@x.com',app_metadata:{role:'gestor'}}}}};},onAuthStateChange:function(){}}};}};`;
 
 const browser = await chromium.launch();
-const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 }, serviceWorkers: 'block' });
 const pg = await ctx.newPage();
 const errs = [];
 pg.on('pageerror', e => errs.push(e.message));
@@ -180,6 +180,15 @@ ok('fila é enviada e esvaziada ao voltar o sinal', ops2 === 1 && fila2.length =
 
 // 6. Sem erros de JS ao longo do fluxo
 ok('sem erro de JS no fluxo', errs.length === 0, errs.join(' | '));
+
+// 2f. Home = Dashboard (F5 e clique no logo)
+{
+  await pg.evaluate(() => { location.hash = '#/historico'; }); await pg.waitForTimeout(300); await pg.reload(); await pg.waitForTimeout(900);
+  ok('F5 volta ao Dashboard', (await pg.evaluate(() => location.hash)) === '#/hoje', await pg.evaluate(() => location.hash));
+  await pg.evaluate(() => { location.hash = '#/historico'; }); await pg.waitForTimeout(300);
+  await pg.click('#homeBtn'); await pg.waitForTimeout(400);
+  ok('clicar no logo leva ao Dashboard', (await pg.evaluate(() => location.hash)) === '#/hoje' && !(await pg.isVisible('#historyView')), await pg.evaluate(() => location.hash));
+}
 
 await browser.close(); server.close();
 console.log(falhas ? falhas + ' falha(s).' : 'Todos os testes de tela passaram.');

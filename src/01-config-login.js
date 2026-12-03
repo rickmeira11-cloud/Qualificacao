@@ -87,6 +87,8 @@
     refreshAuditBtn();
     atualizaBtnAvisos(); iniciarAvisos(); atualizaOffline(); enviaFila(); ativaPush();
     computeAndRender();
+    // Início do sistema = Dashboard (ao entrar e ao atualizar a página).
+    try { history.replaceState(null, '', '#/' + ROTAS.hoje); } catch (e) { location.hash = '#/' + ROTAS.hoje; }
     route();
     subscribeHistory();
   }
