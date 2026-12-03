@@ -2405,6 +2405,7 @@
     $('stepPrev').classList.toggle('hidden', n === 1);
     $('stepNext').classList.toggle('hidden', n === 3);
     stepAtual = n;
+    aplicaRoteiro();
   }
   var stepAtual = 1;
   function focaCampo(id){
@@ -2415,16 +2416,21 @@
   document.querySelectorAll('.stepper .step').forEach(function(b){ b.addEventListener('click', function(){ mostraPasso(Number(b.dataset.go)); window.scrollTo({ top:0, behavior:'smooth' }); }); });
   $('stepPrev').addEventListener('click', function(){ mostraPasso(Math.max(1, stepAtual - 1)); window.scrollTo({ top:0, behavior:'smooth' }); });
   $('stepNext').addEventListener('click', function(){ mostraPasso(Math.min(3, stepAtual + 1)); window.scrollTo({ top:0, behavior:'smooth' }); });
-  function aplicaRoteiro(aberto){
+  // Script do SDR e Roteiro de apoio: só existem no passo 2 e o usuário escolhe se quer ver (preferência lembrada).
+  var roteiroPref = false;
+  try { roteiroPref = localStorage.getItem('roteiroAberto') === '1'; } catch(e) {}
+  function aplicaRoteiro(){
+    var noPasso2 = stepAtual === 2, aberto = noPasso2 && roteiroPref;
+    $('roteiroToggle').classList.toggle('hidden', !noPasso2);
     $('fichaSide').classList.toggle('hidden', !aberto);
     $('fichaGrid').classList.toggle('no-side', !aberto);
     $('roteiroToggle').setAttribute('aria-expanded', aberto ? 'true' : 'false');
+    $('roteiroToggle').textContent = aberto ? '📖 Ocultar roteiro de apoio' : '📖 Mostrar roteiro de apoio';
   }
   $('roteiroToggle').addEventListener('click', function(){
-    var aberto = $('fichaSide').classList.contains('hidden');
-    aplicaRoteiro(aberto);
-    try { localStorage.setItem('roteiroAberto', aberto ? '1' : '0'); } catch(e) {}
+    roteiroPref = !roteiroPref;
+    try { localStorage.setItem('roteiroAberto', roteiroPref ? '1' : '0'); } catch(e) {}
+    aplicaRoteiro();
   });
-  try { aplicaRoteiro(localStorage.getItem('roteiroAberto') === '1'); } catch(e) { aplicaRoteiro(false); }
   mostraPasso(1);
 })();

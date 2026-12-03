@@ -73,7 +73,12 @@ ok('passo 2 mostra pontuação e oculta cadastro', await pg.isVisible('#resultBo
 await pg.selectOption('.crit[data-crit="perfil"]', '2');
 const chip = await pg.textContent('#stepScore');
 ok('resultado em tempo real no passo 2', /\/40/.test(chip), chip);
+ok('roteiro oculto por padrão no passo 2 e botão visível', !(await pg.isVisible('#fichaSide')) && await pg.isVisible('#roteiroToggle'), '');
+await pg.click('#roteiroToggle');
+ok('roteiro aparece ao clicar no passo 2', await pg.isVisible('#fichaSide'), '');
 await pg.click('.stepper [data-go="1"]');
+ok('roteiro e botão ocultos fora do passo 2', !(await pg.isVisible('#fichaSide')) && !(await pg.isVisible('#roteiroToggle')), '');
+await pg.click('.stepper [data-go="2"]'); await pg.click('#roteiroToggle');
 await pg.click('.stepper [data-go="3"]'); await pg.selectOption('#f-status', 'Em andamento');
 await pg.click('.stepper [data-go="2"]'); await pg.click('#saveBtn'); await pg.waitForTimeout(300);
 ok('erro de obrigatório leva ao passo do campo', await pg.isVisible('#f-contato'), 'campo de cadastro não visível');
