@@ -675,6 +675,7 @@
   }
 
   function clearForm(){
+    mostraPasso(1);
     ids.forEach(function(id){ $(id).value = ''; });
     renderLinks();
     $('f-vendedor').value = firstNameFromEmail(currentLoginEmail);
@@ -1032,7 +1033,7 @@
 
   function openLead(row){
     if (!confirmDiscard()) return;
-    applyFormData(row); syncEtapaStatus('status');
+    applyFormData(row); syncEtapaStatus('status'); mostraPasso(1);
     currentEditId = row.id; currentRow = row;
     refreshAuditBtn();
     showFichaView();
@@ -2242,13 +2243,13 @@
     var stSave = $('f-status').value;
     if ((stSave === 'Perdida' || stSave === 'Descartada') && !$('f-motivo-perda').value) {
       setSaveStatus('Informe o motivo da perda/descarte antes de salvar.', true);
-      $('f-motivo-perda').focus();
+      focaCampo('f-motivo-perda');
       return false;
     }
     var cnpjDig = $('f-cnpj').value.replace(/\D/g, '');
-    if (!cnpjDig) { setSaveStatus('Informe o CNPJ da empresa antes de salvar.', true); $('f-cnpj').focus(); return false; }
+    if (!cnpjDig) { setSaveStatus('Informe o CNPJ da empresa antes de salvar.', true); focaCampo('f-cnpj'); return false; }
     if (cnpjDig) {
-      if (!validaCnpj(cnpjDig)) { setSaveStatus('CNPJ inválido. Confira os 14 dígitos.', true); $('f-cnpj').focus(); return false; }
+      if (!validaCnpj(cnpjDig)) { setSaveStatus('CNPJ inválido. Confira os 14 dígitos.', true); focaCampo('f-cnpj'); return false; }
       var dupC = sb.from('leads').select('id,empresa').is('deleted_at', null).eq('cnpj', cnpjDig).limit(1);
       if (currentEditId) dupC = dupC.neq('id', currentEditId);
       var rc = await dupC;
@@ -2260,8 +2261,8 @@
     var falta = camposFaltando();
     if (falta.length) {
       var lista = falta.map(function(x){ return x[1]; }).join(', ');
-      if (!currentEditId) { setSaveStatus('Preencha os campos obrigatórios: ' + lista + '.', true); $(falta[0][0]).focus(); return false; }
-      if (!window.confirm('Faltam campos recomendados nesta ficha: ' + lista + '. Salvar mesmo assim?')) { setSaveStatus('Faltam: ' + lista + '.', true); $(falta[0][0]).focus(); return false; }
+      if (!currentEditId) { setSaveStatus('Preencha os campos obrigatórios: ' + lista + '.', true); focaCampo(falta[0][0]); return false; }
+      if (!window.confirm('Faltam campos recomendados nesta ficha: ' + lista + '. Salvar mesmo assim?')) { setSaveStatus('Faltam: ' + lista + '.', true); focaCampo(falta[0][0]); return false; }
     }
     if (!currentEditId) {
       var nomeExato = $('f-empresa').value.trim().replace(/[\\%_]/g, '\\$&');
@@ -2390,4 +2391,38 @@
   computeAndRender();
   updatePorteEPersona();
   checkSession();
+
+  // ---------- FICHA EM 3 PASSOS ----------
+  // Todos os campos continuam no DOM (coleta e validação inalteradas); só alterna a visibilidade dos blocos.
+  function mostraPasso(n){
+    document.querySelectorAll('#fichaView [data-step]').forEach(function(el){ el.classList.toggle('step-hidden', Number(el.dataset.step) !== n); });
+    document.querySelectorAll('.stepper .step').forEach(function(b){
+      var on = Number(b.dataset.go) === n; b.classList.toggle('active', on);
+      if (on) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current');
+    });
+    $('stepPrev').classList.toggle('hidden', n === 1);
+    $('stepNext').classList.toggle('hidden', n === 3);
+    stepAtual = n;
+  }
+  var stepAtual = 1;
+  function focaCampo(id){
+    var el = $(id); if (!el) return;
+    var st = el.closest('[data-step]'); if (st) mostraPasso(Number(st.dataset.step));
+    el.focus();
+  }
+  document.querySelectorAll('.stepper .step').forEach(function(b){ b.addEventListener('click', function(){ mostraPasso(Number(b.dataset.go)); window.scrollTo({ top:0, behavior:'smooth' }); }); });
+  $('stepPrev').addEventListener('click', function(){ mostraPasso(Math.max(1, stepAtual - 1)); window.scrollTo({ top:0, behavior:'smooth' }); });
+  $('stepNext').addEventListener('click', function(){ mostraPasso(Math.min(3, stepAtual + 1)); window.scrollTo({ top:0, behavior:'smooth' }); });
+  function aplicaRoteiro(aberto){
+    $('fichaSide').classList.toggle('hidden', !aberto);
+    $('fichaGrid').classList.toggle('no-side', !aberto);
+    $('roteiroToggle').setAttribute('aria-expanded', aberto ? 'true' : 'false');
+  }
+  $('roteiroToggle').addEventListener('click', function(){
+    var aberto = $('fichaSide').classList.contains('hidden');
+    aplicaRoteiro(aberto);
+    try { localStorage.setItem('roteiroAberto', aberto ? '1' : '0'); } catch(e) {}
+  });
+  try { aplicaRoteiro(localStorage.getItem('roteiroAberto') === '1'); } catch(e) { aplicaRoteiro(false); }
+  mostraPasso(1);
 })();

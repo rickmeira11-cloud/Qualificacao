@@ -65,13 +65,13 @@
     var stSave = $('f-status').value;
     if ((stSave === 'Perdida' || stSave === 'Descartada') && !$('f-motivo-perda').value) {
       setSaveStatus('Informe o motivo da perda/descarte antes de salvar.', true);
-      $('f-motivo-perda').focus();
+      focaCampo('f-motivo-perda');
       return false;
     }
     var cnpjDig = $('f-cnpj').value.replace(/\D/g, '');
-    if (!cnpjDig) { setSaveStatus('Informe o CNPJ da empresa antes de salvar.', true); $('f-cnpj').focus(); return false; }
+    if (!cnpjDig) { setSaveStatus('Informe o CNPJ da empresa antes de salvar.', true); focaCampo('f-cnpj'); return false; }
     if (cnpjDig) {
-      if (!validaCnpj(cnpjDig)) { setSaveStatus('CNPJ inválido. Confira os 14 dígitos.', true); $('f-cnpj').focus(); return false; }
+      if (!validaCnpj(cnpjDig)) { setSaveStatus('CNPJ inválido. Confira os 14 dígitos.', true); focaCampo('f-cnpj'); return false; }
       var dupC = sb.from('leads').select('id,empresa').is('deleted_at', null).eq('cnpj', cnpjDig).limit(1);
       if (currentEditId) dupC = dupC.neq('id', currentEditId);
       var rc = await dupC;
@@ -83,8 +83,8 @@
     var falta = camposFaltando();
     if (falta.length) {
       var lista = falta.map(function(x){ return x[1]; }).join(', ');
-      if (!currentEditId) { setSaveStatus('Preencha os campos obrigatórios: ' + lista + '.', true); $(falta[0][0]).focus(); return false; }
-      if (!window.confirm('Faltam campos recomendados nesta ficha: ' + lista + '. Salvar mesmo assim?')) { setSaveStatus('Faltam: ' + lista + '.', true); $(falta[0][0]).focus(); return false; }
+      if (!currentEditId) { setSaveStatus('Preencha os campos obrigatórios: ' + lista + '.', true); focaCampo(falta[0][0]); return false; }
+      if (!window.confirm('Faltam campos recomendados nesta ficha: ' + lista + '. Salvar mesmo assim?')) { setSaveStatus('Faltam: ' + lista + '.', true); focaCampo(falta[0][0]); return false; }
     }
     if (!currentEditId) {
       var nomeExato = $('f-empresa').value.trim().replace(/[\\%_]/g, '\\$&');

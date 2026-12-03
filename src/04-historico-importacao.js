@@ -303,7 +303,7 @@
 
   function openLead(row){
     if (!confirmDiscard()) return;
-    applyFormData(row); syncEtapaStatus('status');
+    applyFormData(row); syncEtapaStatus('status'); mostraPasso(1);
     currentEditId = row.id; currentRow = row;
     refreshAuditBtn();
     showFichaView();

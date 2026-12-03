@@ -86,9 +86,16 @@
 
   <div class="card hidden" id="timelineCard" style="margin-bottom:18px;"><h2>Linha do tempo</h2><button class="copy-btn" id="regContatoBtn" type="button" style="margin:0 8px 8px 0;">Registrar contato</button><button class="copy-btn" id="msgBtn" type="button" style="margin:0 0 8px;">Mensagem</button><div id="timelineList"></div></div>
 
-  <div class="grid">
+  <nav class="stepper" aria-label="Etapas da ficha">
+    <button type="button" class="step active" data-go="1"><span class="n">1</span><span>Empresa e contato</span></button>
+    <button type="button" class="step" data-go="2"><span class="n">2</span><span>Qualificação</span></button>
+    <button type="button" class="step" data-go="3"><span class="n">3</span><span>Acompanhamento</span></button>
+    <button type="button" class="copy-btn step-help" id="roteiroToggle" aria-expanded="false">📖 Roteiro de apoio</button>
+  </nav>
+
+  <div class="grid no-side" id="fichaGrid">
     <div>
-      <div class="card">
+      <div class="card" data-step="1">
         <h2><span class="n">1</span>Dados da empresa</h2>
         <div class="row3">
           <div><label for="f-vendedor">Vendedor</label><input type="text" id="f-vendedor" readonly></div>
@@ -196,7 +203,7 @@
         <div><label for="f-stack">Sistemas complementares (CAD, WMS, etc.)</label><input type="text" id="f-stack" placeholder="Ex: Audaces, WMS próprio..."></div>
       </div>
 
-      <div class="card">
+      <div class="card" data-step="2">
         <h2><span class="n">2</span>Pontuação do lead</h2>
         <p class="side-note">0 = baixo · 1 = médio · 2 = alto, em cada critério.</p>
 
@@ -279,15 +286,19 @@
         </div>
       </div>
 
-      <div class="card">
-        <h2><span class="n">3</span>Resultado</h2>
+      <div class="card" data-step="2">
+        <h2>Resultado</h2>
         <div class="result" id="resultBox">
           <div><span class="score-big" id="scoreBig">0</span><span class="score-max" id="scoreMax"> / 40</span></div>
           <span class="pill" id="pill">—</span>
           <div class="action" id="actionText">Preencha a pontuação acima para ver a classificação e a próxima ação.</div>
         </div>
         <p class="side-note" id="cutNote" style="margin-top:8px;"></p>
-        <details class="ref" open><summary>Acompanhamento comercial</summary><div class="ref-body" style="color:var(--text);">
+      </div>
+
+      <div class="card" data-step="3">
+        <h2><span class="n">3</span>Acompanhamento comercial</h2>
+        <div class="ref-body" style="color:var(--text);">
         <div class="row2" style="margin-top:14px;">
           <div>
             <label for="f-status">Status da ficha</label>
@@ -358,7 +369,14 @@
         </div>
         <label for="f-obs-sucessao">Risco de sucessão/família (não pontuado)</label>
         <textarea id="f-obs-sucessao" placeholder="Ex: decisão travada por disputa entre sócios..."></textarea>
-        </div></details>
+        </div>
+      </div>
+
+      <div class="card step-actions">
+        <div class="step-nav">
+          <button type="button" class="copy-btn" id="stepPrev">← Voltar</button>
+          <button type="button" class="copy-btn" id="stepNext" style="border-color:var(--accent); color:var(--accent);">Próximo →</button>
+        </div>
         <div style="display:flex; gap:8px; flex-wrap:wrap;">
           <button class="copy-btn" id="saveBtn" type="button" style="border-color:var(--accent); color:var(--accent); font-weight:600;">Salvar no histórico</button>
           <button class="copy-btn" id="newBtn" type="button">Nova ficha</button>
@@ -373,7 +391,7 @@
       </div>
     </div>
 
-    <div>
+    <div id="fichaSide" class="hidden">
       <div class="card">
         <h2>Script do SDR — 1º contato</h2>
         <p class="side-note">Prazo: retornar o lead em até 5 minutos. Checklist mínimo antes de encaminhar ao executivo: setor, segmento, ERP atual, nº de usuários simultâneos e a demanda/desafio específico.</p>

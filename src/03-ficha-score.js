@@ -229,6 +229,7 @@
   }
 
   function clearForm(){
+    mostraPasso(1);
     ids.forEach(function(id){ $(id).value = ''; });
     renderLinks();
     $('f-vendedor').value = firstNameFromEmail(currentLoginEmail);
