@@ -996,6 +996,17 @@
     else if (k === '/') { e.preventDefault(); $('gsearchInput').focus(); }
   });
 
+  // Busca de leads sem acento/caixa via função do banco (migration_busca_sem_acento.sql); sem ela, cai no ilike antigo.
+  async function buscaLeads(q, lim){
+    var r = await sb.rpc('buscar_leads', { q: q, lim: lim });
+    if (!r.error && Array.isArray(r.data)) return r;
+    var dig = q.replace(/\D/g, '');
+    var like = likePattern(q).replace(/[,()]/g, ' ');
+    var filtros = ['empresa.ilike.' + like, 'contato.ilike.' + like, 'contato_email.ilike.' + like];
+    if (dig.length >= 4) filtros.push('cnpj.like.%' + dig + '%');
+    return await sb.from('leads').select('*').is('deleted_at', null).order('updated_at', { ascending:false }).limit(lim).or(filtros.join(','));
+  }
+
   // Busca global
   var gsTimer = null, gsSeq = 0;
   function gsFecha(){ $('gsearchRes').classList.add('hidden'); }
@@ -1003,12 +1014,7 @@
     var q = $('gsearchInput').value.trim(), box = $('gsearchRes'), seq = ++gsSeq;
     var dig = q.replace(/\D/g, '');
     if (q.length < 2 && dig.length < 4) { gsFecha(); return; }
-    var qb = sb.from('leads').select('*').is('deleted_at', null).order('updated_at', { ascending:false }).limit(8);
-    var like = likePattern(q).replace(/[,()]/g, ' ');
-    var filtros = ['empresa.ilike.' + like, 'contato.ilike.' + like, 'contato_email.ilike.' + like];
-    if (dig.length >= 4) filtros.push('cnpj.like.%' + dig + '%');
-    qb = qb.or(filtros.join(','));
-    var r = await qb;
+    var r = await buscaLeads(q, 8);
     if (seq !== gsSeq) return;
     box.innerHTML = ''; box.classList.remove('hidden');
     if (r.error) { box.innerHTML = '<p class="side-note" style="margin:8px;">Não foi possível buscar agora.</p>'; return; }
@@ -2475,10 +2481,7 @@
   async function cbBusca(){
     var q = $('cbInput').value.trim(), box = $('cbRes'), seq = ++cbSeq, dig = q.replace(/\D/g, '');
     if (q.length < 2 && dig.length < 4) { cbFecha(); return; }
-    var like = likePattern(q).replace(/[,()]/g, ' ');
-    var filtros = ['empresa.ilike.' + like];
-    if (dig.length >= 4) filtros.push('cnpj.like.%' + dig + '%');
-    var r = await sb.from('leads').select('*').is('deleted_at', null).order('updated_at', { ascending:false }).limit(8).or(filtros.join(','));
+    var r = await buscaLeads(q, 8);
     if (seq !== cbSeq) return;
     box.innerHTML = ''; box.classList.remove('hidden');
     if (r.error) { box.innerHTML = '<p class="side-note" style="margin:8px;">Não foi possível buscar agora.</p>'; return; }

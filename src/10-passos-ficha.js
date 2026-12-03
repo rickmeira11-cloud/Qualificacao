@@ -68,10 +68,7 @@
   async function cbBusca(){
     var q = $('cbInput').value.trim(), box = $('cbRes'), seq = ++cbSeq, dig = q.replace(/\D/g, '');
     if (q.length < 2 && dig.length < 4) { cbFecha(); return; }
-    var like = likePattern(q).replace(/[,()]/g, ' ');
-    var filtros = ['empresa.ilike.' + like];
-    if (dig.length >= 4) filtros.push('cnpj.like.%' + dig + '%');
-    var r = await sb.from('leads').select('*').is('deleted_at', null).order('updated_at', { ascending:false }).limit(8).or(filtros.join(','));
+    var r = await buscaLeads(q, 8);
     if (seq !== cbSeq) return;
     box.innerHTML = ''; box.classList.remove('hidden');
     if (r.error) { box.innerHTML = '<p class="side-note" style="margin:8px;">Não foi possível buscar agora.</p>'; return; }

@@ -33,7 +33,7 @@ function chain(t){var c={};['select','gte','lte','lt','order','limit','range','e
 c.insert=function(p){window.__ops.push([t,'insert',p]);c._r=Object.assign({id:99},p);return c;};c.update=function(p){window.__ops.push([t,'update',p]);return c;};c.upsert=function(){return c;};c.delete=function(){return c;};
 c.maybeSingle=function(){return Promise.resolve({data:null,error:null});};
 c.then=function(res){var d=c._r?c._r:(t==='leads'?R:[]);var n=c._r?1:d.length;return Promise.resolve({data:d,error:null,count:n}).then(res);};return c;}
-window.supabase={createClient:function(){return {rpc:function(){return Promise.resolve({error:null});},from:chain,
+window.supabase={createClient:function(){return {rpc:function(n,a){window.__ops.push(['rpc',n,a]);return Promise.resolve(n==='buscar_leads'?{data:R,error:null}:{error:null});},from:chain,
 channel:function(){var x={on:function(){return x;},subscribe:function(){return x;}};return x;},removeChannel:function(){},
 storage:{from:function(){return {upload:async function(){return {error:null};},remove:async function(){return {error:null};},createSignedUrl:async function(){return {data:{signedUrl:'about:blank'},error:null};}};}},
 auth:{getSession:async function(){return {data:{session:{user:{email:'ricardo.bueno@x.com',app_metadata:{role:'gestor'}}}}};},onAuthStateChange:function(){}}};}};`;
@@ -104,6 +104,7 @@ await go('cadastro'); await pg.click('#cbNovo'); await pg.waitForTimeout(200); c
 await pg.fill('#cbInput', '11222'); await pg.waitForTimeout(700);
 ok('busca lista clientes e opção de novo cadastro', (await pg.locator('#cbRes .hist-item').count()) >= 2, String(await pg.locator('#cbRes .hist-item').count()));
 await pg.locator('#cbRes .hist-item').first().click(); await pg.waitForTimeout(400);
+ok('busca usa a função sem acento do banco', await pg.evaluate(() => window.__ops.some(o => o[0] === 'rpc' && o[1] === 'buscar_leads' && o[2].q === '11222')), '');
 ok('buscar e selecionar não pergunta sobre descartar alterações', confirms === 0, String(confirms));
 ok('selecionar cliente carrega a ficha', /Alfa/.test(await pg.textContent('#cbAtual')), await pg.textContent('#cbAtual'));
 
