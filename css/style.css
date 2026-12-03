@@ -389,3 +389,17 @@ input:focus, select:focus, textarea:focus{ box-shadow:0 0 0 3px var(--accent-bg)
 .step-actions p:empty{ display:none; }
 .step-actions .side-note{ margin:0 !important; }
 #stepNext{ margin-left:auto; }
+
+/* Barra de cliente (telas da ficha) */
+.cliente-bar{ display:grid; grid-template-columns:minmax(260px,1.2fr) minmax(0,1fr) auto; gap:12px 18px; align-items:end; margin-bottom:16px; position:relative; }
+.cliente-bar .cb-search{ position:relative; min-width:0; }
+.cliente-bar .cb-search input{ margin:0; }
+.cliente-bar .gsearch-res{ top:100%; left:0; right:0; }
+.cb-atual{ font-size:0.92rem; color:var(--text-dim); padding-bottom:10px; min-width:0; overflow-wrap:anywhere; }
+.cb-atual.on{ color:var(--text); font-weight:600; }
+.cb-acoes{ display:flex; align-items:center; gap:8px; flex-wrap:wrap; padding-bottom:2px; }
+.cb-acoes .copy-btn{ margin:0; }
+.step-score{ font-size:0.78rem; font-weight:700; padding:4px 10px; border-radius:999px; background:var(--surface-2); color:var(--text-dim); }
+.step-score.A{ background:#d9eedf; color:#256b3c; } .step-score.B{ background:#f3e6c8; color:#8a5a0e; } .step-score.C{ background:#f6d9de; color:#a3223f; }
+@media (max-width:900px){ .cliente-bar{ grid-template-columns:1fr; } .cb-atual{ padding-bottom:0; } }
+#fichaView #clienteBar, #fichaView #semCliente{ margin-bottom:16px !important; }

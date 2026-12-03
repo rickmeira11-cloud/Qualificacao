@@ -1,6 +1,6 @@
   // ---------- ABA: Histórico / Usuário / Trocar senha ----------
   function setNavActive(which){
-    ['hoje','ficha','dash','com','hist'].forEach(function(k){
+    ['hoje','cad','qual','acom','dash','com','hist'].forEach(function(k){
       var b = $(k + 'Btn'); b.classList.toggle('active', which === k);
       if (which === k) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
     });
@@ -17,9 +17,11 @@
     this.setAttribute('aria-expanded', String(isNavVisible()));
   });
   $('sideBackdrop').addEventListener('click', function(){ document.body.classList.remove('nav-open'); $('menuToggle').setAttribute('aria-expanded', 'false'); });
-  var ROTAS = { hoje:'hoje', ficha:'nova-ficha', hist:'historico', dash:'painel', com:'comercial' };
+  var ROTAS = { hoje:'hoje', cad:'cadastro', qual:'qualificacao', acom:'acompanhamento', hist:'historico', dash:'painel', com:'comercial' };
+  var STEP_DE = { cad:1, qual:2, acom:3 };
+  function isFichaView(){ return !!STEP_DE[currentView]; }
   var currentView = null;
-  var TITULOS = { hoje:['Visão geral','Hoje'], dash:['Visão geral','Painel'], ficha:['Leads','Nova Ficha'], hist:['Leads','Histórico de Fichas'], com:['Comercial','Dashboard Comercial'] };
+  var TITULOS = { hoje:['Visão geral','Hoje'], dash:['Visão geral','Painel'], cad:['Leads','Cadastro de Leads'], qual:['Leads','Qualificação'], acom:['Leads','Acompanhamento Comercial'], hist:['Leads','Histórico de Fichas'], com:['Comercial','Dashboard Comercial'] };
   function showView(which){
     currentView = which;
     $('viewEyebrow').textContent = TITULOS[which][0];
@@ -27,13 +29,15 @@
     document.title = TITULOS[which][1] + ' · Qualificação de Leads';
     document.body.classList.remove('nav-open');
     $('menuToggle').setAttribute('aria-expanded', String(isNavVisible()));
-    ['hoje','ficha','dash','com','history'].forEach(function(k){ $(k + 'View').classList.toggle('hidden', (k === 'history' ? 'hist' : k) !== which); });
+    var alvoEl = STEP_DE[which] ? 'ficha' : (which === 'hist' ? 'history' : which);
+    ['hoje','ficha','dash','com','history'].forEach(function(k){ $(k + 'View').classList.toggle('hidden', k !== alvoEl); });
+    if (STEP_DE[which]) mostraPasso(STEP_DE[which]);
     setNavActive(which);
     var h = '#/' + ROTAS[which];
     if (location.hash !== h) location.hash = h;
   }
   function showHistoryView(){ showView('hist'); loadHistory(true); }
-  function showFichaView(){ showView('ficha'); }
+  function showFichaView(){ showView('cad'); }
   function showHojeView(){ showView('hoje'); loadHoje(); }
   function showDashView(){
     showView('dash');
@@ -44,13 +48,14 @@
   function showComView(){ showView('com'); loadCom(); loadLeadsFrios(); loadKanban(); }
   function route(){
     var nome = (location.hash || '').replace(/^#\/?/, '');
+    if (nome === 'nova-ficha') nome = 'cadastro';
     var alvo = Object.keys(ROTAS).filter(function(k){ return ROTAS[k] === nome; })[0] || 'hoje';
     if (alvo === currentView) return;
-    ({ hoje:showHojeView, ficha:showFichaView, hist:showHistoryView, dash:showDashView, com:showComView })[alvo]();
+    ({ hoje:showHojeView, cad:function(){ showView('cad'); }, qual:function(){ showView('qual'); }, acom:function(){ showView('acom'); }, hist:showHistoryView, dash:showDashView, com:showComView })[alvo]();
   }
   window.addEventListener('hashchange', function(){ if (!$('appScreen').classList.contains('hidden')) route(); });
   $('hojeBtn').addEventListener('click', function(){ location.hash = '#/' + ROTAS.hoje; });
-  $('fichaBtn').addEventListener('click', function(){ location.hash = '#/' + ROTAS.ficha; });
+  ['cad','qual','acom'].forEach(function(k){ $(k + 'Btn').addEventListener('click', function(){ location.hash = '#/' + ROTAS[k]; }); });
   $('comBtn').addEventListener('click', function(){ location.hash = '#/' + ROTAS.com; });
   $('dashBtn').addEventListener('click', function(){ location.hash = '#/' + ROTAS.dash; });
   $('histBtn').addEventListener('click', function(){ location.hash = '#/' + ROTAS.hist; });
@@ -65,8 +70,8 @@
   $('f-status').addEventListener('change', function(){ syncEtapaStatus('status'); });
   $('f-etapa').addEventListener('change', function(){ syncEtapaStatus('etapa'); });
 
-  $('fichaView').addEventListener('input', function(){ isDirty = true; });
-  $('fichaView').addEventListener('change', function(){ isDirty = true; });
+  $('fichaView').addEventListener('input', function(e){ if (e.target.id !== 'cbInput') isDirty = true; });
+  $('fichaView').addEventListener('change', function(e){ if (e.target.id !== 'cbInput') isDirty = true; });
 
   function irTopo(){ window.scrollTo({ top:0, behavior:'smooth' }); var m = document.querySelector('main'); if (m) m.scrollTop = 0; }
   function goHome(){
@@ -122,6 +127,7 @@
     var ins = await sb.from('lead_arquivos').insert({ lead_id: id, nome: f.name.slice(0, 200), path: path, tamanho: f.size });
     if (ins.error) { console.error(ins.error); await sb.storage.from('anexos').remove([path]); $('anexoMsg').textContent = 'Falha ao registrar o arquivo.'; return; }
     loadAnexos();
+    atualizaTelaFicha();
   });
   function refreshAuditBtn(){
     $('auditBtn').classList.toggle('hidden', !currentEditId);

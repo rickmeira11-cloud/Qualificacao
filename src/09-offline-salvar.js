@@ -83,7 +83,7 @@
     var falta = camposFaltando();
     if (falta.length) {
       var lista = falta.map(function(x){ return x[1]; }).join(', ');
-      if (!currentEditId) { setSaveStatus('Preencha os campos obrigatórios: ' + lista + '.', true); focaCampo(falta[0][0]); return false; }
+      if (!currentEditId || (currentRow && currentRow.status === 'Rascunho' && stSave !== 'Rascunho')) { setSaveStatus('Preencha os campos obrigatórios: ' + lista + '.', true); focaCampo(falta[0][0]); return false; }
       if (!window.confirm('Faltam campos recomendados nesta ficha: ' + lista + '. Salvar mesmo assim?')) { setSaveStatus('Faltam: ' + lista + '.', true); focaCampo(falta[0][0]); return false; }
     }
     if (!currentEditId) {
@@ -146,7 +146,7 @@
       if (error && currentEditId && ehErroRede(error)) { enfileiraEdicao(currentEditId, record, currentRow && currentRow.updated_at); isDirty = false; setSaveStatus('Sem conexão: alterações de "' + d['f-empresa'] + '" guardadas no aparelho e serão enviadas quando o sinal voltar.'); atualizaOffline(); return true; }
       if (error && !currentEditId && ehErroRede(error)) { enfileira(record); isDirty = false; setSaveStatus('Sem conexão: ficha de "' + d['f-empresa'] + '" guardada no aparelho e será enviada quando o sinal voltar.'); atualizaOffline(); return true; }
       if (error) throw error;
-      currentEditId = data.id;
+      currentEditId = data.id; if (data && data.id) currentRow = data;
       refreshAuditBtn();
       isDirty = false;
       loadAgenda();

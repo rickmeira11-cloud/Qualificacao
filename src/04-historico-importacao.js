@@ -251,7 +251,7 @@
     if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (t && t.isContentEditable)) return;
     if (document.querySelector('.modal-overlay:not(.hidden)')) return;
     var k = e.key.toLowerCase();
-    if (k === 'n') { e.preventDefault(); location.hash = '#/nova-ficha'; }
+    if (k === 'n') { e.preventDefault(); location.hash = '#/cadastro'; }
     else if (k === 'h') { e.preventDefault(); location.hash = '#/hoje'; }
     else if (k === 'c') { e.preventDefault(); location.hash = '#/comercial'; }
     else if (k === 'p') { e.preventDefault(); location.hash = '#/painel'; }
@@ -291,22 +291,22 @@
 
   // Barra de salvar sempre visível quando há alterações na ficha; Ctrl/Cmd+S também salva.
   function syncSaveBar(){
-    var mostra = currentView === 'ficha' && isDirty;
+    var mostra = isFichaView() && isDirty;
     $('saveBar').classList.toggle('hidden', !mostra);
     var sb_ = $('saveBtn'); $('saveBarBtn').disabled = sb_.disabled; $('saveBarBtn').textContent = sb_.disabled ? 'Salvando...' : 'Salvar alterações';
   }
   setInterval(syncSaveBar, 300);
   $('saveBarBtn').addEventListener('click', function(){ $('saveBtn').click(); });
   document.addEventListener('keydown', function(e){
-    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's' && currentView === 'ficha' && !$('appScreen').classList.contains('hidden')) { e.preventDefault(); if (!$('saveBtn').disabled) $('saveBtn').click(); }
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's' && isFichaView() && !$('appScreen').classList.contains('hidden')) { e.preventDefault(); if (!$('saveBtn').disabled) $('saveBtn').click(); }
   });
 
   function openLead(row){
     if (!confirmDiscard()) return;
-    applyFormData(row); syncEtapaStatus('status'); mostraPasso(1);
+    applyFormData(row); syncEtapaStatus('status');
     currentEditId = row.id; currentRow = row;
     refreshAuditBtn();
-    showFichaView();
+    showView(isFichaView() ? currentView : 'cad');
     setSaveStatus('Ficha de "' + (row.empresa || 'lead') + '" carregada. Salvar vai atualizar este registro.');
     window.scrollTo({ top:0, behavior:'smooth' });
   }

@@ -221,7 +221,7 @@
   $('flag-financeiro').addEventListener('change', computeAndRender);
   $('flag-aderencia').addEventListener('change', computeAndRender);
 
-  $('newBtn').addEventListener('click', function(){ if (!confirmDiscard()) return; clearForm(); setSaveStatus('Ficha em branco pronta para um novo lead.'); });
+  $('newBtn').addEventListener('click', function(){ if (!confirmDiscard()) return; clearForm(); showView('cad'); setSaveStatus('Ficha em branco pronta para um novo lead.'); });
 
   // Modo offline: fichas novas ficam numa fila local e são enviadas quando o sinal volta.
   var FILA_KEY = 'filaOffline';

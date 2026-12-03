@@ -30,9 +30,9 @@ const LEADS = [
 ];
 const stub = `var R=${JSON.stringify(LEADS)};window.__ops=[];
 function chain(t){var c={};['select','gte','lte','lt','order','limit','range','eq','ilike','in','single','is','not','neq','or'].forEach(function(m){c[m]=function(){return c;};});
-c.insert=function(p){window.__ops.push([t,'insert',p]);return c;};c.update=function(p){window.__ops.push([t,'update',p]);return c;};c.upsert=function(){return c;};c.delete=function(){return c;};
+c.insert=function(p){window.__ops.push([t,'insert',p]);c._r=Object.assign({id:99},p);return c;};c.update=function(p){window.__ops.push([t,'update',p]);return c;};c.upsert=function(){return c;};c.delete=function(){return c;};
 c.maybeSingle=function(){return Promise.resolve({data:null,error:null});};
-c.then=function(res){var d=t==='leads'?R:[];return Promise.resolve({data:d,error:null,count:d.length}).then(res);};return c;}
+c.then=function(res){var d=c._r?c._r:(t==='leads'?R:[]);var n=c._r?1:d.length;return Promise.resolve({data:d,error:null,count:n}).then(res);};return c;}
 window.supabase={createClient:function(){return {rpc:function(){return Promise.resolve({error:null});},from:chain,
 channel:function(){var x={on:function(){return x;},subscribe:function(){return x;}};return x;},removeChannel:function(){},
 storage:{from:function(){return {upload:async function(){return {error:null};},remove:async function(){return {error:null};},createSignedUrl:async function(){return {data:{signedUrl:'about:blank'},error:null};}};}},
@@ -58,30 +58,50 @@ for (const h of ['hoje', 'nova-ficha', 'historico', 'painel', 'comercial']) {
 }
 ok('telas abrem sem erro de JS', errs.length === 0, errs.join(' | '));
 
-// 2. Validação de campos obrigatórios por status
-await pg.evaluate(() => { location.hash = '#/nova-ficha'; }); await pg.waitForTimeout(300);
+// 2. Cadastro de Leads: salva Rascunho e libera as demais telas
+const go = async h => { await pg.evaluate(x => { location.hash = '#/' + x; }, h); await pg.waitForTimeout(350); };
+await go('cadastro');
+ok('cadastro mostra a busca de cliente por CNPJ ou nome', await pg.isVisible('#cbInput'), '');
+await go('qualificacao');
+ok('qualificação sem cliente pede para selecionar', await pg.isVisible('#semCliente') && !(await pg.isVisible('.crit[data-crit="perfil"]')), '');
+await go('cadastro');
 await pg.fill('#f-empresa', 'Ok SA'); await pg.fill('#f-cnpj', '11.222.333/0001-81');
-await pg.click('.stepper [data-go="3"]'); await pg.selectOption('#f-status', 'Em andamento'); await pg.click('#saveBtn'); await pg.waitForTimeout(300);
-const msg = await pg.textContent('#saveStatus');
-ok('Em andamento sem dados é bloqueado', /obrigat/i.test(msg) && /Contato/.test(msg) && /Etapa/.test(msg), msg);
-const ins = await pg.evaluate(() => window.__ops.filter(o => o[0] === 'leads' && o[1] === 'insert').length);
-ok('nada foi gravado ao bloquear', ins === 0, String(ins));
+await pg.click('#stepNext'); await pg.waitForTimeout(500);
+const insR = await pg.evaluate(() => window.__ops.filter(o => o[0] === 'leads' && o[1] === 'insert').length);
+ok('"Salvar e continuar" cria o lead (Rascunho) e vai para a qualificação', insR === 1 && (await pg.evaluate(() => location.hash)) === '#/qualificacao', insR + ' ' + await pg.evaluate(() => location.hash));
+ok('barra mostra o cliente selecionado', /Ok SA/.test(await pg.textContent('#cbAtual')), await pg.textContent('#cbAtual'));
 
-// 2b. Ficha em 3 passos: navegação, resultado em tempo real e foco no campo obrigatório de outro passo
-await pg.click('.stepper [data-go="2"]');
-ok('passo 2 mostra pontuação e oculta cadastro', await pg.isVisible('#resultBox') && !(await pg.isVisible('#f-empresa')), '');
+// 2b. Qualificação: resultado ao vivo e roteiro opcional
+ok('qualificação mostra pontuação e oculta cadastro', await pg.isVisible('#resultBox') && !(await pg.isVisible('#f-empresa')), '');
 await pg.selectOption('.crit[data-crit="perfil"]', '2');
 const chip = await pg.textContent('#stepScore');
-ok('resultado em tempo real no passo 2', /\/40/.test(chip), chip);
-ok('roteiro oculto por padrão no passo 2 e botão visível', !(await pg.isVisible('#fichaSide')) && await pg.isVisible('#roteiroToggle'), '');
+ok('resultado em tempo real', /\/40/.test(chip) && !/^0\//.test(chip), chip);
+ok('roteiro oculto por padrão e botão visível', !(await pg.isVisible('#fichaSide')) && await pg.isVisible('#roteiroToggle'), '');
 await pg.click('#roteiroToggle');
-ok('roteiro aparece ao clicar no passo 2', await pg.isVisible('#fichaSide'), '');
-await pg.click('.stepper [data-go="1"]');
-ok('roteiro e botão ocultos fora do passo 2', !(await pg.isVisible('#fichaSide')) && !(await pg.isVisible('#roteiroToggle')), '');
-await pg.click('.stepper [data-go="2"]'); await pg.click('#roteiroToggle');
-await pg.click('.stepper [data-go="3"]'); await pg.selectOption('#f-status', 'Em andamento');
-await pg.click('.stepper [data-go="2"]'); await pg.click('#saveBtn'); await pg.waitForTimeout(300);
-ok('erro de obrigatório leva ao passo do campo', await pg.isVisible('#f-contato'), 'campo de cadastro não visível');
+ok('roteiro aparece ao clicar', await pg.isVisible('#fichaSide'), '');
+await go('acompanhamento');
+ok('roteiro e botão ocultos fora da qualificação', !(await pg.isVisible('#fichaSide')) && !(await pg.isVisible('#roteiroToggle')), '');
+await go('qualificacao'); await pg.click('#roteiroToggle');
+
+// 2c. Acompanhamento Comercial: status exige campos ao sair de Rascunho
+await go('acompanhamento');
+ok('título da tela 3', /Acompanhamento Comercial/.test(await pg.textContent('#viewTitle')), await pg.textContent('#viewTitle'));
+await pg.selectOption('#f-status', 'Em andamento');
+await go('qualificacao'); await pg.click('#saveBtn'); await pg.waitForTimeout(300);
+const msg = await pg.textContent('#saveStatus');
+ok('Em andamento incompleto é bloqueado', /obrigat/i.test(msg) && /Contato/.test(msg) && /Etapa/.test(msg), msg);
+ok('erro de obrigatório leva à tela do campo', await pg.isVisible('#f-contato') && (await pg.evaluate(() => location.hash)) === '#/cadastro', await pg.evaluate(() => location.hash));
+const upd = await pg.evaluate(() => window.__ops.filter(o => o[0] === 'leads' && o[1] === 'update').length);
+ok('nada foi gravado ao bloquear', upd === 0, String(upd));
+
+// 2d. Busca de cliente por CNPJ ou nome
+let confirms = 0; pg.on('dialog', () => { confirms++; });
+await go('cadastro'); await pg.click('#cbNovo'); await pg.waitForTimeout(200); confirms = 0;
+await pg.fill('#cbInput', '11222'); await pg.waitForTimeout(700);
+ok('busca lista clientes e opção de novo cadastro', (await pg.locator('#cbRes .hist-item').count()) >= 2, String(await pg.locator('#cbRes .hist-item').count()));
+await pg.locator('#cbRes .hist-item').first().click(); await pg.waitForTimeout(400);
+ok('buscar e selecionar não pergunta sobre descartar alterações', confirms === 0, String(confirms));
+ok('selecionar cliente carrega a ficha', /Alfa/.test(await pg.textContent('#cbAtual')), await pg.textContent('#cbAtual'));
 
 // 3. Hoje: botões de um toque e card de fichas paradas
 await pg.evaluate(() => { location.hash = '#/hoje'; }); await pg.waitForTimeout(600);
@@ -105,7 +125,7 @@ ok('previsão tem coluna Histórico real', /Histórico real/.test(prev), prev.sl
 // 5. Edição offline de ficha existente: enfileira e envia ao voltar o sinal
 await pg.evaluate(() => { location.hash = '#/hoje'; }); await pg.waitForTimeout(500);
 await pg.locator('#hojeAgora .hist-empresa', { hasText: 'Alfa' }).first().click(); await pg.waitForTimeout(500);
-await pg.click('.stepper [data-go="3"]'); await pg.fill('#f-obs', 'editado offline');
+await go('acompanhamento'); await pg.fill('#f-obs', 'editado offline');
 await ctx.setOffline(true); await pg.waitForTimeout(200);
 await pg.evaluate(() => { window.__ops.length = 0; });
 await pg.click('#saveBtn'); await pg.waitForTimeout(400);
