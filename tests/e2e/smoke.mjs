@@ -69,6 +69,8 @@ await pg.fill('#f-empresa', 'Ok SA'); await pg.fill('#f-cnpj', '11.222.333/0001-
 await pg.click('#stepNext'); await pg.waitForTimeout(500);
 const insR = await pg.evaluate(() => window.__ops.filter(o => o[0] === 'leads' && o[1] === 'insert').length);
 ok('"Salvar e continuar" cria o lead (Rascunho) e vai para a qualificação', insR === 1 && (await pg.evaluate(() => location.hash)) === '#/qualificacao', insR + ' ' + await pg.evaluate(() => location.hash));
+const regIns = await pg.evaluate(() => (window.__ops.find(o => o[0] === 'leads' && o[1] === 'insert') || [])[2] || {});
+ok('registro salvo inclui o perfil do contato', 'perfil_contato' in regIns, Object.keys(regIns).join(','));
 ok('barra mostra o cliente selecionado', /Ok SA/.test(await pg.textContent('#cbAtual')), await pg.textContent('#cbAtual'));
 
 // 2b. Qualificação: resultado ao vivo e roteiro opcional

@@ -104,7 +104,7 @@
       var record = {
         vendedor: d['f-vendedor'], empresa: d['f-empresa'], contato: d['f-contato'],
         contato_email: d['f-contato-email'] || null, contato_telefone: d['f-contato-telefone'] || null,
-        canal: d['f-canal'] || null, cargo: d['f-cargo'],
+        canal: d['f-canal'] || null, cargo: d['f-cargo'], perfil_contato: d['f-perfil-contato'] || null,
         cidade: d['f-cidade'], uf: d['f-uf'] || null, segmento: d['f-segmento'], erp: d['f-erp'],
         produto: d['f-produto'], timeline: d['f-timeline'], concorrencia: d['f-concorrencia'],
         faturamento_faixa: d['f-faturamento'], num_usuarios: toIntOrNull(d['f-num-usuarios']),
