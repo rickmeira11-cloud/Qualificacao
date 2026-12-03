@@ -1,0 +1,89 @@
+/* Prévia "shadcn/ui" — só vale com html.tema-shadcn. Escopo: shell, Dashboard e Histórico. */
+html.tema-shadcn{
+  --bg:#fafafa; --surface:#ffffff; --surface-2:#f4f4f5; --border:#e4e4e7;
+  --text:#09090b; --text-dim:#71717a; --accent:#6e2e8e; --accent-dark:#5a2574; --accent-bg:#f4eefa;
+  --ring:rgba(110,46,142,.25);
+}
+html.tema-shadcn[data-theme="dark"]{
+  --bg:#09090b; --surface:#0f0f12; --surface-2:#18181b; --border:#27272a;
+  --text:#fafafa; --text-dim:#a1a1aa; --accent:#a45fc7; --accent-dark:#c08ae0; --accent-bg:#221a2b;
+  --ring:rgba(164,95,199,.35);
+}
+html.tema-shadcn body{ background:var(--bg); letter-spacing:-.003em; }
+html.tema-shadcn h1,html.tema-shadcn .card h2,html.tema-shadcn .modal-head h2{ font-family:var(--font-body); letter-spacing:-.02em; }
+
+/* sidebar clara com borda */
+html.tema-shadcn .sidebar{ background:var(--surface); color:var(--text); border-right:1px solid var(--border); }
+html.tema-shadcn .side-section{ color:var(--text-dim); letter-spacing:.08em; font-weight:600; }
+html.tema-shadcn .sidebar .side-link{ color:var(--text-dim); border-radius:6px; padding:8px 10px; font-weight:500; }
+html.tema-shadcn .sidebar .side-link:hover{ background:var(--surface-2); color:var(--text); }
+html.tema-shadcn .sidebar .side-link.active{ background:var(--surface-2); color:var(--text); font-weight:600; box-shadow:none; }
+html.tema-shadcn .sidebar .side-link.active .ico{ color:var(--accent); opacity:1; }
+html.tema-shadcn .side-foot{ border-top:1px solid var(--border); }
+html.tema-shadcn .side-brand strong,html.tema-shadcn .brand-text strong{ color:var(--text); }
+html.tema-shadcn .topbar{ box-shadow:none; background:color-mix(in srgb,var(--surface) 90%,transparent); backdrop-filter:blur(6px); }
+html.tema-shadcn .eyebrow{ text-transform:none; letter-spacing:0; font-size:.78rem; font-weight:500; }
+html.tema-shadcn .gsearch input{ border-radius:6px; background:var(--surface); border:1px solid var(--border); height:36px; }
+html.tema-shadcn .icon-btn{ border-radius:6px; width:36px; height:36px; }
+
+/* inputs e botões */
+html.tema-shadcn input,html.tema-shadcn select,html.tema-shadcn textarea{ border-radius:6px; background:var(--surface); border:1px solid var(--border); }
+html.tema-shadcn input:not([type=checkbox]):not([type=file]),html.tema-shadcn select{ height:36px; padding-top:0; padding-bottom:0; }
+html.tema-shadcn input:focus,html.tema-shadcn select:focus,html.tema-shadcn textarea:focus{ outline:none; border-color:var(--accent); box-shadow:0 0 0 3px var(--ring); }
+html.tema-shadcn .copy-btn,html.tema-shadcn .reset-btn{ background:var(--surface); border:1px solid var(--border); border-radius:6px; height:36px; padding:0 14px; font-weight:500; color:var(--text); box-shadow:0 1px 2px rgba(0,0,0,.05); display:inline-flex; align-items:center; gap:7px; }
+html.tema-shadcn .copy-btn:hover{ background:var(--surface-2); color:var(--text); border-color:var(--border); }
+html.tema-shadcn .login-submit{ border-radius:6px; height:36px; padding:0 18px; font-weight:500; background:var(--accent); box-shadow:0 1px 2px rgba(0,0,0,.08); }
+html.tema-shadcn .hf-filter-btn.on{ background:var(--surface); border-color:var(--accent); color:var(--text); }
+
+/* cards */
+html.tema-shadcn #dashView .card,html.tema-shadcn #hojeView .card,html.tema-shadcn #comView .card,html.tema-shadcn #historyView .card{ border:1px solid var(--border); border-radius:12px; box-shadow:0 1px 2px rgba(0,0,0,.04); padding:24px; background:var(--surface); }
+html.tema-shadcn #dashView .card h2,html.tema-shadcn #hojeView .card h2,html.tema-shadcn #comView .card h2,html.tema-shadcn #historyView .card h2{ font-size:1rem; font-weight:600; border-bottom:0; padding-bottom:0; margin-bottom:4px; }
+html.tema-shadcn .side-note{ color:var(--text-dim); font-size:.84rem; }
+html.tema-shadcn #dashView .toolbar.card,html.tema-shadcn #comView .toolbar.card{ padding:12px 16px; }
+
+/* abas */
+html.tema-shadcn .dash-tabs{ background:var(--surface-2); border:0; border-radius:8px; padding:4px; }
+html.tema-shadcn .dash-tab{ border-radius:6px; height:32px; padding:0 14px; font-weight:500; font-size:.88rem; }
+html.tema-shadcn .dash-tab.active{ background:var(--surface); color:var(--text); box-shadow:0 1px 2px rgba(0,0,0,.1); }
+
+/* KPIs */
+html.tema-shadcn #dashView .kpi-grid .kpi,html.tema-shadcn #hojeView .kpi-grid .kpi,html.tema-shadcn #comView .kpi-grid .kpi{ border:1px solid var(--border); border-radius:12px; padding:20px 20px 18px; box-shadow:0 1px 2px rgba(0,0,0,.04); background:var(--surface); }
+html.tema-shadcn .kpi-grid .kpi::before{ display:none; }
+html.tema-shadcn .kpi-grid .kpi:hover{ transform:none; box-shadow:0 1px 2px rgba(0,0,0,.04); }
+html.tema-shadcn .kpi-grid .kpi > span{ text-transform:none; letter-spacing:0; font-size:.84rem; font-weight:500; color:var(--text-dim); }
+html.tema-shadcn #dashView .kpi-grid .kpi b,html.tema-shadcn #hojeView .kpi-grid .kpi b,html.tema-shadcn #comView .kpi-grid .kpi b{ font-family:var(--font-body); font-size:1.9rem; font-weight:700; letter-spacing:-.03em; }
+html.tema-shadcn .kpi-grid .kpi b span{ border:1px solid var(--border); background:transparent; }
+
+/* barras */
+html.tema-shadcn #dashView .bar-track,html.tema-shadcn #comView .bar-track{ height:8px; background:var(--surface-2); }
+html.tema-shadcn #dashView .bar-fill,html.tema-shadcn #comView .bar-fill{ background:var(--accent); }
+html.tema-shadcn #dashView .bar-fill.A,html.tema-shadcn #comView .bar-fill.A{ background:var(--good); }
+html.tema-shadcn #dashView .bar-fill.B,html.tema-shadcn #comView .bar-fill.B{ background:var(--warn); }
+html.tema-shadcn #dashView .bar-fill.C,html.tema-shadcn #comView .bar-fill.C{ background:var(--bad); }
+
+/* tabelas e listas */
+html.tema-shadcn .tbl th{ background:transparent; color:var(--text-dim); font-weight:500; text-transform:none; letter-spacing:0; font-size:.82rem; border-bottom:1px solid var(--border) !important; border-radius:0 !important; }
+html.tema-shadcn .tbl td{ border-top:0; border-bottom:1px solid var(--border); }
+html.tema-shadcn .tbl tr.row-click:hover td,html.tema-shadcn #hojeView .hist-item:hover,html.tema-shadcn #comView .hist-item:hover,html.tema-shadcn #historyView .hist-item:hover{ background:var(--surface-2); }
+html.tema-shadcn #historyView .hist-item{ border:0; border-bottom:1px solid var(--border); border-radius:0; padding:14px 8px; }
+html.tema-shadcn #historyView .hist-item:last-child{ border-bottom:0; }
+html.tema-shadcn .hist-pill{ border:1px solid var(--border); border-radius:999px; padding:2px 10px; font-size:.72rem; font-weight:600; background:transparent !important; color:var(--text-dim); }
+html.tema-shadcn .hist-pill.A{ color:var(--good); border-color:color-mix(in srgb,var(--good) 40%,transparent); }
+html.tema-shadcn .hist-pill.B{ color:var(--warn); border-color:color-mix(in srgb,var(--warn) 45%,transparent); }
+html.tema-shadcn .hist-pill.C{ color:var(--bad); border-color:color-mix(in srgb,var(--bad) 40%,transparent); }
+html.tema-shadcn .hist-del{ border-radius:6px; }
+html.tema-shadcn .hf-chip{ background:var(--surface-2); border:1px solid var(--border); color:var(--text); font-weight:500; }
+html.tema-shadcn .hf-chip:hover{ background:var(--surface-2); color:var(--bad); border-color:var(--bad); }
+html.tema-shadcn .hf-count{ background:var(--text); color:var(--surface); }
+html.tema-shadcn #comView .kanban-col{ background:var(--surface-2); border:0; border-radius:10px; }
+html.tema-shadcn #comView .kanban-card{ border-radius:8px; }
+
+/* dialog */
+html.tema-shadcn .modal-overlay{ background:rgba(0,0,0,.8); backdrop-filter:none; }
+html.tema-shadcn .modal-box{ border-radius:12px; border:1px solid var(--border); box-shadow:0 10px 30px rgba(0,0,0,.2); }
+html.tema-shadcn .modal-head{ border-bottom:0; padding-bottom:0; }
+html.tema-shadcn .modal-close{ border-radius:6px; }
+
+.tema-badge{ position:fixed; right:14px; bottom:14px; z-index:60; background:#09090b; color:#fafafa; font:500 .75rem Inter,system-ui,sans-serif; padding:7px 12px; border-radius:999px; text-decoration:none; opacity:.85; box-shadow:0 4px 14px rgba(0,0,0,.25); }
+.tema-badge:hover{ opacity:1; }
+html.tema-shadcn .kpi-grid .kpi > span::first-letter{ text-transform:uppercase; }
