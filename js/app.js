@@ -1861,6 +1861,29 @@
     if (!('Notification' in window)) { b.classList.add('hidden'); return; }
     b.textContent = Notification.permission === 'granted' ? 'Avisos de follow-up: ativos' : 'Ativar avisos de follow-up';
   }
+  async function renderFunil(rows){
+    var el = $('comFunil'); if (!el) return;
+    var r = await sb.from('lead_etapa_hist').select('lead_id,etapa').limit(5000);
+    el.innerHTML = '';
+    var maxIdx = {};
+    if (!r.error) (r.data || []).forEach(function(x){ var i = ETAPAS.indexOf(x.etapa); if (i >= 0 && !(maxIdx[x.lead_id] >= i)) maxIdx[x.lead_id] = i; });
+    var etapas = ETAPAS.concat(['Ganha']), cont = etapas.map(function(){ return 0; });
+    rows.forEach(function(l){
+      var i = l.status === 'Ganha' ? etapas.length - 1 : ETAPAS.indexOf(l.etapa);
+      if (maxIdx[l.id] != null && maxIdx[l.id] + 1 > i) i = maxIdx[l.id] + 1;
+      if (i < 0) return;
+      for (var k = 0; k <= i && k < etapas.length; k++) cont[k]++;
+    });
+    if (!cont[0]) { el.innerHTML = '<p class="side-note">Sem dados no período.</p>'; return; }
+    etapas.forEach(function(e, k){
+      var row = document.createElement('div'); row.className = 'bar-row';
+      row.innerHTML = '<span class="bar-label"></span><div class="bar-track"><div class="bar-fill"></div></div><span class="bar-val"></span>';
+      row.children[0].textContent = e;
+      row.children[1].firstChild.style.width = Math.max(2, cont[k] / cont[0] * 100) + '%';
+      row.children[2].textContent = cont[k] + (k ? ' (' + (cont[k - 1] ? Math.round(cont[k] / cont[k - 1] * 100) : 0) + '%)' : '');
+      el.appendChild(row);
+    });
+  }
   async function renderTempoEtapa(ids){
     var el = $('comTempoEtapa'); if (!el) return;
     var r = await sb.from('lead_etapa_hist').select('lead_id,etapa,dias').limit(5000);
@@ -1932,6 +1955,7 @@
     var corte = isNaN(dias) ? null : new Date(hojeD.getTime() - dias * 86400000);
     var noPeriodo = all.filter(function(r){ return !corte || new Date(r.created_at) >= corte; });
     renderRanking(noPeriodo);
+    renderFunil(noPeriodo);
     var FECHADOS = ['Ganha','Perdida','Descartada'];
     var abertas = all.filter(function(r){ return FECHADOS.indexOf(r.status) < 0; });
     lastComAbertas = abertas;
