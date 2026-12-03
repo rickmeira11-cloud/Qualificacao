@@ -86,7 +86,7 @@
     isGestor = !!meta && meta.role === 'gestor';
     $('hfDelWrap').classList.toggle('hidden', !isGestor);
     refreshAuditBtn();
-    atualizaBtnAvisos(); iniciarAvisos(); atualizaOffline(); enviaFila();
+    atualizaBtnAvisos(); iniciarAvisos(); atualizaOffline(); enviaFila(); ativaPush();
     computeAndRender();
     route();
     subscribeHistory();
@@ -328,7 +328,7 @@
     if (!('Notification' in window)) return;
     if (Notification.permission === 'default') await Notification.requestPermission();
     if (Notification.permission === 'denied') window.alert('As notificações estão bloqueadas no navegador. Libere nas configurações do site.');
-    atualizaBtnAvisos(); iniciarAvisos();
+    atualizaBtnAvisos(); iniciarAvisos(); ativaPush();
     $('userMenuDropdown').classList.add('hidden');
   });
   $('changePassBtn').addEventListener('click', function(){ recoveryMode = false; openPassModal(); });
@@ -1784,6 +1784,19 @@
     reloadOps();
   }
   function reloadOps(){ if (currentView === 'hoje') loadHoje(); else loadCom(); }
+
+  // Push no celular (app fechado): exige VAPID_PUBLIC preenchida, migration_push.sql e a função push-diario.
+  var VAPID_PUBLIC = '';
+  function b64ToU8(b){ var p = '='.repeat((4 - b.length % 4) % 4), s = (b + p).replace(/-/g, '+').replace(/_/g, '/'), r = atob(s), o = new Uint8Array(r.length); for (var i = 0; i < r.length; i++) o[i] = r.charCodeAt(i); return o; }
+  async function ativaPush(){
+    if (!VAPID_PUBLIC || !('serviceWorker' in navigator) || !('PushManager' in window) || Notification.permission !== 'granted') return;
+    try {
+      var reg = await navigator.serviceWorker.ready;
+      var sub = await reg.pushManager.getSubscription() || await reg.pushManager.subscribe({ userVisibleOnly:true, applicationServerKey: b64ToU8(VAPID_PUBLIC) });
+      var j = sub.toJSON();
+      await sb.from('push_subs').upsert({ endpoint: j.endpoint, p256dh: j.keys.p256dh, auth: j.keys.auth }, { onConflict:'endpoint', ignoreDuplicates:true });
+    } catch(e) { console.error('push', e); }
+  }
 
   // Avisos de follow-up (funcionam com o app aberto/instalado em segundo plano)
   var avisoTimer = null;
