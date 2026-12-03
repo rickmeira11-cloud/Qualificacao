@@ -129,7 +129,7 @@ ok('selecionar cliente carrega a ficha', /Alfa/.test(await pg.textContent('#cbAt
 // 2e. Menu e fluxo Histórico de Leads
 {
   const mn = await pg.evaluate(() => ({ cad: !!document.getElementById('cadBtn'), novo: !!document.getElementById('novoBtn'), txt: document.getElementById('histBtn').textContent.trim() }));
-  ok('menu: Histórico de Leads no lugar de Cadastro, com botão Novo Lead', !mn.cad && mn.novo && /Histórico de Leads/.test(mn.txt), JSON.stringify(mn));
+  ok('menu: Lista de Leads no lugar de Cadastro, com botão Novo Lead', !mn.cad && mn.novo && /Lista de Leads/.test(mn.txt), JSON.stringify(mn));
   await go('historico'); await pg.click('#histNovoBtn'); await pg.waitForTimeout(300);
   ok('Novo Lead abre cadastro em branco', (await pg.evaluate(() => location.hash)) === '#/cadastro' && (await pg.inputValue('#f-empresa')) === '', '');
   await pg.fill('#f-empresa', 'Gama Ltda'); await pg.fill('#f-cnpj', '11.444.777/0001-61');
