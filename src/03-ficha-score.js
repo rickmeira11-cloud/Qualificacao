@@ -180,6 +180,7 @@
       if (id === 'f-status') { $(id).value = row.status || 'Rascunho'; return; }
       $(id).value = (col && row[col] != null) ? row[col] : '';
     });
+    $('f-cnpj').value = mascaraCnpj($('f-cnpj').value);
     crits.forEach(function(c){
       document.querySelector('.crit[data-crit="'+c+'"]').value = (row['crit_'+c] != null) ? row['crit_'+c] : '';
     });

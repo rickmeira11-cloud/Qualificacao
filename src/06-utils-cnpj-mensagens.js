@@ -97,6 +97,12 @@
   $('f-cep').addEventListener('input', function(){ this.value = formataCep(this.value); if (this.value.replace(/\D/g, '').length === 8) buscaCep(); });
 
   $('f-cnpj').addEventListener('blur', function(){ this.value = formataCnpj(this.value); });
+  function mascaraCnpj(v){
+    var d = String(v || '').replace(/\D/g, '').slice(0, 14), o = '';
+    for (var i = 0; i < d.length; i++) { if (i === 2 || i === 5) o += '.'; else if (i === 8) o += '/'; else if (i === 12) o += '-'; o += d[i]; }
+    return o;
+  }
+  $('f-cnpj').addEventListener('input', function(){ var m = mascaraCnpj(this.value); if (m !== this.value) this.value = m; });
   $('msgTexto').addEventListener('input', atualizaMsgLinks);
   $('msgFechar').addEventListener('click', function(){ hideModal($('msgModal')); });
   $('msgModal').addEventListener('click', function(e){ if (e.target === this) hideModal(this); });

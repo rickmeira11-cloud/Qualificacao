@@ -123,6 +123,14 @@ ok('funil de conversão renderiza', /Primeiro contato/.test(funil) && /Ganha/.te
 const prev = (await pg.textContent('#comPrevisao')) || '';
 ok('previsão tem coluna Histórico real', /Histórico real/.test(prev), prev.slice(0, 120));
 
+// 4b. CNPJ com pontuação ao carregar e ao digitar
+await pg.evaluate(() => { location.hash = '#/cadastro'; }); await pg.waitForTimeout(300);
+const cnpjV = await pg.inputValue('#f-cnpj');
+ok('CNPJ carregado com pontuação', /^\d{2}\.\d{3}\.\d{3}\/\d{4}-\d{2}$/.test(cnpjV), cnpjV);
+await pg.click('#cbNovo'); await pg.fill('#f-cnpj', ''); await pg.type('#f-cnpj', '00577158000129');
+ok('máscara do CNPJ ao digitar', (await pg.inputValue('#f-cnpj')) === '00.577.158/0001-29', await pg.inputValue('#f-cnpj'));
+ok('barra mostra "Lead:"', /^Lead:/.test(await pg.textContent('#cbAtual')) || /Novo lead/.test(await pg.textContent('#cbAtual')), await pg.textContent('#cbAtual'));
+
 // 5. Edição offline de ficha existente: enfileira e envia ao voltar o sinal
 await pg.evaluate(() => { location.hash = '#/hoje'; }); await pg.waitForTimeout(500);
 await pg.locator('#hojeAgora .hist-empresa', { hasText: 'Alfa' }).first().click(); await pg.waitForTimeout(500);

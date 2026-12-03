@@ -632,6 +632,7 @@
       if (id === 'f-status') { $(id).value = row.status || 'Rascunho'; return; }
       $(id).value = (col && row[col] != null) ? row[col] : '';
     });
+    $('f-cnpj').value = mascaraCnpj($('f-cnpj').value);
     crits.forEach(function(c){
       document.querySelector('.crit[data-crit="'+c+'"]').value = (row['crit_'+c] != null) ? row['crit_'+c] : '';
     });
@@ -1726,6 +1727,12 @@
   $('f-cep').addEventListener('input', function(){ this.value = formataCep(this.value); if (this.value.replace(/\D/g, '').length === 8) buscaCep(); });
 
   $('f-cnpj').addEventListener('blur', function(){ this.value = formataCnpj(this.value); });
+  function mascaraCnpj(v){
+    var d = String(v || '').replace(/\D/g, '').slice(0, 14), o = '';
+    for (var i = 0; i < d.length; i++) { if (i === 2 || i === 5) o += '.'; else if (i === 8) o += '/'; else if (i === 12) o += '-'; o += d[i]; }
+    return o;
+  }
+  $('f-cnpj').addEventListener('input', function(){ var m = mascaraCnpj(this.value); if (m !== this.value) this.value = m; });
   $('msgTexto').addEventListener('input', atualizaMsgLinks);
   $('msgFechar').addEventListener('click', function(){ hideModal($('msgModal')); });
   $('msgModal').addEventListener('click', function(e){ if (e.target === this) hideModal(this); });
@@ -2416,7 +2423,7 @@
     $('timelineCard').classList.toggle('step-hidden', n !== 3);
     $('stepActions').classList.toggle('step-hidden', bloqueado);
     var emp = ($('f-empresa').value || '').trim(), cnpj = ($('f-cnpj').value || '').trim();
-    $('cbAtual').textContent = tem ? ('Cliente: ' + (emp || 'sem nome') + (cnpj ? ' · ' + cnpj : '')) : (n === 1 ? 'Novo lead (ainda não salvo)' : 'Nenhum cliente selecionado');
+    $('cbAtual').textContent = tem ? ('Lead: ' + (emp || 'sem nome') + (cnpj ? ' · ' + cnpj : '')) : (n === 1 ? 'Novo lead (ainda não salvo)' : 'Nenhum lead selecionado');
     $('cbAtual').classList.toggle('on', tem);
     $('stepPrev').classList.toggle('hidden', n === 1);
     $('stepNext').classList.toggle('hidden', n === 3);
@@ -2454,7 +2461,7 @@
     aplicaRoteiro();
   });
 
-  // Busca do cliente (chave principal): CNPJ ou nome.
+  // Busca do lead (chave principal): CNPJ ou nome.
   var cbTimer = null, cbSeq = 0;
   function cbFecha(){ $('cbRes').classList.add('hidden'); }
   function novoComTexto(q){
@@ -2484,7 +2491,7 @@
       box.appendChild(it);
     });
     var novo = document.createElement('div'); novo.className = 'hist-item'; novo.setAttribute('role', 'option'); novo.tabIndex = 0;
-    novo.innerHTML = '<div class="hist-main"><div class="hist-empresa">+ Cadastrar novo lead com "' + escapeHtml(q) + '"</div><div class="hist-meta">' + ((r.data || []).length ? 'Não é nenhum destes?' : 'Nenhum cliente encontrado.') + '</div></div>';
+    novo.innerHTML = '<div class="hist-main"><div class="hist-empresa">+ Cadastrar novo lead com "' + escapeHtml(q) + '"</div><div class="hist-meta">' + ((r.data || []).length ? 'Não é nenhum destes?' : 'Nenhum lead encontrado.') + '</div></div>';
     var goNovo = function(){ novoComTexto(q); };
     novo.addEventListener('click', goNovo); novo.addEventListener('keydown', function(e){ if (e.key === 'Enter') goNovo(); });
     box.appendChild(novo);
