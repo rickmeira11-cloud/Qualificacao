@@ -262,6 +262,8 @@ ok('sem erro de JS no fluxo', errs.length === 0, errs.join(' | '));
   ok('menu Equipe visível para gestor', await pg.$eval('#eqBtn', e => !e.classList.contains('hidden')));
   await pg.evaluate(() => { location.hash = '#/equipe'; }); await pg.waitForTimeout(500);
   ok('Equipe lista os acessos da empresa', (await pg.$$eval('#eqTabela tbody tr', r => r.length)) === 1 && !(await pg.$eval('#eqView', e => e.classList.contains('hidden'))));
+  await pg.evaluate(() => { location.hash = '#/qualidade'; }); await pg.waitForTimeout(500);
+  ok('aba Qualidade abre sem erro', !(await pg.$eval('#qldView', e => e.classList.contains('hidden'))) && (await pg.$$eval('#qldKpis .kpi', r => r.length)) === 4);
   await pg.evaluate(() => { location.hash = '#/admin'; }); await pg.waitForTimeout(500);
   await pg.click('#admTabela tbody tr'); await pg.waitForTimeout(300);
   await pg.click('#admDadosToggle');

@@ -545,6 +545,7 @@
       <button type="button" class="dash-tab" role="tab" data-tab="hoje" id="tabHoje">Hoje</button>
       <button type="button" class="dash-tab" role="tab" data-tab="dash" id="tabDash">Visão Geral</button>
       <button type="button" class="dash-tab" role="tab" data-tab="com" id="tabCom">Comercial</button>
+      <button type="button" class="dash-tab" role="tab" data-tab="qld" id="tabQld">Qualidade</button>
     </div>
   </div>
 
@@ -709,6 +710,18 @@
       </div>
     </div>
     </div>
+  </div>
+
+  <div class="wrap hidden" id="qldView">
+    <div class="toolbar card" style="display:flex; gap:14px; flex-wrap:wrap;">
+      <div><label for="qld-filtro">Mostrar</label><select id="qld-filtro"><option value="">Todas as pendências</option><option value="crit">Só críticas</option><option value="lead">Só o que validar com o lead</option></select></div>
+      <div class="hidden"><label for="qld-vendedor">Vendedor</label><select id="qld-vendedor"><option value="">Todos os vendedores</option></select></div>
+    </div>
+    <p class="side-note" id="qldStatus" aria-live="polite"></p>
+    <div class="kpi-grid" id="qldKpis"></div>
+    <div class="card"><h2>Pendências mais comuns</h2><p class="side-note">Quantas fichas têm cada inconsistência. Crítico = trava o processo; Importante = validar com o lead; Recomendado = melhora a análise.</p><div id="qldTop"></div></div>
+    <div class="card"><h2>Fichas com pendências</h2><p class="side-note">Ordenadas pela gravidade. Clique para abrir a ficha e corrigir.</p><div id="qldLista"></div></div>
+    <div class="card"><h2>Critérios de validação</h2><details><summary>Ver regras, quando se aplicam e o que fazer</summary><div style="overflow-x:auto;margin-top:10px;" id="qldCriterios"></div></details></div>
   </div>
 
   <div class="wrap hidden" id="comView">

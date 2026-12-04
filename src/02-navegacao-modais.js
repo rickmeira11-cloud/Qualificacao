@@ -1,13 +1,13 @@
   // ---------- ABA: Histórico / Usuário / Trocar senha ----------
   function setNavActive(which){
-    var ativo = (which === 'hoje' || which === 'com') ? 'dash' : (which === 'cad' ? (currentEditId ? 'hist' : '') : which);
+    var ativo = (which === 'hoje' || which === 'com' || which === 'qld') ? 'dash' : (which === 'cad' ? (currentEditId ? 'hist' : '') : which);
     ['qual','acom','dash','hist','adm','eq'].forEach(function(k){
       var b = $(k + 'Btn'); b.classList.toggle('active', ativo === k);
       if (ativo === k) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
     });
-    var emDash = which === 'hoje' || which === 'dash' || which === 'com';
+    var emDash = which === 'hoje' || which === 'dash' || which === 'com' || which === 'qld';
     $('dashTabsWrap').classList.toggle('hidden', !emDash);
-    [['hoje','tabHoje'],['dash','tabDash'],['com','tabCom']].forEach(function(t){
+    [['hoje','tabHoje'],['dash','tabDash'],['com','tabCom'],['qld','tabQld']].forEach(function(t){
       var b = $(t[1]), on = which === t[0];
       b.classList.toggle('active', on); b.setAttribute('aria-selected', String(on)); b.tabIndex = on ? 0 : -1;
     });
@@ -25,11 +25,11 @@
     this.setAttribute('aria-expanded', String(isNavVisible()));
   });
   $('sideBackdrop').addEventListener('click', function(){ document.body.classList.remove('nav-open'); $('menuToggle').setAttribute('aria-expanded', 'false'); });
-  var ROTAS = { hoje:'hoje', cad:'cadastro', qual:'qualificacao', acom:'acompanhamento', hist:'historico', dash:'painel', com:'comercial', adm:'admin', eq:'equipe' };
+  var ROTAS = { hoje:'hoje', cad:'cadastro', qual:'qualificacao', acom:'acompanhamento', hist:'historico', dash:'painel', com:'comercial', qld:'qualidade', adm:'admin', eq:'equipe' };
   var STEP_DE = { cad:1, qual:2, acom:3 };
   function isFichaView(){ return !!STEP_DE[currentView]; }
   var currentView = null;
-  var TITULOS = { hoje:['Dashboard','Hoje'], dash:['Dashboard','Visão Geral'], cad:['Leads','Cadastro de Leads'], qual:['Leads','Qualificação'], acom:['Leads','Acompanhamento Comercial'], hist:['Leads','Lista de Leads'], com:['Dashboard','Comercial'], adm:['Plataforma','Administração'], eq:['Empresa','Equipe'] };
+  var TITULOS = { hoje:['Dashboard','Hoje'], dash:['Dashboard','Visão Geral'], cad:['Leads','Cadastro de Leads'], qual:['Leads','Qualificação'], acom:['Leads','Acompanhamento Comercial'], hist:['Leads','Lista de Leads'], com:['Dashboard','Comercial'], qld:['Dashboard','Qualidade dos dados'], adm:['Plataforma','Administração'], eq:['Empresa','Equipe'] };
   function showView(which){
     currentView = which;
     $('viewEyebrow').textContent = TITULOS[which][0];
@@ -38,7 +38,7 @@
     document.body.classList.remove('nav-open');
     $('menuToggle').setAttribute('aria-expanded', String(isNavVisible()));
     var alvoEl = STEP_DE[which] ? 'ficha' : (which === 'hist' ? 'history' : which);
-    ['hoje','ficha','dash','com','history','adm','eq'].forEach(function(k){ $(k + 'View').classList.toggle('hidden', k !== alvoEl); });
+    ['hoje','ficha','dash','com','qld','history','adm','eq'].forEach(function(k){ $(k + 'View').classList.toggle('hidden', k !== alvoEl); });
     if (STEP_DE[which]) mostraPasso(STEP_DE[which]);
     setNavActive(which);
     var h = '#/' + ROTAS[which];
@@ -59,16 +59,16 @@
     if (nome === 'nova-ficha') nome = 'cadastro';
     var alvo = Object.keys(ROTAS).filter(function(k){ return ROTAS[k] === nome; })[0] || 'hoje';
     if (alvo === currentView) return;
-    ({ hoje:showHojeView, cad:function(){ showView('cad'); }, qual:function(){ showView('qual'); }, acom:function(){ showView('acom'); }, hist:showHistoryView, dash:showDashView, com:showComView, adm:function(){ if (isPlataformaAdmin) showAdmView(); else showHojeView(); }, eq:function(){ if (isGestor && EMP) showEquipeView(); else showHojeView(); } })[alvo]();
+    ({ hoje:showHojeView, cad:function(){ showView('cad'); }, qual:function(){ showView('qual'); }, acom:function(){ showView('acom'); }, hist:showHistoryView, dash:showDashView, com:showComView, qld:showQldView, adm:function(){ if (isPlataformaAdmin) showAdmView(); else showHojeView(); }, eq:function(){ if (isGestor && EMP) showEquipeView(); else showHojeView(); } })[alvo]();
   }
   window.addEventListener('hashchange', function(){ if (!$('appScreen').classList.contains('hidden')) route(); });
   ['qual','acom'].forEach(function(k){ $(k + 'Btn').addEventListener('click', function(){ location.hash = '#/' + ROTAS[k]; }); });
   $('dashBtn').addEventListener('click', function(){
     var t = 'hoje'; try { t = localStorage.getItem('dashTab') || 'hoje'; } catch (e) {}
-    if (!ROTAS[t] || ['hoje','dash','com'].indexOf(t) < 0) t = 'hoje';
+    if (!ROTAS[t] || ['hoje','dash','com','qld'].indexOf(t) < 0) t = 'hoje';
     location.hash = '#/' + ROTAS[t];
   });
-  [['hoje','tabHoje'],['dash','tabDash'],['com','tabCom']].forEach(function(t, i, arr){
+  [['hoje','tabHoje'],['dash','tabDash'],['com','tabCom'],['qld','tabQld']].forEach(function(t, i, arr){
     var b = $(t[1]);
     b.addEventListener('click', function(){ location.hash = '#/' + ROTAS[t[0]]; });
     b.addEventListener('keydown', function(e){
