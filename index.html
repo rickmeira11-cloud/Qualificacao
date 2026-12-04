@@ -596,6 +596,11 @@
   </div>
 
   <div class="wrap hidden" id="admView">
+    <div class="dash-tabs" role="tablist" aria-label="Administração" style="margin-bottom:14px;">
+      <button type="button" class="dash-tab active" id="admTabEmp" role="tab" aria-selected="true">Empresas</button>
+      <button type="button" class="dash-tab" id="admTabVert" role="tab" aria-selected="false">Tipos de negócio</button>
+    </div>
+    <div id="admPaneEmp">
     <div class="card">
       <div class="row-actions" style="display:flex; gap:10px; align-items:center; justify-content:space-between; flex-wrap:wrap;">
         <h2 style="margin:0;">Empresas clientes</h2>
@@ -604,6 +609,8 @@
       <p class="side-note" id="admMsg" aria-live="polite"></p>
       <div style="overflow-x:auto;"><table class="tbl" id="admTabela"><thead><tr><th>Empresa</th><th>Código</th><th>Plano</th><th>Status</th><th>Cadastros</th><th>Online / limite</th><th>Leads</th><th>Contrato até</th><th>Mensal</th></tr></thead><tbody></tbody></table></div>
     </div>
+    </div>
+    <div id="admPaneVert" class="hidden">
     <div class="card" id="admVertCard">
       <div style="display:flex; gap:10px; align-items:center; justify-content:space-between; flex-wrap:wrap;">
         <h2 style="margin:0;">Tipos de negócio e segmentos</h2>
@@ -657,6 +664,7 @@
         <div class="seg-btns" style="margin-top:10px;"><button type="button" class="copy-btn" id="admAddMembroBtn">Adicionar acesso</button></div>
         <p class="side-note" id="admMembroMsg" aria-live="polite"></p>
       </div>
+    </div>
     </div>
   </div>
 

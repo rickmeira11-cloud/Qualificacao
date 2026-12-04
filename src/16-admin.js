@@ -139,3 +139,9 @@
     $('adm-m-email').value = ''; $('adm-m-senha').value = ''; msg.textContent = 'Acesso adicionado.';
     loadMembros(); loadAdm();
   });
+  function admAba(v){
+    $('admPaneEmp').classList.toggle('hidden', v); $('admPaneVert').classList.toggle('hidden', !v);
+    [['admTabEmp', !v], ['admTabVert', v]].forEach(function(t){ $(t[0]).classList.toggle('active', t[1]); $(t[0]).setAttribute('aria-selected', String(t[1])); });
+  }
+  $('admTabEmp').addEventListener('click', function(){ admAba(false); });
+  $('admTabVert').addEventListener('click', function(){ admAba(true); });

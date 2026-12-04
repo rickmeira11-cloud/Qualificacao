@@ -3116,6 +3116,12 @@
     $('adm-m-email').value = ''; $('adm-m-senha').value = ''; msg.textContent = 'Acesso adicionado.';
     loadMembros(); loadAdm();
   });
+  function admAba(v){
+    $('admPaneEmp').classList.toggle('hidden', v); $('admPaneVert').classList.toggle('hidden', !v);
+    [['admTabEmp', !v], ['admTabVert', v]].forEach(function(t){ $(t[0]).classList.toggle('active', t[1]); $(t[0]).setAttribute('aria-selected', String(t[1])); });
+  }
+  $('admTabEmp').addEventListener('click', function(){ admAba(false); });
+  $('admTabVert').addEventListener('click', function(){ admAba(true); });
   // ---------- Pacotes de conteúdo por tipo de negócio (vertical) ----------
   // Cada empresa usa um pacote: segmentos, roteiros, ERPs/concorrentes e textos. O têxtil é o pacote original.
   var PERG_GENERICAS_ERP = ['O que o sistema atual cobre da operação e o que ainda roda fora dele?', 'Quanto da operação ainda depende de planilhas ou customizações?', 'Como é o suporte e o prazo para ajustes específicos do negócio?'];
