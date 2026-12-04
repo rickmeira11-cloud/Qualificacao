@@ -22,3 +22,7 @@ button.primary, .primary-btn, #saveBtn, #salvarBtn{ background:var(--mira); colo
 .bar-fill{ background:var(--accent); }
 a{ color:var(--accent); }
 .seg-chip{ background:var(--accent-bg); color:var(--accent-dark); }
+
+/* Botões laranja sempre com texto escuro legível (vence estilos inline) */
+#saveBtn{ background:var(--mira) !important; color:#131428 !important; border-color:var(--mira) !important; }
+.sidebar{ color-scheme:dark; }

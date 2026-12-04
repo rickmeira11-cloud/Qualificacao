@@ -13,7 +13,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#6e2e8e">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<script>try{var t=localStorage.getItem('tema');if(t==='dark')document.documentElement.setAttribute('data-theme','dark');}catch(e){}</script>
+<script>try{localStorage.removeItem('tema');}catch(e){}</script>
 <script>
 (function(){
     var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'css/mira.css'; document.head.appendChild(l);
@@ -74,7 +74,6 @@
           <button class="dropdown-item hidden" id="empresaCfgBtn" type="button">Logo da empresa</button>
           <input type="file" id="empresaLogoFile" accept="image/png,image/jpeg,image/svg+xml,image/webp" class="hidden">
           <button class="dropdown-item" id="changePassBtn" type="button">Trocar senha</button>
-          <button class="dropdown-item" id="themeBtn" type="button">Modo escuro</button>
           <button class="dropdown-item" id="notifBtn" type="button">Ativar avisos de follow-up</button>
         </div>
       </div>
