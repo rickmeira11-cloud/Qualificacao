@@ -39,3 +39,5 @@ html.boot #loginScreen{display:none !important;}
 .icp-box .icp-it{display:inline-block;margin:4px 8px 0 10px}
 .icp-box .y{color:#12805a}.icp-box .n{color:#b3361f}.icp-box .v{color:#6b6b85}
 .icp-msg{margin-top:8px;font-weight:600}
+.dg-al{padding:8px 12px;margin:6px 0;border-radius:8px;border-left:4px solid #6b6b85;background:#f2f2f8;font-size:13.5px}
+.dg-al.bad{border-color:#d64530;background:#fdeeeb}.dg-al.warn{border-color:#e0a21a;background:#fff6e0}.dg-al.info{border-color:#2f3aed}

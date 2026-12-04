@@ -559,7 +559,14 @@
           </select>
         </div></div>
     <p class="side-note" id="dashStatus" aria-live="polite"></p>
+    <div class="card"><h2>Pontos de atenção</h2><p class="side-note">Gerados automaticamente a partir das fichas do período.</p><div id="dashInsights"></div></div>
     <div class="kpi-grid" id="dashKpis"></div>
+    <div class="grid2">
+      <div class="card"><h2>Funil de oportunidades abertas</h2><p class="side-note">Fichas em aberto por etapa, com o valor das oportunidades.</p><div id="dashFunil"></div></div>
+      <div class="card"><h2>Evolução semanal</h2><p class="side-note">Fichas criadas por semana (12 semanas) e ganhas no mesmo período.</p><div id="dashSemana"></div></div>
+    </div>
+    <div class="card hidden" id="dashDiscCard"><h2>Disciplina por vendedor</h2><p class="side-note">Fichas abertas, sem próximo contato, com follow-up atrasado e sem atualização há mais de 14 dias.</p>
+      <div style="overflow-x:auto;"><table class="tbl" id="dashDisc"><thead><tr><th>Vendedor</th><th>Abertas</th><th>Sem próx. contato</th><th>Atrasadas</th><th>Paradas +14d</th><th>Valor aberto</th></tr></thead><tbody></tbody></table></div></div>
     <div class="grid2">
       <div class="card"><h2>Por classificação</h2><div id="dashClass"></div></div>
       <div class="card"><h2>Por status</h2><div id="dashStatusBars"></div></div>

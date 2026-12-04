@@ -63,7 +63,7 @@
     var seq = ++dashSeq;
     var dias = $('dash-periodo').value;
     $('dashStatus').textContent = 'Carregando...';
-    var colsBase = 'vendedor,classificacao,status,total,canal,created_at,updated_at,faturamento_faixa,num_usuarios,motivo_perda,proxima_contato,segmento';
+    var colsBase = 'vendedor,classificacao,status,total,canal,created_at,updated_at,faturamento_faixa,num_usuarios,motivo_perda,proxima_contato,segmento,etapa,valor_oportunidade';
     var buildQ = function(cols){
       var qq = sb.from('leads').select(cols).is('deleted_at', null).limit(5000);
       if (dias) qq = qq.gte('created_at', new Date(Date.now() - parseInt(dias, 10) * 86400000).toISOString());
@@ -176,6 +176,7 @@
     if (!concOrd.length) $('dashConcorrentes').textContent = 'Sem concorrente registrado no período.';
     var porteOrdem = ['Pequeno','Médio','Grande','Não informado'];
     renderBars($('dashPorte'), porteOrdem.filter(function(k){ return porte[k]; }).map(function(k){ return { label:k, value:porte[k] }; }));
+    try { renderDashGestor(rows, {}); } catch (e) { console.error(e); }
     if (isGestor) {
       renderBars($('dashVend'), Object.keys(vend).sort(function(a, b){ return vend[b] - vend[a]; })
         .map(function(k){ return { label:k, value:vend[k] }; }));
