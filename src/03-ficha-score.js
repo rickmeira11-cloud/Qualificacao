@@ -160,7 +160,7 @@
   document.querySelectorAll('.resp-input[data-sync]').forEach(function(el){
     el.addEventListener('input', function(){
       var target = el.dataset.sync;
-      $(target).value = el.value;
+      $(target).value = el.value; if (typeof syncListas === 'function' && /^f-(erp|concorrente)$/.test(target)) syncListas();
       document.querySelectorAll('.resp-input[data-sync="' + target + '"]').forEach(function(other){
         if (other !== el) other.value = el.value;
       });
@@ -184,7 +184,7 @@
     // segmento antigo fora da lista (ex.: texto livre): mantém visível até ser reclassificado
     var sg = $('f-segmento'); Array.prototype.slice.call(sg.options).forEach(function(o){ if (o.dataset.dyn) sg.removeChild(o); });
     if (!sg.value && row.segmento) { var o = new Option(row.segmento, row.segmento); o.dataset.dyn = '1'; sg.add(o); sg.value = row.segmento; }
-    renderSegRoteiro();
+    renderSegRoteiro(); syncListas();
     crits.forEach(function(c){
       document.querySelector('.crit[data-crit="'+c+'"]').value = (row['crit_'+c] != null) ? row['crit_'+c] : '';
     });
@@ -252,7 +252,7 @@
     roteiroRespostas = {};
     document.querySelectorAll('.resp-input').forEach(function(el){ el.value = ''; });
     $('timelineCard').classList.add('hidden');
-    updatePorteEPersona();
+    updatePorteEPersona(); syncListas();
     currentEditId = null; currentRow = null;
     isDirty = false;
     refreshAuditBtn();

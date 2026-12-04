@@ -74,7 +74,7 @@
   });
 
   async function showApp(){
-    $('loginScreen').classList.add('hidden');
+    $('loginScreen').classList.add('hidden'); carregaListas();
     $('appScreen').classList.remove('hidden');
     $('userMenuBtn').querySelector('span').textContent = (currentUserEmail || 'Usuário') + ' ▾';
     $('f-vendedor').value = firstNameFromEmail(currentLoginEmail);

@@ -201,6 +201,24 @@ ok('sem erro de JS no fluxo', errs.length === 0, errs.join(' | '));
   ok('roteiro do segmento aparece e usa o nome da empresa', /Fiação/.test(rot) && /Fiadora SA/.test(rot) && /rendimento da matéria-prima/i.test(rot), rot.slice(0, 80));
 }
 
+// 2f3. ERP/Concorrente em lista com "Outro"
+{
+  await go('cadastro'); await pg.click('#cbNovo'); await pg.waitForTimeout(200);
+  ok('ERP: caixa de texto oculta por padrão', await pg.$eval('#f-erp', e => e.classList.contains('hidden')));
+  await pg.selectOption('#f-erp-sel', '__outro');
+  ok('ERP: "Outro" abre a caixa de texto', await pg.$eval('#f-erp', e => !e.classList.contains('hidden')));
+  await pg.fill('#f-erp', 'totvs'); await pg.dispatchEvent('#f-erp', 'change'); await pg.waitForTimeout(150);
+  ok('ERP: valor já existente é reaproveitado', (await pg.inputValue('#f-erp')) === 'TOTVS' && (await pg.inputValue('#f-erp-sel')) === 'TOTVS');
+  const cc = await pg.evaluate(async () => {
+    const sel = document.getElementById('f-concorrente-sel'), inp = document.getElementById('f-concorrente');
+    sel.value = '__outro'; sel.dispatchEvent(new Event('change'));
+    inp.value = 'Nova Soft'; inp.dispatchEvent(new Event('change'));
+    await new Promise(r => setTimeout(r, 150));
+    return { ops: [...sel.options].map(o => o.textContent), val: sel.value };
+  });
+  ok('Concorrente: novo valor entra na lista', cc.ops.includes('Nova Soft') && cc.val === 'Nova Soft', cc.ops.join('|'));
+}
+
 // 2g. Gestor: SLA no Hoje e reatribuição em lote na lista
 {
   await pg.evaluate(() => { location.hash = '#/hoje'; }); await pg.waitForTimeout(600);
