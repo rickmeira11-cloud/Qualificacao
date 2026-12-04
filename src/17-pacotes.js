@@ -4,8 +4,8 @@
   var PACOTES = {};
   PACOTES.textil = {
     nome: 'Indústria têxtil', segmentos: SEGMENTOS, regras: REGRAS_SEG, roteiros: ROTEIRO_SEG, geral: ROTEIRO_GERAL, posic: POSICIONAMENTO,
-    erp: ['TOTVS', 'TOTVS Moda', 'Senior', 'Sankhya', 'SAP', 'Oracle', 'ERP próprio', 'Planilhas', 'Nenhum'],
-    concorrente: ['TOTVS', 'TOTVS Moda', 'Senior', 'Sankhya', 'SAP', 'ERP próprio', 'Planilhas'],
+    erp: ['TOTVS Moda', 'Senior', 'Sankhya', 'SAP', 'Oracle', 'ERP próprio', 'Planilhas', 'Nenhum'],
+    concorrente: ['TOTVS Moda', 'Senior', 'Sankhya', 'SAP', 'ERP próprio', 'Planilhas'],
     battle: BATTLE_PERG, usaColecao: true, produtos: ['Systêxtil ERP', 'Syssa Axion', 'Ambos'],
     stack: ['Sistemas complementares (CAD, WMS, etc.)', 'Ex: Audaces, WMS próprio...'],
     apresentacao: 'Somos um ERP especializado na gestão de empresas da cadeia têxtil e da moda, com 35 anos de mercado.',

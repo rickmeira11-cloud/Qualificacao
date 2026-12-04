@@ -2762,8 +2762,8 @@
   $('f-concorrente').addEventListener('input', renderSegRoteiro);
   // ---------- ERP atual / Concorrente: lista compartilhada + "Outro" ----------
   var LISTAS = {
-    erp: { campo: 'f-erp', base: ['TOTVS', 'TOTVS Moda', 'Senior', 'Sankhya', 'SAP', 'Oracle', 'ERP próprio', 'Planilhas', 'Nenhum'], itens: [] },
-    concorrente: { campo: 'f-concorrente', base: ['TOTVS', 'TOTVS Moda', 'Senior', 'Sankhya', 'SAP', 'ERP próprio', 'Planilhas'], itens: [] }
+    erp: { campo: 'f-erp', base: ['TOTVS Moda', 'Senior', 'Sankhya', 'SAP', 'Oracle', 'ERP próprio', 'Planilhas', 'Nenhum'], itens: [] },
+    concorrente: { campo: 'f-concorrente', base: ['TOTVS Moda', 'Senior', 'Sankhya', 'SAP', 'ERP próprio', 'Planilhas'], itens: [] }
   };
   function normOpc(t){ return String(t || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/\s+/g, ' ').trim(); }
   function achaOpc(tipo, v){ var n = normOpc(v); return LISTAS[tipo].itens.filter(function(x){ return normOpc(x) === n; })[0] || ''; }
@@ -3137,8 +3137,8 @@
   var PACOTES = {};
   PACOTES.textil = {
     nome: 'Indústria têxtil', segmentos: SEGMENTOS, regras: REGRAS_SEG, roteiros: ROTEIRO_SEG, geral: ROTEIRO_GERAL, posic: POSICIONAMENTO,
-    erp: ['TOTVS', 'TOTVS Moda', 'Senior', 'Sankhya', 'SAP', 'Oracle', 'ERP próprio', 'Planilhas', 'Nenhum'],
-    concorrente: ['TOTVS', 'TOTVS Moda', 'Senior', 'Sankhya', 'SAP', 'ERP próprio', 'Planilhas'],
+    erp: ['TOTVS Moda', 'Senior', 'Sankhya', 'SAP', 'Oracle', 'ERP próprio', 'Planilhas', 'Nenhum'],
+    concorrente: ['TOTVS Moda', 'Senior', 'Sankhya', 'SAP', 'ERP próprio', 'Planilhas'],
     battle: BATTLE_PERG, usaColecao: true, produtos: ['Systêxtil ERP', 'Syssa Axion', 'Ambos'],
     stack: ['Sistemas complementares (CAD, WMS, etc.)', 'Ex: Audaces, WMS próprio...'],
     apresentacao: 'Somos um ERP especializado na gestão de empresas da cadeia têxtil e da moda, com 35 anos de mercado.',

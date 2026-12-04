@@ -1,7 +1,7 @@
   // ---------- ERP atual / Concorrente: lista compartilhada + "Outro" ----------
   var LISTAS = {
-    erp: { campo: 'f-erp', base: ['TOTVS', 'TOTVS Moda', 'Senior', 'Sankhya', 'SAP', 'Oracle', 'ERP próprio', 'Planilhas', 'Nenhum'], itens: [] },
-    concorrente: { campo: 'f-concorrente', base: ['TOTVS', 'TOTVS Moda', 'Senior', 'Sankhya', 'SAP', 'ERP próprio', 'Planilhas'], itens: [] }
+    erp: { campo: 'f-erp', base: ['TOTVS Moda', 'Senior', 'Sankhya', 'SAP', 'Oracle', 'ERP próprio', 'Planilhas', 'Nenhum'], itens: [] },
+    concorrente: { campo: 'f-concorrente', base: ['TOTVS Moda', 'Senior', 'Sankhya', 'SAP', 'ERP próprio', 'Planilhas'], itens: [] }
   };
   function normOpc(t){ return String(t || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/\s+/g, ' ').trim(); }
   function achaOpc(tipo, v){ var n = normOpc(v); return LISTAS[tipo].itens.filter(function(x){ return normOpc(x) === n; })[0] || ''; }
