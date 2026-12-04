@@ -2913,11 +2913,11 @@
     if (f.size > 400 * 1024) { window.alert('Use uma imagem de até 400 KB.'); return; }
     var ext = (f.name.split('.').pop() || 'png').toLowerCase().replace(/[^a-z0-9]/g, '');
     var path = EMP.id + '/logo-' + Date.now() + '.' + ext;
-    var up = await sb.storage.from('logos').upload(path, f, { upsert: true, contentType: f.type });
-    if (up.error) { window.alert('Não foi possível enviar o logo.'); return; }
+    var up = await sb.storage.from('logos').upload(path, f, { upsert: false, contentType: f.type });
+    if (up.error) { window.alert('Não foi possível enviar o logo: ' + (up.error.message || 'erro desconhecido')); return; }
     var url = sb.storage.from('logos').getPublicUrl(path).data.publicUrl;
     var u = await sb.from('empresas').update({ logo_url: url }).eq('id', EMP.id);
-    if (u.error) { window.alert('Não foi possível salvar o logo.'); return; }
+    if (u.error) { window.alert('Não foi possível salvar o logo: ' + (u.error.message || 'erro desconhecido')); return; }
     EMP.logo_url = url; renderEmpresa();
   });
   $('empresaTrocaBtn').addEventListener('click', function(){ $('userMenuDropdown').classList.add('hidden'); if (!confirmDiscard()) return; lsSet('empresaCodigo', ''); location.reload(); });
