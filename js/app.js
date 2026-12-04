@@ -2774,7 +2774,7 @@
   function montaSel(tipo){
     var L = LISTAS[tipo], sel = $(L.campo + '-sel'); if (!sel) return;
     var atual = sel.value;
-    sel.innerHTML = '<option value="">—</option>' + L.itens.map(function(x){ return '<option>' + escapeHtml(x) + '</option>'; }).join('') + '<option value="__outro">Outro…</option>';
+    sel.innerHTML = '<option value="">—</option>' + L.itens.slice().sort(function(a, b){ return a.localeCompare(b, 'pt-BR'); }).map(function(x){ return '<option>' + escapeHtml(x) + '</option>'; }).join('') + '<option value="__outro">Outro…</option>';
     sel.value = atual;
   }
   function syncLista(tipo){
