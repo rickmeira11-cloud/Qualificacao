@@ -33,7 +33,7 @@ function chain(t){var c={};['select','gte','lte','lt','order','limit','range','e
 c.insert=function(p){window.__ops.push([t,'insert',p]);c._r=Object.assign({id:99},p);return c;};c.update=function(p){window.__ops.push([t,'update',p]);return c;};c.upsert=function(){return c;};c.delete=function(){return c;};
 c.maybeSingle=function(){return Promise.resolve({data:null,error:null});};
 c.then=function(res){var d=c._r?c._r:(t==='leads'?R:t==='empresa_membros'?[{empresa_id:'e1',papel:'gestor',empresas:{codigo:'systextil',nome:'Systêxtil'}}].concat(localStorage.getItem('multi')?[{empresa_id:'e2',papel:'vendedor',empresas:{codigo:'beta',nome:'Beta Ltda'}}]:[]):[]);var n=c._r?1:d.length;return Promise.resolve({data:d,error:null,count:n}).then(res);};return c;}
-window.supabase={createClient:function(){return {rpc:function(n,a){window.__ops.push(['rpc',n,a]);return Promise.resolve(n==='is_plataforma_admin'?{data:true,error:null}:n==='admin_listar_empresas'?{data:[{id:'e1',codigo:'systextil',nome:'Systêxtil',plano:'interno',status:'ativa',max_usuarios:10,membros:7,leads:17,contrato_fim:'2027-01-31',valor_mensal:990}],error:null}:n==='membros_empresa'?{data:[{user_id:'u1',email:'a@b.com',papel:'gestor',ativo:true}],error:null}:n==='buscar_leads'?{data:R,error:null}:n==='entrar_empresa'?{data:[a&&a.p_codigo==='beta'?{id:'e2',codigo:'beta',nome:'Beta Ltda',logo_url:null,papel:'vendedor'}:{id:'e1',codigo:'systextil',nome:'Systêxtil',logo_url:null,papel:'gestor'}],error:null}:{error:null});},from:chain,
+window.supabase={createClient:function(){return {rpc:function(n,a){window.__ops.push(['rpc',n,a]);return Promise.resolve(n==='abrir_sessao'&&localStorage.getItem('lotado')?{error:{message:'limite_simultaneos'}}:n==='is_plataforma_admin'?{data:true,error:null}:n==='admin_listar_empresas'?{data:[{id:'e1',codigo:'systextil',nome:'Systêxtil',plano:'custom',status:'ativa',max_usuarios:10,membros:7,online:2,limite:10,leads:17,contrato_fim:'2027-01-31',valor_mensal:990}],error:null}:n==='membros_empresa'?{data:[{user_id:'u1',email:'a@b.com',papel:'gestor',ativo:true}],error:null}:n==='buscar_leads'?{data:R,error:null}:n==='entrar_empresa'?{data:[a&&a.p_codigo==='beta'?{id:'e2',codigo:'beta',nome:'Beta Ltda',logo_url:null,papel:'vendedor'}:{id:'e1',codigo:'systextil',nome:'Systêxtil',logo_url:null,papel:'gestor'}],error:null}:{error:null});},from:chain,
 channel:function(){var x={on:function(){return x;},subscribe:function(){return x;}};return x;},removeChannel:function(){},
 storage:{from:function(){return {upload:async function(){return {error:null};},remove:async function(){return {error:null};},createSignedUrl:async function(){return {data:{signedUrl:'about:blank'},error:null};}};}},
 auth:{signOut:async function(){return {};},getSession:async function(){return {data:{session:{user:{email:'ricardo.bueno@x.com',app_metadata:{role:'gestor'}}}}};},onAuthStateChange:function(){}}};}};`;
@@ -253,10 +253,20 @@ ok('sem erro de JS no fluxo', errs.length === 0, errs.join(' | '));
   ok('menu Administração visível para admin da plataforma', await pg.$eval('#admBtn', e => !e.classList.contains('hidden')));
   await pg.evaluate(() => { location.hash = '#/admin'; }); await pg.waitForTimeout(500);
   const linhas = await pg.$$eval('#admTabela tbody tr', r => r.map(x => x.textContent));
-  ok('admin lista as empresas', linhas.length === 1 && /Systêxtil/.test(linhas[0]) && /7 \/ 10/.test(linhas[0]), linhas.join('|'));
+  ok('admin lista as empresas', linhas.length === 1 && /Systêxtil/.test(linhas[0]) && /2 \/ 10/.test(linhas[0]), linhas.join('|'));
   await pg.click('#admTabela tbody tr'); await pg.waitForTimeout(300);
   ok('editar empresa mostra os acessos', (await pg.$$eval('#admMembros tbody tr', r => r.length)) === 1 && !(await pg.$eval('#admMembrosBox', e => e.classList.contains('hidden'))));
   await pg.evaluate(() => { location.hash = '#/hoje'; }); await pg.waitForTimeout(300);
+}
+
+// 2f8. Limite de acessos simultâneos
+{
+  await pg.evaluate(() => { localStorage.setItem('lotado', '1'); });
+  await pg.reload(); await pg.waitForTimeout(600);
+  const msg = await pg.textContent('#loginError');
+  ok('plano lotado: bloqueia o acesso com mensagem', /simult/i.test(msg || '') && !(await pg.$eval('#loginScreen', e => e.classList.contains('hidden'))), msg);
+  await pg.evaluate(() => { localStorage.removeItem('lotado'); });
+  await pg.reload(); await pg.waitForTimeout(500);
 }
 
 // 2g. Gestor: SLA no Hoje e reatribuição em lote na lista

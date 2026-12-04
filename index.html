@@ -601,7 +601,7 @@
         <button type="button" class="login-submit" id="admNovaBtn" style="width:auto; padding:9px 16px;">+ Nova empresa</button>
       </div>
       <p class="side-note" id="admMsg" aria-live="polite"></p>
-      <div style="overflow-x:auto;"><table class="tbl" id="admTabela"><thead><tr><th>Empresa</th><th>Código</th><th>Plano</th><th>Status</th><th>Usuários</th><th>Leads</th><th>Contrato até</th><th>Mensal</th></tr></thead><tbody></tbody></table></div>
+      <div style="overflow-x:auto;"><table class="tbl" id="admTabela"><thead><tr><th>Empresa</th><th>Código</th><th>Plano</th><th>Status</th><th>Cadastros</th><th>Online / limite</th><th>Leads</th><th>Contrato até</th><th>Mensal</th></tr></thead><tbody></tbody></table></div>
     </div>
     <div class="card hidden" id="admForm">
       <h2 id="admFormTitulo">Nova empresa</h2>
@@ -611,8 +611,8 @@
         <div><label for="adm-status">Status</label><select id="adm-status"><option value="ativa">Ativa</option><option value="suspensa">Suspensa</option><option value="cancelada">Cancelada</option></select></div>
       </div>
       <div class="row3">
-        <div><label for="adm-plano">Plano</label><select id="adm-plano"><option value="basico">Básico</option><option value="profissional">Profissional</option><option value="enterprise">Enterprise</option><option value="interno">Interno</option></select></div>
-        <div><label for="adm-max">Máx. de usuários</label><input type="number" min="1" id="adm-max" placeholder="sem limite"></div>
+        <div><label for="adm-plano">Plano</label><select id="adm-plano"><option value="person">Person (1 acesso)</option><option value="enterprise">Enterprise (até 5 acessos)</option><option value="custom">Custom (definir acessos)</option></select></div>
+        <div><label for="adm-max">Acessos simultâneos</label><input type="number" min="1" id="adm-max" placeholder="sem limite"></div>
         <div><label for="adm-valor">Valor mensal (R$)</label><input type="number" min="0" step="0.01" id="adm-valor"></div>
       </div>
       <div class="row2">
@@ -624,7 +624,8 @@
       <p class="side-note" id="admFormMsg" aria-live="polite"></p>
       <div id="admMembrosBox" class="hidden">
         <h2 style="margin-top:22px;">Acessos da empresa</h2>
-        <div style="overflow-x:auto;"><table class="tbl" id="admMembros"><thead><tr><th>E-mail</th><th>Papel</th><th>Ativo</th></tr></thead><tbody></tbody></table></div>
+        <p class="side-note">Pode cadastrar quantos e-mails quiser. O plano limita quantas pessoas usam ao mesmo tempo.</p>
+        <div style="overflow-x:auto;"><table class="tbl" id="admMembros"><thead><tr><th>E-mail</th><th>Papel</th><th>Ativo</th><th></th></tr></thead><tbody></tbody></table></div>
         <div class="row3" style="margin-top:12px;">
           <div><label for="adm-m-email">Adicionar e-mail</label><input type="email" id="adm-m-email" autocomplete="off"></div>
           <div><label for="adm-m-papel">Papel</label><select id="adm-m-papel"><option value="vendedor">Vendedor</option><option value="gestor">Gestor</option></select></div>

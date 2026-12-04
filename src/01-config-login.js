@@ -70,6 +70,7 @@
   $('logoutBtn').addEventListener('click', async function(){
     if (!confirmDiscard()) return;
     manualLogout = true;
+    await fechaSessaoEmpresa();
     await sb.auth.signOut();
     location.reload();
   });

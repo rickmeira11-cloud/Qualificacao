@@ -61,8 +61,28 @@
     if (r.error || !d) { EMP = { id: esc.id, codigo: esc.codigo, nome: esc.nome, logo_url: null, papel: esc.papel }; }
     else EMP = d;
     lsSet('empresaCodigo', EMP.codigo); instalaFiltroEmpresa();
+    return await abrirSessaoEmpresa();
+  }
+  // Acessos simultâneos: cada navegador ocupa 1 assento enquanto está aberto (renovado a cada minuto).
+  var deviceId = lsGet('deviceId') || (function(){ var d = Math.random().toString(36).slice(2) + Date.now().toString(36); lsSet('deviceId', d); return d; })();
+  var hbTimer = null;
+  async function barraPorLimite(){
+    if (hbTimer) { clearInterval(hbTimer); hbTimer = null; }
+    manualLogout = true; try { await sb.auth.signOut(); } catch (e) {}
+    $('appScreen').classList.add('hidden'); $('empresaPick').classList.add('hidden'); $('loginScreen').classList.remove('hidden');
+    $('loginError').textContent = 'Limite de acessos simultâneos da empresa atingido. Peça para alguém sair ou fale com o administrador.';
+    manualLogout = false;
+  }
+  async function abrirSessaoEmpresa(){
+    var r = await sb.rpc('abrir_sessao', { p_empresa: EMP.id, p_device: deviceId });
+    if (r.error && /limite_simultaneos/.test(r.error.message)) { await barraPorLimite(); return false; }
+    if (!hbTimer && !r.error) hbTimer = setInterval(async function(){
+      var h = await sb.rpc('abrir_sessao', { p_empresa: EMP.id, p_device: deviceId });
+      if (h.error && /limite_simultaneos/.test(h.error.message)) barraPorLimite();
+    }, 60000);
     return true;
   }
+  async function fechaSessaoEmpresa(){ if (EMP) { try { await sb.rpc('fechar_sessao', { p_empresa: EMP.id, p_device: deviceId }); } catch (e) {} } }
   function renderEmpresa(){
     var box = $('empresaBox'); if (!box) return;
     box.classList.toggle('hidden', !EMP);
@@ -102,4 +122,4 @@
     if (u.error) { window.alert('Não foi possível salvar o logo: ' + (u.error.message || 'erro desconhecido')); return; }
     EMP.logo_url = url; renderEmpresa();
   });
-  $('empresaTrocaBtn').addEventListener('click', function(){ $('userMenuDropdown').classList.add('hidden'); if (!confirmDiscard()) return; lsSet('empresaCodigo', ''); location.reload(); });
+  $('empresaTrocaBtn').addEventListener('click', function(){ $('userMenuDropdown').classList.add('hidden'); if (!confirmDiscard()) return; lsSet('empresaCodigo', ''); fechaSessaoEmpresa().then(function(){ location.reload(); }); });

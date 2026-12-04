@@ -6,7 +6,13 @@
   }
   $('admBtn').addEventListener('click', function(){ location.hash = '#/' + ROTAS.adm; });
   function showAdmView(){ showView('adm'); loadAdm(); }
-  var PLANO_NOME = { basico:'Básico', profissional:'Profissional', enterprise:'Enterprise', interno:'Interno' };
+  var PLANO_NOME = { person:'Person', enterprise:'Enterprise', custom:'Custom' };
+  var PLANO_LIMITE = { person:1, enterprise:5 };
+  function ajustaLimitePlano(){
+    var pl = $('adm-plano').value, fixo = PLANO_LIMITE[pl];
+    $('adm-max').disabled = fixo != null; if (fixo != null) $('adm-max').value = fixo;
+  }
+  $('adm-plano').addEventListener('change', function(){ if (PLANO_LIMITE[$('adm-plano').value] == null) $('adm-max').value = ''; ajustaLimitePlano(); });
   function brl(v){ return v == null ? '—' : Number(v).toLocaleString('pt-BR', { style:'currency', currency:'BRL' }); }
   function dataBr(d){ return d ? d.split('-').reverse().join('/') : '—'; }
   async function loadAdm(){
@@ -17,7 +23,7 @@
     admLista = r.data || [];
     admLista.forEach(function(e){
       var tr = document.createElement('tr'); tr.style.cursor = 'pointer';
-      var cells = [e.nome, e.codigo, PLANO_NOME[e.plano] || e.plano, e.status, e.membros + (e.max_usuarios ? ' / ' + e.max_usuarios : ''), e.leads, dataBr(e.contrato_fim), brl(e.valor_mensal)];
+      var cells = [e.nome, e.codigo, PLANO_NOME[e.plano] || e.plano, e.status, e.membros, e.online + ' / ' + (e.limite == null ? '∞' : e.limite), e.leads, dataBr(e.contrato_fim), brl(e.valor_mensal)];
       cells.forEach(function(c){ var td = document.createElement('td'); td.textContent = c; tr.appendChild(td); });
       tr.addEventListener('click', function(){ abreEmpresa(e); });
       tb.appendChild(tr);
@@ -28,8 +34,8 @@
     $('admForm').classList.remove('hidden');
     $('admFormTitulo').textContent = e ? 'Editar empresa' : 'Nova empresa';
     $('adm-nome').value = e ? e.nome : ''; $('adm-codigo').value = e ? e.codigo : ''; $('adm-codigo').disabled = !!e;
-    $('adm-status').value = e ? e.status : 'ativa'; $('adm-plano').value = e ? e.plano : 'basico';
-    $('adm-max').value = e && e.max_usuarios ? e.max_usuarios : ''; $('adm-valor').value = e && e.valor_mensal != null ? e.valor_mensal : '';
+    $('adm-status').value = e ? e.status : 'ativa'; $('adm-plano').value = e ? e.plano : 'person';
+    $('adm-max').value = e && e.max_usuarios ? e.max_usuarios : ''; ajustaLimitePlano(); $('adm-valor').value = e && e.valor_mensal != null ? e.valor_mensal : '';
     $('adm-ini').value = e && e.contrato_inicio || ''; $('adm-fim').value = e && e.contrato_fim || ''; $('adm-obs').value = e && e.obs || '';
     $('admFormMsg').textContent = ''; $('admMembroMsg').textContent = '';
     $('admMembrosBox').classList.toggle('hidden', !e);
@@ -43,7 +49,7 @@
     if (!nome) { $('admFormMsg').textContent = 'Informe o nome da empresa.'; return; }
     if (!admEmpresaId && !/^[a-z0-9-]{2,40}$/.test(codigo)) { $('admFormMsg').textContent = 'Código: 2 a 40 caracteres, só letras minúsculas, números e hífen.'; return; }
     var d = { nome: nome, status: $('adm-status').value, plano: $('adm-plano').value,
-      max_usuarios: $('adm-max').value ? parseInt($('adm-max').value, 10) : null, valor_mensal: $('adm-valor').value ? Number($('adm-valor').value) : null,
+      max_usuarios: $('adm-plano').value === 'custom' && $('adm-max').value ? parseInt($('adm-max').value, 10) : null, valor_mensal: $('adm-valor').value ? Number($('adm-valor').value) : null,
       contrato_inicio: $('adm-ini').value || null, contrato_fim: $('adm-fim').value || null, obs: $('adm-obs').value.trim() || null };
     var r;
     if (admEmpresaId) r = await sb.from('empresas').update(d).eq('id', admEmpresaId);
@@ -68,6 +74,14 @@
         if (x.error) loadMembros(); else loadAdm();
       };
       sel.addEventListener('change', salvar); ck.addEventListener('change', salvar);
+      var td4 = document.createElement('td'), rm = document.createElement('button'); rm.type = 'button'; rm.className = 'copy-btn'; rm.textContent = 'Remover';
+      rm.addEventListener('click', async function(){
+        if (!window.confirm('Remover o acesso de ' + m.email + ' a esta empresa?')) return;
+        var x = await sb.rpc('remover_membro', { p_empresa: admEmpresaId, p_user: m.user_id });
+        $('admMembroMsg').textContent = x.error ? (/ultimo_gestor/.test(x.error.message) ? 'A empresa precisa de ao menos um gestor ativo.' : 'Não foi possível remover: ' + x.error.message) : 'Acesso removido.';
+        loadMembros(); loadAdm();
+      });
+      td4.appendChild(rm); tr.appendChild(td4);
       tb.appendChild(tr);
     });
   }
@@ -81,7 +95,7 @@
       var f = await sb.functions.invoke('admin-usuarios', { body: { empresa_id: admEmpresaId, email: email, senha: senha, papel: papel } });
       if (f.error) { msg.textContent = 'Não foi possível criar o usuário (a função admin-usuarios está publicada?).'; return; }
     } else if (r.error) {
-      msg.textContent = /limite_usuarios/.test(r.error.message) ? 'Limite de usuários do plano atingido.' : 'Não foi possível adicionar: ' + r.error.message; return;
+      msg.textContent = 'Não foi possível adicionar: ' + r.error.message; return;
     }
     $('adm-m-email').value = ''; $('adm-m-senha').value = ''; msg.textContent = 'Acesso adicionado.';
     loadMembros(); loadAdm();
