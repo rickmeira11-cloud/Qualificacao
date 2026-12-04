@@ -1,15 +1,16 @@
+  var comRankRows = [];
   async function renderFunil(rows){
     var el = $('comFunil'); if (!el) return;
     var r = await sb.from('lead_etapa_hist').select('lead_id,etapa').limit(5000);
     el.innerHTML = '';
     var maxIdx = {};
     if (!r.error) (r.data || []).forEach(function(x){ var i = ETAPAS.indexOf(x.etapa); if (i >= 0 && !(maxIdx[x.lead_id] >= i)) maxIdx[x.lead_id] = i; });
-    var etapas = ETAPAS.concat(['Ganha']), cont = etapas.map(function(){ return 0; });
+    var etapas = ETAPAS.concat(['Ganha']), cont = etapas.map(function(){ return 0; }), grp = etapas.map(function(){ return []; });
     rows.forEach(function(l){
       var i = l.status === 'Ganha' ? etapas.length - 1 : ETAPAS.indexOf(l.etapa);
       if (maxIdx[l.id] != null && maxIdx[l.id] + 1 > i) i = maxIdx[l.id] + 1;
       if (i < 0) return;
-      for (var k = 0; k <= i && k < etapas.length; k++) cont[k]++;
+      for (var k = 0; k <= i && k < etapas.length; k++) { cont[k]++; grp[k].push(l); }
     });
     if (!cont[0]) { el.innerHTML = '<p class="side-note">Sem dados no período.</p>'; return; }
     etapas.forEach(function(e, k){
@@ -18,6 +19,7 @@
       row.children[0].textContent = e;
       row.children[1].firstChild.style.width = Math.max(2, cont[k] / cont[0] * 100) + '%';
       row.children[2].innerHTML = '<b>' + cont[k] + '</b>' + (k ? '<small>' + (cont[k - 1] ? Math.round(cont[k] / cont[k - 1] * 100) : 0) + '%</small>' : '');
+      if (cont[k]) { row.classList.add('clk'); row.tabIndex = 0; row.setAttribute('role', 'button'); row.title = 'Ver as fichas'; var abre = function(){ dashDrill('Chegaram a ' + e, function(){ return true; }, grp[k]); }; row.addEventListener('click', abre); row.addEventListener('keydown', function(ev){ if (ev.key === 'Enter') abre(); }); }
       el.appendChild(row);
     });
   }
@@ -67,6 +69,8 @@
         '</td><td data-l="Taxa de ganho">' + (o.taxa == null ? '—' : o.taxa + '%') + '</td><td data-l="Ciclo médio">' + (o.ciclo == null ? '—' : o.ciclo + ' d') + '</td></tr>';
     });
     wrap.innerHTML = t + '</tbody></table>';
+    comRankRows = rows;
+    wrap.querySelectorAll('tbody tr').forEach(function(tr, i){ var o = lista[i]; tr.classList.add('clk'); tr.title = 'Ver as fichas de ' + o.nome; tr.addEventListener('click', function(){ dashDrill('Fichas de ' + o.nome, function(l){ return (l.vendedor || '—') === o.nome; }, comRankRows); }); });
   }
   async function loadCom(){
     var st = $('comStatus'); st.textContent = 'Carregando...';

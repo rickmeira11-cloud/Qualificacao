@@ -2,8 +2,8 @@
   function dgAberta(r){ return r.status !== 'Ganha' && r.status !== 'Perdida' && r.status !== 'Descartada'; }
   function dgFech(r){ return r.status === 'Ganha' || r.status === 'Perdida'; }
   // Detalhamento: lista as fichas que compõem um número do dashboard.
-  function dashDrill(titulo, pred){
-    var lista = dashRows.filter(pred);
+  function dashDrill(titulo, pred, fonte){
+    var lista = (fonte || dashRows).filter(pred);
     $('drillTitle').textContent = titulo; $('drillCount').textContent = lista.length + ' ficha(s)';
     var box = $('drillList'); box.innerHTML = '';
     if (!lista.length) box.textContent = 'Nenhuma ficha.';
