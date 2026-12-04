@@ -54,3 +54,13 @@ html.boot #loginScreen{display:none !important;}
 .qld-ch{margin-top:6px}.qld-c{display:inline-block;font-size:.72rem;padding:2px 8px;border-radius:999px;margin:2px 4px 2px 0;background:#eef}
 .qld-c.s1{background:#fdeeeb;color:#b3361f}.qld-c.s2{background:#fff6e0;color:#8a6200}.qld-c.s3{background:#eef0f7;color:#555}
 .qld-ac{margin-top:6px;font-size:.82rem;color:#444}
+.clk{cursor:pointer}
+.kpi.clk:hover{box-shadow:0 0 0 2px #2f3aed33}
+.bar-row.clk:hover{background:#f2f2f8;border-radius:6px}
+.dg-al.clk:hover{filter:brightness(.97)}
+td.clk{text-decoration:underline;cursor:pointer}
+.clk{cursor:pointer}
+.kpi.clk:hover{box-shadow:0 0 0 2px #2f3aed33}
+.bar-row.clk:hover{background:#f2f2f8;border-radius:6px}
+.dg-al.clk:hover{filter:brightness(.97)}
+td.clk{text-decoration:underline;cursor:pointer}

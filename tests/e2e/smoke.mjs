@@ -264,6 +264,8 @@ ok('sem erro de JS no fluxo', errs.length === 0, errs.join(' | '));
   ok('Equipe lista os acessos da empresa', (await pg.$$eval('#eqTabela tbody tr', r => r.length)) === 1 && !(await pg.$eval('#eqView', e => e.classList.contains('hidden'))));
   await pg.evaluate(() => { location.hash = '#/qualidade'; }); await pg.waitForTimeout(500);
   ok('aba Qualidade abre sem erro', !(await pg.$eval('#qldView', e => e.classList.contains('hidden'))) && (await pg.$$eval('#qldKpis .kpi', r => r.length)) === 4);
+  await go('painel'); await pg.waitForTimeout(400);
+  ok('KPI do dashboard abre o detalhamento', await (async () => { const k = await pg.$('#dashKpis .kpi.clk'); if (!k) return false; await k.click(); await pg.waitForTimeout(200); return !(await pg.$eval('#drillModal', e => e.classList.contains('hidden'))); })());
   await pg.evaluate(() => { location.hash = '#/admin'; }); await pg.waitForTimeout(500);
   await pg.click('#admTabela tbody tr'); await pg.waitForTimeout(300);
   await pg.click('#admDadosToggle');

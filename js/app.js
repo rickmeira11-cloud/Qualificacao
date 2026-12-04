@@ -1361,13 +1361,15 @@
       fill.style.width = (i.value / max * 100) + '%';
       track.appendChild(fill);
       var val = document.createElement('span'); val.className = 'bar-val'; val.textContent = i.value;
+      if (i.pred) { row.classList.add('clk'); row.tabIndex = 0; row.setAttribute('role', 'button'); row.title = 'Ver as fichas'; var abre = (function(t, pr){ return function(){ dashDrill(t, pr); }; })(i.titulo || i.label, i.pred); row.addEventListener('click', abre); row.addEventListener('keydown', function(e){ if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); abre(); } }); }
       row.appendChild(lab); row.appendChild(track); row.appendChild(val);
       container.appendChild(row);
     });
   }
 
-  function kpi(valor, rotulo, deltaPct, menorEhMelhor, dica){
+  function kpi(valor, rotulo, deltaPct, menorEhMelhor, dica, pred){
     var d = document.createElement('div'); d.className = 'kpi'; if (dica) d.title = dica;
+    if (pred) { d.classList.add('clk'); d.tabIndex = 0; d.setAttribute('role', 'button'); d.title = (dica ? dica + ' · ' : '') + 'clique para ver as fichas'; d.addEventListener('click', function(){ dashDrill(rotulo, pred); }); d.addEventListener('keydown', function(e){ if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); dashDrill(rotulo, pred); } }); }
     var b = document.createElement('b'); b.textContent = valor;
     if (deltaPct != null && isFinite(deltaPct)) {
       var efetivo = menorEhMelhor ? -deltaPct : deltaPct;
@@ -1409,11 +1411,12 @@
     };
   }
 
+  var dashRows = [];
   async function loadDash(){
     var seq = ++dashSeq;
     var dias = $('dash-periodo').value;
     $('dashStatus').textContent = 'Carregando...';
-    var colsBase = 'vendedor,classificacao,status,total,canal,created_at,updated_at,faturamento_faixa,num_usuarios,motivo_perda,proxima_contato,segmento,etapa,valor_oportunidade';
+    var colsBase = 'vendedor,classificacao,status,total,canal,created_at,updated_at,faturamento_faixa,num_usuarios,id,empresa,contato,motivo_perda,proxima_contato,segmento,etapa,valor_oportunidade';
     var buildQ = function(cols){
       var qq = sb.from('leads').select(cols).is('deleted_at', null).limit(5000);
       if (dias) qq = qq.gte('created_at', new Date(Date.now() - parseInt(dias, 10) * 86400000).toISOString());
@@ -1436,7 +1439,7 @@
     var anteriorRes = anteriorPromise ? await anteriorPromise : null;
     if (seq !== dashSeq) return;
     if (res.error) { console.error(res.error); $('dashStatus').textContent = 'Não foi possível carregar o painel agora.'; return; }
-    var rows = res.data || [];
+    var rows = res.data || []; dashRows = rows;
     $('dashStatus').textContent = rows.length >= 5000 ? 'Mostrando as 5000 fichas mais recentes do período.' : '';
     var concorr = {}, cls = { A:0, B:0, C:0, I:0 }, clsFechadas = {}, st = {}, vend = {}, vendFechadas = {}, canal = {}, canalFechadas = {}, porte = {}, seg = {}, segFechadas = {}, motivo = {}, soma = 0, ciclos = [];
     rows.forEach(function(r){
@@ -1479,61 +1482,61 @@
     var pctA = rows.length ? cls.A / rows.length * 100 : null;
     var winRate = fechadas ? (st['Ganha'] || 0) / fechadas * 100 : null;
     var kp = $('dashKpis'); kp.innerHTML = '';
-    kp.appendChild(kpi(rows.length, 'fichas no período', anterior ? pctDelta(rows.length, anterior.n) : null));
-    kp.appendChild(kpi(pctA != null ? Math.round(pctA) + '%' : '—', 'qualificadas (A)', anterior ? pctDelta(pctA, anterior.pctA) : null));
-    kp.appendChild(kpi(winRate != null ? Math.round(winRate) + '%' : '—', 'taxa de ganho', anterior ? pctDelta(winRate, anterior.winRate) : null, false, 'Ganhas / (ganhas + perdidas)'));
+    kp.appendChild(kpi(rows.length, 'fichas no período', anterior ? pctDelta(rows.length, anterior.n) : null, false, null, function(){ return true; }));
+    kp.appendChild(kpi(pctA != null ? Math.round(pctA) + '%' : '—', 'qualificadas (A)', anterior ? pctDelta(pctA, anterior.pctA) : null, false, null, function(r){ return r.classificacao === 'A'; }));
+    kp.appendChild(kpi(winRate != null ? Math.round(winRate) + '%' : '—', 'taxa de ganho', anterior ? pctDelta(winRate, anterior.winRate) : null, false, 'Ganhas / (ganhas + perdidas)', dgFech));
     kp.appendChild(kpi(cicloMedio != null ? cicloMedio + ' dias' : '—', 'ciclo médio até fechar', anterior ? pctDelta(cicloMedio, anterior.cicloMedio) : null, true));
-    kp.appendChild(kpi(riscoRes.error ? '—' : (riscoRes.count || 0), 'sem próximo contato', null));
+    kp.appendChild(kpi(rows.filter(function(r){ return dgAberta(r) && !r.proxima_contato; }).length, 'sem próximo contato', null, true, 'Fichas abertas do período', function(r){ return dgAberta(r) && !r.proxima_contato; }));
     if (dias) {
       $('dashStatus').textContent = (rows.length >= 5000 ? 'Mostrando as 5000 fichas mais recentes do período. ' : '') + 'Variação vs. os ' + dias + ' dias anteriores.';
     }
     renderBars($('dashClass'), [
-      { label:'A — Qualificado', value:cls.A, cls:'A' }, { label:'B — Maturação', value:cls.B, cls:'B' },
-      { label:'C — Desqualificado', value:cls.C, cls:'C' }, { label:'Incompleta', value:cls.I, cls:'I' }
+      { label:'A — Qualificado', value:cls.A, cls:'A', pred:function(r){ return r.classificacao === 'A'; } }, { label:'B — Maturação', value:cls.B, cls:'B', pred:function(r){ return r.classificacao === 'B'; } },
+      { label:'C — Desqualificado', value:cls.C, cls:'C', pred:function(r){ return r.classificacao === 'C'; } }, { label:'Incompleta', value:cls.I, cls:'I', pred:function(r){ return r.classificacao === 'I'; } }
     ]);
     var ordem = ['Rascunho','Em andamento','Aguardando retorno cliente','Em nutrição','Ganha','Perdida','Descartada'];
     renderBars($('dashStatusBars'), ordem.filter(function(k){ return st[k]; }).map(function(k){
       var pct = rows.length ? Math.round(st[k] / rows.length * 100) : 0;
-      return { label:k + ' — ' + pct + '%', value:st[k] };
+      return { label:k + ' — ' + pct + '%', titulo:'Status: ' + k, value:st[k], pred:function(r){ return (r.status || 'Rascunho') === k; } };
     }));
     var tg = {};
     rows.forEach(function(r){ String(r.tags || '').split(',').forEach(function(t){ t = t.trim(); if (t) tg[t] = (tg[t] || 0) + 1; }); });
     var tgOrd = Object.keys(tg).sort(function(a, b){ return tg[b] - tg[a]; }).slice(0, 12);
-    if (tgOrd.length) renderBars($('dashTags'), tgOrd.map(function(k){ return { label:k, value:tg[k] }; })); else $('dashTags').textContent = 'Nenhuma tag nas fichas do período.';
+    if (tgOrd.length) renderBars($('dashTags'), tgOrd.map(function(k){ return { label:k, titulo:'Tag: ' + k, value:tg[k], pred:function(r){ return String(r.tags || '').split(',').map(function(t){ return t.trim(); }).indexOf(k) >= 0; } }; })); else $('dashTags').textContent = 'Nenhuma tag nas fichas do período.';
     renderBars($('dashCanal'), Object.keys(canal).sort(function(a, b){ return canal[b] - canal[a]; })
-      .map(function(k){ return { label:k, value:canal[k] }; }));
+      .map(function(k){ return { label:k, titulo:'Canal: ' + k, value:canal[k], pred:function(r){ return (r.canal || 'Não informado') === k; } }; }));
     var canalWin = Object.keys(canalFechadas).filter(function(c){ return canalFechadas[c].total > 0; })
       .map(function(c){ return { c:c, pct:Math.round(canalFechadas[c].ganhas / canalFechadas[c].total * 100), n:canalFechadas[c].total }; })
       .sort(function(a, b){ return b.pct - a.pct; });
-    renderBars($('dashCanalWin'), canalWin.map(function(x){ return { label:x.c + ' (' + x.n + ' fechadas)', value:x.pct, cls:'A' }; }));
-    renderBars($('dashSeg'), Object.keys(seg).sort(function(a, b){ return seg[b] - seg[a]; }).map(function(k){ return { label:k, value:seg[k] }; }));
+    renderBars($('dashCanalWin'), canalWin.map(function(x){ return { label:x.c + ' (' + x.n + ' fechadas)', titulo:'Fechadas · canal ' + x.c, value:x.pct, cls:'A', pred:function(r){ return dgFech(r) && (r.canal || 'Não informado') === x.c; } }; }));
+    renderBars($('dashSeg'), Object.keys(seg).sort(function(a, b){ return seg[b] - seg[a]; }).map(function(k){ return { label:k, titulo:'Segmento: ' + k, value:seg[k], pred:function(r){ return (r.segmento || 'Não informado') === k; } }; }));
     var segWin = Object.keys(segFechadas).map(function(k){ return { k:k, pct:Math.round(segFechadas[k].ganhas / segFechadas[k].total * 100), n:segFechadas[k].total }; })
       .sort(function(a, b){ return b.pct - a.pct; });
-    renderBars($('dashSegWin'), segWin.map(function(x){ return { label:x.k + ' (' + x.n + ' fechadas)', value:x.pct, cls:'A' }; }));
+    renderBars($('dashSegWin'), segWin.map(function(x){ return { label:x.k + ' (' + x.n + ' fechadas)', titulo:'Fechadas · segmento ' + x.k, value:x.pct, cls:'A', pred:function(r){ return dgFech(r) && (r.segmento || 'Não informado') === x.k; } }; }));
     if (!segWin.length) $('dashSegWin').textContent = 'Sem fichas fechadas no período.';
     var CLS_NOMES = { A:'A — Qualificado', B:'B — Maturação', C:'C — Desqualificado', I:'Incompleta' };
     var clsWin = ['A','B','C','I'].filter(function(k){ return clsFechadas[k]; }).map(function(k){
-      return { label:CLS_NOMES[k] + ' (' + clsFechadas[k].total + ' fechadas)', value:Math.round(clsFechadas[k].ganhas / clsFechadas[k].total * 100), cls:k };
+      return { label:CLS_NOMES[k] + ' (' + clsFechadas[k].total + ' fechadas)', value:Math.round(clsFechadas[k].ganhas / clsFechadas[k].total * 100), cls:k, titulo:'Fechadas · classe ' + k, pred:function(r){ return dgFech(r) && (r.classificacao || 'I') === k; } };
     });
     renderBars($('dashClassWin'), clsWin);
     if (!clsWin.length) $('dashClassWin').textContent = 'Sem fichas fechadas no período.';
     if (!canalWin.length) $('dashCanalWin').textContent = 'Sem fichas fechadas no período.';
     var motivoOrdenado = Object.keys(motivo).sort(function(a, b){ return motivo[b] - motivo[a]; });
-    renderBars($('dashMotivoPerda'), motivoOrdenado.map(function(m){ return { label:m, value:motivo[m], cls:'C' }; }));
+    renderBars($('dashMotivoPerda'), motivoOrdenado.map(function(m){ return { label:m, titulo:'Motivo de perda: ' + m, value:motivo[m], cls:'C', pred:function(r){ return (r.status === 'Perdida' || r.status === 'Descartada') && r.motivo_perda === m; } }; }));
     if (!motivoOrdenado.length) $('dashMotivoPerda').textContent = 'Sem motivo registrado no período.';
     var concOrd = Object.keys(concorr).sort(function(a, b){ return concorr[b] - concorr[a]; });
-    renderBars($('dashConcorrentes'), concOrd.map(function(k){ return { label:k, value:concorr[k], cls:'C' }; }));
+    renderBars($('dashConcorrentes'), concOrd.map(function(k){ return { label:k, titulo:'Perdas para ' + k, value:concorr[k], cls:'C', pred:function(r){ return (r.status === 'Perdida' || r.status === 'Descartada') && String(r.concorrente || '').trim() === k; } }; }));
     if (!concOrd.length) $('dashConcorrentes').textContent = 'Sem concorrente registrado no período.';
     var porteOrdem = ['Pequeno','Médio','Grande','Não informado'];
-    renderBars($('dashPorte'), porteOrdem.filter(function(k){ return porte[k]; }).map(function(k){ return { label:k, value:porte[k] }; }));
+    renderBars($('dashPorte'), porteOrdem.filter(function(k){ return porte[k]; }).map(function(k){ return { label:k, titulo:'Porte: ' + k, value:porte[k], pred:function(r){ return (classifyPorte(r.faturamento_faixa, r.num_usuarios) || 'Não informado') === k; } }; }));
     try { renderDashGestor(rows, {}); } catch (e) { console.error(e); }
     if (isGestor) {
       renderBars($('dashVend'), Object.keys(vend).sort(function(a, b){ return vend[b] - vend[a]; })
-        .map(function(k){ return { label:k, value:vend[k] }; }));
+        .map(function(k){ return { label:k, titulo:'Vendedor: ' + k, value:vend[k], pred:function(r){ return (r.vendedor || '—') === k; } }; }));
       var vendWin = Object.keys(vendFechadas).filter(function(v){ return vendFechadas[v].total > 0; })
         .map(function(v){ return { v:v, pct:Math.round(vendFechadas[v].ganhas / vendFechadas[v].total * 100), n:vendFechadas[v].total }; })
         .sort(function(a, b){ return b.pct - a.pct; });
-      renderBars($('dashVendWin'), vendWin.map(function(x){ return { label:x.v + ' (' + x.n + ' fechadas)', value:x.pct, cls:'A' }; }));
+      renderBars($('dashVendWin'), vendWin.map(function(x){ return { label:x.v + ' (' + x.n + ' fechadas)', titulo:'Fechadas · ' + x.v, value:x.pct, cls:'A', pred:function(r){ return dgFech(r) && (r.vendedor || '—') === x.v; } }; }));
       if (!vendWin.length) $('dashVendWin').textContent = 'Sem fichas fechadas no período.';
     }
   }
@@ -1706,6 +1709,28 @@
   function brl(n){ return Number(n || 0).toLocaleString('pt-BR', { style:'currency', currency:'BRL', maximumFractionDigits:0 }); }
   // ---------- DASHBOARD DO GESTOR: alertas, dinheiro, funil, evolução e disciplina ----------
   function dgAberta(r){ return r.status !== 'Ganha' && r.status !== 'Perdida' && r.status !== 'Descartada'; }
+  function dgFech(r){ return r.status === 'Ganha' || r.status === 'Perdida'; }
+  // Detalhamento: lista as fichas que compõem um número do dashboard.
+  function dashDrill(titulo, pred){
+    var lista = dashRows.filter(pred);
+    $('drillTitle').textContent = titulo; $('drillCount').textContent = lista.length + ' ficha(s)';
+    var box = $('drillList'); box.innerHTML = '';
+    if (!lista.length) box.textContent = 'Nenhuma ficha.';
+    lista.slice(0, 200).forEach(function(r){
+      var d = document.createElement('div'); d.className = 'qld-it'; d.tabIndex = 0;
+      d.innerHTML = '<div class="qld-h"><b>' + escapeHtml(r.empresa || 'Sem nome') + '</b><span>' + escapeHtml(r.vendedor || '') + ' · ' + escapeHtml(r.status || 'Rascunho') + (r.etapa ? ' · ' + escapeHtml(r.etapa) : '') + (r.classificacao ? ' · ' + escapeHtml(r.classificacao) : '') + '</span></div>' +
+        '<div class="qld-ac">' + (r.contato ? escapeHtml(r.contato) + ' · ' : '') + (r.proxima_contato ? 'próx. contato ' + escapeHtml(r.proxima_contato) : 'sem próximo contato') + (dgVal(r) ? ' · ' + brl(dgVal(r)) : '') + '</div>';
+      var abre = async function(){
+        var f = await sb.from('leads').select('*').eq('id', r.id).maybeSingle();
+        if (f.data) { hideModal($('drillModal')); openLead(f.data); }
+      };
+      d.addEventListener('click', abre); d.addEventListener('keydown', function(e){ if (e.key === 'Enter') abre(); });
+      box.appendChild(d);
+    });
+    if (lista.length > 200) { var m = document.createElement('p'); m.className = 'side-note'; m.textContent = 'Mostrando 200 de ' + lista.length + '.'; box.appendChild(m); }
+    showModal($('drillModal'));
+  }
+  $('closeDrillBtn').addEventListener('click', function(){ hideModal($('drillModal')); });
   function dgVal(r){ return Number(r.valor_oportunidade) || 0; }
   function dgSemana(d){ var x = new Date(d); x.setHours(0,0,0,0); x.setDate(x.getDate() - ((x.getDay() + 6) % 7)); return x; }
   function renderDashGestor(rows, ctx){
@@ -1716,9 +1741,9 @@
     var soma = function(a){ return a.reduce(function(t, r){ return t + dgVal(r); }, 0); };
     var comValor = ganhas.filter(function(r){ return dgVal(r) > 0; });
     var kp = $('dashKpis');
-    kp.appendChild(kpi(brl(soma(abertas)), 'pipeline aberto', null, false, 'Soma do valor das oportunidades em aberto'));
-    kp.appendChild(kpi(brl(soma(ganhas)), 'ganho no período', null));
-    kp.appendChild(kpi(comValor.length ? brl(soma(comValor) / comValor.length) : '—', 'ticket médio', null, false, 'Valor médio das oportunidades ganhas'));
+    kp.appendChild(kpi(brl(soma(abertas)), 'pipeline aberto', null, false, 'Soma do valor das oportunidades em aberto', dgAberta));
+    kp.appendChild(kpi(brl(soma(ganhas)), 'ganho no período', null, false, null, function(r){ return r.status === 'Ganha'; }));
+    kp.appendChild(kpi(comValor.length ? brl(soma(comValor) / comValor.length) : '—', 'ticket médio', null, false, 'Valor médio das oportunidades ganhas', function(r){ return r.status === 'Ganha' && dgVal(r) > 0; }));
 
     // Alertas
     var atrasadas = abertas.filter(function(r){ return r.proxima_contato && new Date(r.proxima_contato + 'T00:00:00') < hoje; });
@@ -1726,14 +1751,14 @@
     var aSemContato = semContato.filter(function(r){ return r.classificacao === 'A'; });
     var parados = abertas.filter(function(r){ return (Date.now() - new Date(r.updated_at || r.created_at)) / 86400000 > 14; });
     var al = [];
-    if (aSemContato.length) al.push(['bad', aSemContato.length + ' ficha(s) A (qualificadas) em aberto sem próximo contato agendado. Priorize.']);
-    if (atrasadas.length) al.push(['bad', atrasadas.length + ' follow-up(s) atrasado(s). Veja a aba Hoje.']);
-    if (semContato.length - aSemContato.length > 0) al.push(['warn', (semContato.length - aSemContato.length) + ' ficha(s) abertas sem próximo contato.']);
-    if (parados.length) al.push(['warn', parados.length + ' ficha(s) abertas sem atualização há mais de 14 dias (' + brl(soma(parados)) + ' parados).']);
+    if (aSemContato.length) al.push(['bad', aSemContato.length + ' ficha(s) A (qualificadas) em aberto sem próximo contato agendado. Priorize.', function(r){ return dgAberta(r) && !r.proxima_contato && r.classificacao === 'A'; }]);
+    if (atrasadas.length) al.push(['bad', atrasadas.length + ' follow-up(s) atrasado(s). Veja a aba Hoje.', function(r){ return dgAberta(r) && r.proxima_contato && new Date(r.proxima_contato + 'T00:00:00') < hoje; }]);
+    if (semContato.length - aSemContato.length > 0) al.push(['warn', (semContato.length - aSemContato.length) + ' ficha(s) abertas sem próximo contato.', function(r){ return dgAberta(r) && !r.proxima_contato && r.classificacao !== 'A'; }]);
+    if (parados.length) al.push(['warn', parados.length + ' ficha(s) abertas sem atualização há mais de 14 dias (' + brl(soma(parados)) + ' parados).', function(r){ return dgAberta(r) && (Date.now() - new Date(r.updated_at || r.created_at)) / 86400000 > 14; }]);
     var fech = ganhas.length + perdidas.length;
     if (fech >= 5) {
       var wr = Math.round(ganhas.length / fech * 100);
-      al.push(['info', 'Taxa de ganho do período: ' + wr + '% (' + ganhas.length + ' ganhas de ' + fech + ' fechadas).']);
+      al.push(['info', 'Taxa de ganho do período: ' + wr + '% (' + ganhas.length + ' ganhas de ' + fech + ' fechadas).', dgFech]);
     }
     var grp = function(chave){ var m = {}; rows.forEach(function(r){ if (r.status !== 'Ganha' && r.status !== 'Perdida') return; var k = r[chave]; if (!k) return; (m[k] = m[k] || { g:0, t:0 }).t++; if (r.status === 'Ganha') m[k].g++; }); return m; };
     [['canal', 'canal de origem'], ['segmento', 'segmento']].forEach(function(p){
@@ -1741,25 +1766,25 @@
       if (ks.length >= 2) {
         ks.sort(function(a, b){ return m[b].g / m[b].t - m[a].g / m[a].t; });
         var b = ks[0], w = ks[ks.length - 1];
-        al.push(['info', 'Melhor ' + p[1] + ': ' + b + ' (' + Math.round(m[b].g / m[b].t * 100) + '% de ganho). Pior: ' + w + ' (' + Math.round(m[w].g / m[w].t * 100) + '%).']);
+        al.push(['info', 'Melhor ' + p[1] + ': ' + b + ' (' + Math.round(m[b].g / m[b].t * 100) + '% de ganho). Pior: ' + w + ' (' + Math.round(m[w].g / m[w].t * 100) + '%).', function(r){ return dgFech(r) && (r[p[0]] === b || r[p[0]] === w); }]);
       }
     });
     var perd = rows.filter(function(r){ return (r.status === 'Perdida' || r.status === 'Descartada') && r.motivo_perda; });
     if (perd.length >= 5) {
       var mt = {}; perd.forEach(function(r){ mt[r.motivo_perda] = (mt[r.motivo_perda] || 0) + 1; });
       var top = Object.keys(mt).sort(function(a, b){ return mt[b] - mt[a]; })[0];
-      al.push(['info', 'Principal motivo de perda: ' + top + ' (' + Math.round(mt[top] / perd.length * 100) + '% das perdas).' + (top === 'Gap de produto' ? ' Leve ao produto.' : '')]);
+      al.push(['info', 'Principal motivo de perda: ' + top + ' (' + Math.round(mt[top] / perd.length * 100) + '% das perdas).' + (top === 'Gap de produto' ? ' Leve ao produto.' : ''), function(r){ return (r.status === 'Perdida' || r.status === 'Descartada') && r.motivo_perda === top; }]);
     }
     var box = $('dashInsights');
     box.innerHTML = '';
     if (!al.length) { box.textContent = 'Sem alertas no período.'; }
-    al.forEach(function(a){ var d = document.createElement('div'); d.className = 'dg-al ' + a[0]; d.textContent = a[1]; box.appendChild(d); });
+    al.forEach(function(a){ var d = document.createElement('div'); d.className = 'dg-al ' + a[0]; d.textContent = a[1]; if (a[2]) { d.classList.add('clk'); d.tabIndex = 0; d.setAttribute('role', 'button'); d.title = 'Clique para ver as fichas'; d.addEventListener('click', function(){ dashDrill(a[1], a[2]); }); d.addEventListener('keydown', function(e){ if (e.key === 'Enter') dashDrill(a[1], a[2]); }); } box.appendChild(d); });
 
     // Funil de oportunidades abertas por etapa
     var fun = ETAPAS.map(function(e){ var l = abertas.filter(function(r){ return r.etapa === e; }); return { e:e, n:l.length, v:soma(l) }; });
     var semEt = abertas.filter(function(r){ return ETAPAS.indexOf(r.etapa) < 0; });
     if (semEt.length) fun.unshift({ e:'Sem etapa', n:semEt.length, v:soma(semEt) });
-    renderBars($('dashFunil'), fun.filter(function(x){ return x.n; }).map(function(x){ return { label:x.e + ' — ' + brl(x.v), value:x.n }; }));
+    renderBars($('dashFunil'), fun.filter(function(x){ return x.n; }).map(function(x){ return { label:x.e + ' — ' + brl(x.v), titulo:'Etapa: ' + x.e, value:x.n, pred:function(r){ return dgAberta(r) && (x.e === 'Sem etapa' ? ETAPAS.indexOf(r.etapa) < 0 : r.etapa === x.e); } }; }));
 
     // Evolução semanal (12 semanas)
     var sem = [], ini = dgSemana(hoje); ini.setDate(ini.getDate() - 11 * 7);
@@ -1767,7 +1792,7 @@
     var pos = function(dt){ var w = dgSemana(dt).getTime(); for (var j = 0; j < sem.length; j++) if (sem[j].t === w) return sem[j]; return null; };
     rows.forEach(function(r){ var s = pos(r.created_at); if (s) s.novas++; if (r.status === 'Ganha') { var g = pos(r.updated_at); if (g) g.ganhas++; } });
     var fmt = function(t){ var d = new Date(t); return String(d.getDate()).padStart(2, '0') + '/' + String(d.getMonth() + 1).padStart(2, '0'); };
-    renderBars($('dashSemana'), sem.map(function(s){ return { label:fmt(s.t) + ' · ' + s.ganhas + ' ganha(s)', value:s.novas }; }));
+    renderBars($('dashSemana'), sem.map(function(s){ return { label:fmt(s.t) + ' · ' + s.ganhas + ' ganha(s)', titulo:'Fichas criadas na semana de ' + fmt(s.t), value:s.novas, pred:function(r){ return dgSemana(r.created_at).getTime() === s.t; } }; }));
 
     // Disciplina por vendedor (gestor)
     var card = $('dashDiscCard');
@@ -1784,7 +1809,17 @@
         var tb = $('dashDisc').querySelector('tbody'); tb.innerHTML = '';
         Object.keys(vs).sort(function(a, b){ return (vs[b].sem + vs[b].atr + vs[b].par) - (vs[a].sem + vs[a].atr + vs[a].par); }).forEach(function(v){
           var o = vs[v], tr = document.createElement('tr');
-          [v, o.n, o.sem, o.atr, o.par, brl(o.val)].forEach(function(c, idx){ var td = document.createElement('td'); td.textContent = c; if ((idx === 2 || idx === 3 || idx === 4) && c > 0) td.style.color = 'var(--bad)'; tr.appendChild(td); });
+          var preds = [null,
+            function(r){ return dgAberta(r) && (r.vendedor || '—') === v; },
+            function(r){ return dgAberta(r) && (r.vendedor || '—') === v && !r.proxima_contato; },
+            function(r){ return dgAberta(r) && (r.vendedor || '—') === v && r.proxima_contato && new Date(r.proxima_contato + 'T00:00:00') < hoje; },
+            function(r){ return dgAberta(r) && (r.vendedor || '—') === v && (Date.now() - new Date(r.updated_at || r.created_at)) / 86400000 > 14; }];
+          var nomes = ['', 'abertas', 'sem próximo contato', 'follow-up atrasado', 'paradas há +14 dias'];
+          [v, o.n, o.sem, o.atr, o.par, brl(o.val)].forEach(function(c, idx){
+            var td = document.createElement('td'); td.textContent = c; if ((idx === 2 || idx === 3 || idx === 4) && c > 0) td.style.color = 'var(--bad)';
+            if (preds[idx] && c > 0) { td.classList.add('clk'); td.title = 'Ver as fichas'; td.addEventListener('click', function(){ dashDrill(v + ' · ' + nomes[idx], preds[idx]); }); }
+            tr.appendChild(td);
+          });
           tb.appendChild(tr);
         });
         if (!tb.children.length) { var t0 = document.createElement('tr'), c0 = document.createElement('td'); c0.colSpan = 6; c0.textContent = 'Sem fichas abertas.'; t0.appendChild(c0); tb.appendChild(t0); }
