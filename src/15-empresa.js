@@ -83,6 +83,8 @@
     }, 60000);
     return true;
   }
+  function retomaSessao(){ if (EMP && hbTimer && !document.hidden) sb.rpc('abrir_sessao', { p_empresa: EMP.id, p_device: deviceId }).then(function(h){ if (h.error && /limite_simultaneos/.test(h.error.message)) barraPorLimite(); }); }
+  document.addEventListener('visibilitychange', retomaSessao); window.addEventListener('online', retomaSessao);
   async function fechaSessaoEmpresa(){ if (EMP) { try { await sb.rpc('fechar_sessao', { p_empresa: EMP.id, p_device: deviceId }); } catch (e) {} } }
   function renderEmpresa(){
     var box = $('empresaBox'); if (!box) return;
