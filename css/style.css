@@ -81,7 +81,7 @@
   .hist-item{ display:flex; justify-content:space-between; align-items:center; gap:10px; padding:10px 0; border-top:1px solid var(--border); cursor:pointer; }
   .hist-item:first-of-type{ border-top:none; padding-top:0; }
   .hist-item:hover .hist-empresa{ color:var(--accent); }
-  .hist-main{ min-width:0; }
+  .hist-main{ min-width:0; flex:1 1 0; text-align:left; }
   .hist-empresa{ font-weight:600; font-size:0.9rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
   .hist-meta{ font-size:0.76rem; color:var(--text-dim); margin-top:2px; }
   .hist-right{ display:flex; align-items:center; gap:8px; flex-shrink:0; }
