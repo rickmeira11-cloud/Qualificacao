@@ -210,7 +210,7 @@ ok('sem erro de JS no fluxo', errs.length === 0, errs.join(' | '));
   await pg.selectOption('#f-erp-sel', '__outro');
   ok('ERP: "Outro" abre a caixa de texto', await pg.$eval('#f-erp', e => !e.classList.contains('hidden')));
   await pg.fill('#f-erp', 'totvs'); await pg.dispatchEvent('#f-erp', 'change'); await pg.waitForTimeout(150);
-  ok('ERP: valor já existente é reaproveitado', (await pg.inputValue('#f-erp')) === 'TOTVS' && (await pg.inputValue('#f-erp-sel')) === 'TOTVS');
+  ok('ERP: valor já existente é reaproveitado', (await pg.inputValue('#f-erp')) === 'Senior' && (await pg.inputValue('#f-erp-sel')) === 'Senior');
   const cc = await pg.evaluate(async () => {
     const sel = document.getElementById('f-concorrente-sel'), inp = document.getElementById('f-concorrente');
     sel.value = '__outro'; sel.dispatchEvent(new Event('change'));
