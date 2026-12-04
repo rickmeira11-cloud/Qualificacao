@@ -1413,7 +1413,7 @@
     var seq = ++dashSeq;
     var dias = $('dash-periodo').value;
     $('dashStatus').textContent = 'Carregando...';
-    var colsBase = 'vendedor,classificacao,status,total,canal,created_at,updated_at,faturamento_faixa,num_usuarios,motivo_perda,proxima_contato';
+    var colsBase = 'vendedor,classificacao,status,total,canal,created_at,updated_at,faturamento_faixa,num_usuarios,motivo_perda,proxima_contato,segmento';
     var buildQ = function(cols){
       var qq = sb.from('leads').select(cols).is('deleted_at', null).limit(5000);
       if (dias) qq = qq.gte('created_at', new Date(Date.now() - parseInt(dias, 10) * 86400000).toISOString());
@@ -1438,13 +1438,14 @@
     if (res.error) { console.error(res.error); $('dashStatus').textContent = 'Não foi possível carregar o painel agora.'; return; }
     var rows = res.data || [];
     $('dashStatus').textContent = rows.length >= 5000 ? 'Mostrando as 5000 fichas mais recentes do período.' : '';
-    var concorr = {}, cls = { A:0, B:0, C:0, I:0 }, clsFechadas = {}, st = {}, vend = {}, vendFechadas = {}, canal = {}, canalFechadas = {}, porte = {}, motivo = {}, soma = 0, ciclos = [];
+    var concorr = {}, cls = { A:0, B:0, C:0, I:0 }, clsFechadas = {}, st = {}, vend = {}, vendFechadas = {}, canal = {}, canalFechadas = {}, porte = {}, seg = {}, segFechadas = {}, motivo = {}, soma = 0, ciclos = [];
     rows.forEach(function(r){
       if (cls[r.classificacao] != null) cls[r.classificacao]++;
       var k = r.status || 'Rascunho'; st[k] = (st[k] || 0) + 1;
       var v = r.vendedor || '—'; vend[v] = (vend[v] || 0) + 1;
       var c = r.canal || 'Não informado'; canal[c] = (canal[c] || 0) + 1;
       var p = classifyPorte(r.faturamento_faixa, r.num_usuarios) || 'Não informado'; porte[p] = (porte[p] || 0) + 1;
+      var sg = r.segmento || 'Não informado'; seg[sg] = (seg[sg] || 0) + 1;
       soma += r.total || 0;
       if (r.status === 'Ganha' || r.status === 'Perdida') {
         var ck = r.classificacao || 'I';
@@ -1454,6 +1455,9 @@
         if (!vendFechadas[v]) vendFechadas[v] = { ganhas:0, total:0 };
         vendFechadas[v].total++;
         if (r.status === 'Ganha') vendFechadas[v].ganhas++;
+        if (!segFechadas[sg]) segFechadas[sg] = { ganhas:0, total:0 };
+        segFechadas[sg].total++;
+        if (r.status === 'Ganha') segFechadas[sg].ganhas++;
         if (!canalFechadas[c]) canalFechadas[c] = { ganhas:0, total:0 };
         canalFechadas[c].total++;
         if (r.status === 'Ganha') canalFechadas[c].ganhas++;
@@ -1502,6 +1506,11 @@
       .map(function(c){ return { c:c, pct:Math.round(canalFechadas[c].ganhas / canalFechadas[c].total * 100), n:canalFechadas[c].total }; })
       .sort(function(a, b){ return b.pct - a.pct; });
     renderBars($('dashCanalWin'), canalWin.map(function(x){ return { label:x.c + ' (' + x.n + ' fechadas)', value:x.pct, cls:'A' }; }));
+    renderBars($('dashSeg'), Object.keys(seg).sort(function(a, b){ return seg[b] - seg[a]; }).map(function(k){ return { label:k, value:seg[k] }; }));
+    var segWin = Object.keys(segFechadas).map(function(k){ return { k:k, pct:Math.round(segFechadas[k].ganhas / segFechadas[k].total * 100), n:segFechadas[k].total }; })
+      .sort(function(a, b){ return b.pct - a.pct; });
+    renderBars($('dashSegWin'), segWin.map(function(x){ return { label:x.k + ' (' + x.n + ' fechadas)', value:x.pct, cls:'A' }; }));
+    if (!segWin.length) $('dashSegWin').textContent = 'Sem fichas fechadas no período.';
     var CLS_NOMES = { A:'A — Qualificado', B:'B — Maturação', C:'C — Desqualificado', I:'Incompleta' };
     var clsWin = ['A','B','C','I'].filter(function(k){ return clsFechadas[k]; }).map(function(k){
       return { label:CLS_NOMES[k] + ' (' + clsFechadas[k].total + ' fechadas)', value:Math.round(clsFechadas[k].ganhas / clsFechadas[k].total * 100), cls:k };
