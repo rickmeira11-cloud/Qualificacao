@@ -1479,7 +1479,7 @@
     var ordem = ['Rascunho','Em andamento','Aguardando retorno cliente','Em nutrição','Ganha','Perdida','Descartada'];
     renderBars($('dashStatusBars'), ordem.filter(function(k){ return st[k]; }).map(function(k){
       var pct = rows.length ? Math.round(st[k] / rows.length * 100) : 0;
-      return { label:k + ' — ' + pct + '% do total', value:st[k] };
+      return { label:k + ' — ' + pct + '%', value:st[k] };
     }));
     var tg = {};
     rows.forEach(function(r){ String(r.tags || '').split(',').forEach(function(t){ t = t.trim(); if (t) tg[t] = (tg[t] || 0) + 1; }); });
