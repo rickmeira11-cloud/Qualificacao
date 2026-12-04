@@ -566,3 +566,5 @@ body{ background:var(--bg); }
 .empresa-box img{ background:none; padding:0; border-radius:0; }
 #admView .tbl tbody tr:hover{ background:var(--accent-bg); }
 #admView textarea{ width:100%; }
+.adm-head{ display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:10px; }
+.adm-head h2{ margin:0; }

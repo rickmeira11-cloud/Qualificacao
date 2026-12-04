@@ -610,7 +610,8 @@
       <div style="overflow-x:auto;"><table class="tbl" id="admTabela"><thead><tr><th>Empresa</th><th>Código</th><th>Plano</th><th>Status</th><th>Cadastros</th><th>Online / limite</th><th>Leads</th><th>Contrato até</th><th>Mensal</th></tr></thead><tbody></tbody></table></div>
     </div>
     <div class="card hidden" id="admForm">
-      <h2 id="admFormTitulo">Nova empresa</h2>
+      <div class="adm-head"><h2 id="admFormTitulo">Nova empresa</h2><button type="button" class="copy-btn" id="admDadosToggle" aria-expanded="true">Minimizar</button></div>
+      <div id="admDadosBox">
       <div class="row3">
         <div><label for="adm-nome">Nome</label><input type="text" id="adm-nome" maxlength="80"></div>
         <div><label for="adm-codigo">Código de acesso</label><input type="text" id="adm-codigo" maxlength="40" placeholder="ex: acme"></div>
@@ -631,8 +632,10 @@
       <div><label for="adm-obs">Observações financeiras / contrato</label><textarea id="adm-obs" rows="2"></textarea></div>
       <div class="seg-btns" style="margin-top:12px;"><button type="button" class="login-submit" id="admSalvarBtn" style="width:auto; padding:9px 18px;">Salvar empresa</button><button type="button" class="copy-btn" id="admCancelaBtn">Fechar</button></div>
       <p class="side-note" id="admFormMsg" aria-live="polite"></p>
+      </div>
       <div id="admMembrosBox" class="hidden">
-        <h2 style="margin-top:22px;">Acessos da empresa</h2>
+        <div class="adm-head" style="margin-top:22px;"><h2 style="margin:0;">Acessos da empresa</h2><button type="button" class="copy-btn" id="admMembrosToggle" aria-expanded="true">Minimizar</button></div>
+        <div id="admMembrosCorpo">
         <p class="side-note">Pode cadastrar quantos e-mails quiser. O plano limita quantas pessoas usam ao mesmo tempo.</p>
         <div style="overflow-x:auto;"><table class="tbl" id="admMembros"><thead><tr><th>E-mail</th><th>Papel</th><th>Ativo</th><th></th></tr></thead><tbody></tbody></table></div>
         <div class="row3" style="margin-top:12px;">
@@ -642,6 +645,7 @@
         </div>
         <div class="seg-btns" style="margin-top:10px;"><button type="button" class="copy-btn" id="admAddMembroBtn">Adicionar acesso</button></div>
         <p class="side-note" id="admMembroMsg" aria-live="polite"></p>
+        </div>
       </div>
     </div>
     </div>
