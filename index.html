@@ -55,6 +55,7 @@
       <button class="nav-btn side-link" id="histBtn" type="button"><svg class="ico" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg><span>Lista de Leads</span></button>
       <button class="nav-btn side-link" id="qualBtn" type="button"><svg class="ico" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg><span>Qualificação</span></button>
       <button class="nav-btn side-link" id="acomBtn" type="button"><svg class="ico" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.8 19.8 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></svg><span>Acompanhamento</span></button>
+      <button class="nav-btn side-link hidden" id="eqBtn" type="button"><svg class="ico" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v2M10 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8M21 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></svg><span>Equipe</span></button>
       <div class="side-section hidden" id="admSec">Plataforma</div>
       <button class="nav-btn side-link hidden" id="admBtn" type="button"><svg class="ico" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21h18M5 21V8l7-5 7 5v13M9 21v-6h6v6"/></svg><span>Administração</span></button>
     </nav>
@@ -592,6 +593,21 @@
     <div class="grid2">
       <div class="card"><h2>Dados faltando na ficha</h2><p class="side-note">Fichas em aberto sem etapa, próximo passo ou próximo contato.</p><div id="hojeFalta"></div></div>
       <div class="card"><h2>Sem próximo contato agendado</h2><p class="side-note">Fichas em aberto sem data. Defina uma data para não esquecer.</p><div id="hojeSemAgenda"></div></div>
+    </div>
+  </div>
+
+  <div class="wrap hidden" id="eqView">
+    <div class="card">
+      <h2>Equipe da empresa</h2>
+      <p class="side-note">Cadastre quantos e-mails quiser. O plano da empresa limita quantas pessoas usam ao mesmo tempo. Um e-mail pode ter acesso a mais de uma empresa, se você o adicionar aqui.</p>
+      <div style="overflow-x:auto;"><table class="tbl" id="eqTabela"><thead><tr><th>E-mail</th><th>Papel</th><th>Ativo</th><th></th></tr></thead><tbody></tbody></table></div>
+      <div class="row3" style="margin-top:14px;">
+        <div><label for="eq-email">Adicionar e-mail</label><input type="email" id="eq-email" autocomplete="off"></div>
+        <div><label for="eq-papel">Papel</label><select id="eq-papel"><option value="vendedor">Vendedor</option><option value="gestor">Gestor</option></select></div>
+        <div><label for="eq-senha">Senha inicial (só se o usuário for novo)</label><input type="text" id="eq-senha" autocomplete="off" placeholder="mín. 8 caracteres"></div>
+      </div>
+      <div class="seg-btns" style="margin-top:10px;"><button type="button" class="login-submit" id="eqAddBtn" style="width:auto; padding:9px 18px;">Adicionar acesso</button></div>
+      <p class="side-note" id="eqMsg" aria-live="polite"></p>
     </div>
   </div>
 
