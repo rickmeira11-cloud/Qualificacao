@@ -41,3 +41,8 @@ html.boot #loginScreen{display:none !important;}
 .icp-msg{margin-top:8px;font-weight:600}
 .dg-al{padding:8px 12px;margin:6px 0;border-radius:8px;border-left:4px solid #6b6b85;background:#f2f2f8;font-size:13.5px}
 .dg-al.bad{border-color:#d64530;background:#fdeeeb}.dg-al.warn{border-color:#e0a21a;background:#fff6e0}.dg-al.info{border-color:#2f3aed}
+#dashKpis{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media (max-width:900px){#dashKpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+#dashKpis .kpi > span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-right:36px}
+#dashView .bar-row{grid-template-columns:minmax(150px,230px) 1fr 48px}
+#dashView .bar-label{font-size:.82rem}

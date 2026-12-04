@@ -1366,8 +1366,8 @@
     });
   }
 
-  function kpi(valor, rotulo, deltaPct, menorEhMelhor){
-    var d = document.createElement('div'); d.className = 'kpi';
+  function kpi(valor, rotulo, deltaPct, menorEhMelhor, dica){
+    var d = document.createElement('div'); d.className = 'kpi'; if (dica) d.title = dica;
     var b = document.createElement('b'); b.textContent = valor;
     if (deltaPct != null && isFinite(deltaPct)) {
       var efetivo = menorEhMelhor ? -deltaPct : deltaPct;
@@ -1481,9 +1481,9 @@
     var kp = $('dashKpis'); kp.innerHTML = '';
     kp.appendChild(kpi(rows.length, 'fichas no período', anterior ? pctDelta(rows.length, anterior.n) : null));
     kp.appendChild(kpi(pctA != null ? Math.round(pctA) + '%' : '—', 'qualificadas (A)', anterior ? pctDelta(pctA, anterior.pctA) : null));
-    kp.appendChild(kpi(winRate != null ? Math.round(winRate) + '%' : '—', 'taxa de ganho (ganhas / ganhas + perdidas)', anterior ? pctDelta(winRate, anterior.winRate) : null));
-    kp.appendChild(kpi(cicloMedio != null ? cicloMedio + ' dias' : '—', 'ciclo médio até Ganha/Perdida (baseado na última atualização)', anterior ? pctDelta(cicloMedio, anterior.cicloMedio) : null, true));
-    kp.appendChild(kpi(riscoRes.error ? '—' : (riscoRes.count || 0), 'fichas abertas sem próximo contato agendado', null));
+    kp.appendChild(kpi(winRate != null ? Math.round(winRate) + '%' : '—', 'taxa de ganho', anterior ? pctDelta(winRate, anterior.winRate) : null, false, 'Ganhas / (ganhas + perdidas)'));
+    kp.appendChild(kpi(cicloMedio != null ? cicloMedio + ' dias' : '—', 'ciclo médio até fechar', anterior ? pctDelta(cicloMedio, anterior.cicloMedio) : null, true));
+    kp.appendChild(kpi(riscoRes.error ? '—' : (riscoRes.count || 0), 'sem próximo contato', null));
     if (dias) {
       $('dashStatus').textContent = (rows.length >= 5000 ? 'Mostrando as 5000 fichas mais recentes do período. ' : '') + 'Variação vs. os ' + dias + ' dias anteriores.';
     }
@@ -1716,10 +1716,9 @@
     var soma = function(a){ return a.reduce(function(t, r){ return t + dgVal(r); }, 0); };
     var comValor = ganhas.filter(function(r){ return dgVal(r) > 0; });
     var kp = $('dashKpis');
-    kp.appendChild(kpi(brl(soma(abertas)), 'pipeline aberto (valor das oportunidades)', null));
+    kp.appendChild(kpi(brl(soma(abertas)), 'pipeline aberto', null, false, 'Soma do valor das oportunidades em aberto'));
     kp.appendChild(kpi(brl(soma(ganhas)), 'ganho no período', null));
-    kp.appendChild(kpi(comValor.length ? brl(soma(comValor) / comValor.length) : '—', 'ticket médio das ganhas', null));
-    kp.appendChild(kpi(brl(soma(perdidas)), 'valor perdido no período', null, true));
+    kp.appendChild(kpi(comValor.length ? brl(soma(comValor) / comValor.length) : '—', 'ticket médio', null, false, 'Valor médio das oportunidades ganhas'));
 
     // Alertas
     var atrasadas = abertas.filter(function(r){ return r.proxima_contato && new Date(r.proxima_contato + 'T00:00:00') < hoje; });

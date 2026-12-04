@@ -10,10 +10,9 @@
     var soma = function(a){ return a.reduce(function(t, r){ return t + dgVal(r); }, 0); };
     var comValor = ganhas.filter(function(r){ return dgVal(r) > 0; });
     var kp = $('dashKpis');
-    kp.appendChild(kpi(brl(soma(abertas)), 'pipeline aberto (valor das oportunidades)', null));
+    kp.appendChild(kpi(brl(soma(abertas)), 'pipeline aberto', null, false, 'Soma do valor das oportunidades em aberto'));
     kp.appendChild(kpi(brl(soma(ganhas)), 'ganho no período', null));
-    kp.appendChild(kpi(comValor.length ? brl(soma(comValor) / comValor.length) : '—', 'ticket médio das ganhas', null));
-    kp.appendChild(kpi(brl(soma(perdidas)), 'valor perdido no período', null, true));
+    kp.appendChild(kpi(comValor.length ? brl(soma(comValor) / comValor.length) : '—', 'ticket médio', null, false, 'Valor médio das oportunidades ganhas'));
 
     // Alertas
     var atrasadas = abertas.filter(function(r){ return r.proxima_contato && new Date(r.proxima_contato + 'T00:00:00') < hoje; });
