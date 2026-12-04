@@ -2860,8 +2860,8 @@
     return new Promise(function(resolve){
       var box = $('empresaPickList'); box.innerHTML = '';
       lista.forEach(function(v){
-        var b = document.createElement('button'); b.type = 'button'; b.className = 'login-submit'; b.style.marginTop = '10px';
-        b.textContent = v.nome; b.addEventListener('click', function(){ $('empresaPick').classList.add('hidden'); resolve(v); });
+        var b = document.createElement('button'); b.type = 'button'; b.className = 'pick-btn';
+        b.innerHTML = '<strong></strong><span></span>'; b.firstChild.textContent = v.nome; b.lastChild.textContent = v.papel === 'gestor' ? 'Gestor' : 'Vendedor'; b.addEventListener('click', function(){ $('empresaPick').classList.add('hidden'); resolve(v); });
         box.appendChild(b);
       });
       $('loginScreen').classList.add('hidden'); $('empresaPick').classList.remove('hidden');
@@ -2869,7 +2869,8 @@
   }
   // Resolve a empresa do usuário logado pelo e-mail. false = sem acesso (volta ao login).
   async function resolveEmpresa(){
-    var m = await sb.from('empresa_membros').select('empresa_id,papel,empresas(codigo,nome)');
+    var ses = await sb.auth.getSession(), uid = ses.data && ses.data.session && ses.data.session.user && ses.data.session.user.id;
+    var m = await sb.from('empresa_membros').select('empresa_id,papel,empresas(codigo,nome)').eq('user_id', uid);
     if (m.error) { EMP = null; return true; } // banco sem multiempresa: segue como antes
     var lista = (m.data || []).filter(function(x){ return x.empresas; }).map(function(x){ return { id: x.empresa_id, papel: x.papel, codigo: x.empresas.codigo, nome: x.empresas.nome }; })
       .sort(function(a, b){ return a.nome.localeCompare(b.nome, 'pt-BR'); });

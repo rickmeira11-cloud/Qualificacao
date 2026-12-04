@@ -240,7 +240,7 @@ ok('sem erro de JS no fluxo', errs.length === 0, errs.join(' | '));
   await pg.evaluate(() => { localStorage.setItem('multi', '1'); localStorage.setItem('empresaCodigo', ''); });
   await pg.reload(); await pg.waitForTimeout(500);
   const btns = await pg.$$eval('#empresaPickList button', b => b.map(x => x.textContent));
-  ok('várias empresas: aparece a escolha', btns.length === 2 && btns.includes('Beta Ltda'), btns.join('|'));
+  ok('várias empresas: aparece a escolha', btns.length === 2 && btns.some(x => x.startsWith('Beta Ltda')), btns.join('|'));
   await pg.click('#empresaPickList button:has-text("Beta Ltda")'); await pg.waitForTimeout(400);
   ok('escolha entra na empresa selecionada', (await pg.textContent('#empresaNome')) === 'Beta Ltda');
   ok('menu oferece trocar de empresa', await pg.$eval('#empresaTrocaBtn', e => !e.classList.contains('hidden')));
