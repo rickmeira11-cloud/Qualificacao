@@ -1,7 +1,7 @@
   // ---------- Equipe: o gestor gere os acessos da própria empresa ----------
   function mostraBtnEquipe(){ $('eqBtn').classList.toggle('hidden', !(isGestor && EMP)); }
   $('eqBtn').addEventListener('click', function(){ location.hash = '#/' + ROTAS.eq; });
-  function showEquipeView(){ showView('eq'); loadEquipe(); }
+  function showEquipeView(){ showView('eq'); loadEquipe(); carregaSegsEq(); }
   async function loadEquipe(){
     var r = await sb.rpc('membros_empresa', { p_empresa: EMP.id });
     var tb = $('eqTabela').querySelector('tbody'); tb.innerHTML = '';
@@ -41,4 +41,16 @@
     } else if (r.error) { msg.textContent = 'Não foi possível adicionar: ' + r.error.message; return; }
     $('eq-email').value = ''; $('eq-senha').value = ''; msg.textContent = 'Acesso adicionado.';
     loadEquipe();
+  });
+
+  // Segmentos próprios da empresa
+  function carregaSegsEq(){ $('eq-segs').value = (SEG_EMP && SEG_EMP.length ? SEG_EMP : []).join('\n'); }
+  $('eqSegBtn').addEventListener('click', async function(){
+    var msg = $('eqSegMsg'), arr = [], vistos = {};
+    $('eq-segs').value.split('\n').forEach(function(x){ x = x.trim(); var k = x.toLowerCase(); if (x && !vistos[k]) { vistos[k] = 1; arr.push(x); } });
+    msg.textContent = 'Salvando…';
+    var r = await sb.from('empresas').update({ segmentos: arr.length ? arr : null }).eq('id', EMP.id);
+    if (r.error) { msg.textContent = 'Não foi possível salvar: ' + r.error.message; return; }
+    SEG_EMP = arr.length ? arr : null; aplicaPacote(EMP.vertical);
+    msg.textContent = arr.length ? 'Segmentos salvos.' : 'Usando o padrão do tipo de negócio.';
   });

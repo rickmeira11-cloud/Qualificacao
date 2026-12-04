@@ -60,6 +60,7 @@
     var d = r.data && r.data[0];
     if (r.error || !d) { EMP = { id: esc.id, codigo: esc.codigo, nome: esc.nome, logo_url: null, papel: esc.papel, vertical: esc.vertical }; }
     else EMP = d;
+    try { var sg = await sb.from('empresas').select('segmentos').eq('id', EMP.id).maybeSingle(); SEG_EMP = sg.data && Array.isArray(sg.data.segmentos) ? sg.data.segmentos : null; } catch(e){ SEG_EMP = null; }
     lsSet('empresaCodigo', EMP.codigo); instalaFiltroEmpresa(); await carregaVerticais(); aplicaPacote(EMP.vertical);
     return await abrirSessaoEmpresa();
   }

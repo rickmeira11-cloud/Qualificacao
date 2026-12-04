@@ -88,6 +88,7 @@
     });
     return out;
   }
+  var SEG_EMP = null; // segmentos próprios da empresa (null = padrão do tipo de negócio)
   function packDe(vertical){
     var db = VERT_DB[vertical], base = PACOTES[vertical];
     if (!base) { // vertical nova: pacote neutro com os segmentos do catálogo
@@ -95,8 +96,9 @@
       base = Object.assign({}, g, { nome: db ? db.nome : vertical, posic: desc || g.posic, regras: [],
         geral: Object.assign({}, g.geral, { abertura: desc + 'Como funciona a gestão dos processos hoje na {empresa}?' }) });
     }
-    var segs = (vertical !== 'textil' && db && db.segmentos && db.segmentos.length) ? db.segmentos : base.segmentos;
-    return Object.assign({}, base, { segmentos: segs, regras: base.regras && base.regras.length ? base.regras : autoRegras(segs) });
+    var custom = SEG_EMP && SEG_EMP.length;
+    var segs = custom ? SEG_EMP : (vertical !== 'textil' && db && db.segmentos && db.segmentos.length) ? db.segmentos : base.segmentos;
+    return Object.assign({}, base, { segmentos: segs, regras: !custom && base.regras && base.regras.length ? base.regras : autoRegras(segs) });
   }
   function aplicaPacote(vertical){
     var pk = packDe(vertical || 'textil'); PACOTE_ATUAL = pk;

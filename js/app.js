@@ -2903,6 +2903,7 @@
     var d = r.data && r.data[0];
     if (r.error || !d) { EMP = { id: esc.id, codigo: esc.codigo, nome: esc.nome, logo_url: null, papel: esc.papel, vertical: esc.vertical }; }
     else EMP = d;
+    try { var sg = await sb.from('empresas').select('segmentos').eq('id', EMP.id).maybeSingle(); SEG_EMP = sg.data && Array.isArray(sg.data.segmentos) ? sg.data.segmentos : null; } catch(e){ SEG_EMP = null; }
     lsSet('empresaCodigo', EMP.codigo); instalaFiltroEmpresa(); await carregaVerticais(); aplicaPacote(EMP.vertical);
     return await abrirSessaoEmpresa();
   }
@@ -3221,6 +3222,7 @@
     });
     return out;
   }
+  var SEG_EMP = null; // segmentos próprios da empresa (null = padrão do tipo de negócio)
   function packDe(vertical){
     var db = VERT_DB[vertical], base = PACOTES[vertical];
     if (!base) { // vertical nova: pacote neutro com os segmentos do catálogo
@@ -3228,8 +3230,9 @@
       base = Object.assign({}, g, { nome: db ? db.nome : vertical, posic: desc || g.posic, regras: [],
         geral: Object.assign({}, g.geral, { abertura: desc + 'Como funciona a gestão dos processos hoje na {empresa}?' }) });
     }
-    var segs = (vertical !== 'textil' && db && db.segmentos && db.segmentos.length) ? db.segmentos : base.segmentos;
-    return Object.assign({}, base, { segmentos: segs, regras: base.regras && base.regras.length ? base.regras : autoRegras(segs) });
+    var custom = SEG_EMP && SEG_EMP.length;
+    var segs = custom ? SEG_EMP : (vertical !== 'textil' && db && db.segmentos && db.segmentos.length) ? db.segmentos : base.segmentos;
+    return Object.assign({}, base, { segmentos: segs, regras: !custom && base.regras && base.regras.length ? base.regras : autoRegras(segs) });
   }
   function aplicaPacote(vertical){
     var pk = packDe(vertical || 'textil'); PACOTE_ATUAL = pk;
@@ -3256,7 +3259,7 @@
   // ---------- Equipe: o gestor gere os acessos da própria empresa ----------
   function mostraBtnEquipe(){ $('eqBtn').classList.toggle('hidden', !(isGestor && EMP)); }
   $('eqBtn').addEventListener('click', function(){ location.hash = '#/' + ROTAS.eq; });
-  function showEquipeView(){ showView('eq'); loadEquipe(); }
+  function showEquipeView(){ showView('eq'); loadEquipe(); carregaSegsEq(); }
   async function loadEquipe(){
     var r = await sb.rpc('membros_empresa', { p_empresa: EMP.id });
     var tb = $('eqTabela').querySelector('tbody'); tb.innerHTML = '';
@@ -3296,5 +3299,17 @@
     } else if (r.error) { msg.textContent = 'Não foi possível adicionar: ' + r.error.message; return; }
     $('eq-email').value = ''; $('eq-senha').value = ''; msg.textContent = 'Acesso adicionado.';
     loadEquipe();
+  });
+
+  // Segmentos próprios da empresa
+  function carregaSegsEq(){ $('eq-segs').value = (SEG_EMP && SEG_EMP.length ? SEG_EMP : []).join('\n'); }
+  $('eqSegBtn').addEventListener('click', async function(){
+    var msg = $('eqSegMsg'), arr = [], vistos = {};
+    $('eq-segs').value.split('\n').forEach(function(x){ x = x.trim(); var k = x.toLowerCase(); if (x && !vistos[k]) { vistos[k] = 1; arr.push(x); } });
+    msg.textContent = 'Salvando…';
+    var r = await sb.from('empresas').update({ segmentos: arr.length ? arr : null }).eq('id', EMP.id);
+    if (r.error) { msg.textContent = 'Não foi possível salvar: ' + r.error.message; return; }
+    SEG_EMP = arr.length ? arr : null; aplicaPacote(EMP.vertical);
+    msg.textContent = arr.length ? 'Segmentos salvos.' : 'Usando o padrão do tipo de negócio.';
   });
 })();
