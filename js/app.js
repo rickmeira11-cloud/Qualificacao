@@ -2903,7 +2903,7 @@
     var d = r.data && r.data[0];
     if (r.error || !d) { EMP = { id: esc.id, codigo: esc.codigo, nome: esc.nome, logo_url: null, papel: esc.papel, vertical: esc.vertical }; }
     else EMP = d;
-    lsSet('empresaCodigo', EMP.codigo); instalaFiltroEmpresa(); aplicaPacote(EMP.vertical);
+    lsSet('empresaCodigo', EMP.codigo); instalaFiltroEmpresa(); await carregaVerticais(); aplicaPacote(EMP.vertical);
     return await abrirSessaoEmpresa();
   }
   // Acessos simultâneos: cada navegador ocupa 1 assento enquanto está aberto (renovado a cada minuto).
@@ -2992,7 +2992,46 @@
   $('adm-plano').addEventListener('change', function(){ if (PLANO_LIMITE[$('adm-plano').value] == null) $('adm-max').value = ''; ajustaLimitePlano(); });
   function brl(v){ return v == null ? '—' : Number(v).toLocaleString('pt-BR', { style:'currency', currency:'BRL' }); }
   function dataBr(d){ return d ? d.split('-').reverse().join('/') : '—'; }
+  var admVerts = [];
+  async function loadVerticais(){
+    var r = await sb.from('verticais').select('codigo,nome,descricao,segmentos,ativo,ordem').order('ordem');
+    admVerts = r.data || [];
+    var tb = $('admVertTabela').querySelector('tbody'); tb.innerHTML = '';
+    admVerts.forEach(function(v){
+      var tr = document.createElement('tr'); tr.style.cursor = 'pointer';
+      [v.nome, v.codigo, (v.segmentos || []).length + ' segmentos', v.ativo ? 'Sim' : 'Não'].forEach(function(c){ var td = document.createElement('td'); td.textContent = c; tr.appendChild(td); });
+      tr.addEventListener('click', function(){ abreVert(v); });
+      tb.appendChild(tr);
+    });
+    var sel = $('adm-vertical'), cur = sel.value;
+    sel.innerHTML = admVerts.filter(function(v){ return v.ativo; }).map(function(v){ return '<option value="' + escapeHtml(v.codigo) + '">' + escapeHtml(v.nome) + '</option>'; }).join('') || '<option value="textil">Indústria têxtil</option>';
+    if (cur) sel.value = cur;
+  }
+  var admVertCodigo = null;
+  function abreVert(v){
+    admVertCodigo = v ? v.codigo : null; $('admVertForm').classList.remove('hidden');
+    $('admv-nome').value = v ? v.nome : ''; $('admv-codigo').value = v ? v.codigo : ''; $('admv-codigo').disabled = !!v;
+    $('admv-desc').value = v ? v.descricao : ''; $('admv-segs').value = v ? (v.segmentos || []).join('\n') : 'Outro'; $('admv-ativo').checked = v ? v.ativo : true;
+    $('admvMsg').textContent = '';
+  }
+  $('admVertNovoBtn').addEventListener('click', function(){ abreVert(null); });
+  $('admvFechaBtn').addEventListener('click', function(){ $('admVertForm').classList.add('hidden'); });
+  $('admvSalvarBtn').addEventListener('click', async function(){
+    var nome = $('admv-nome').value.trim(), codigo = $('admv-codigo').value.trim().toLowerCase();
+    var segs = $('admv-segs').value.split('\n').map(function(x){ return x.trim(); }).filter(Boolean);
+    if (!nome) { $('admvMsg').textContent = 'Informe o nome.'; return; }
+    if (!admVertCodigo && !/^[a-z0-9-]{2,40}$/.test(codigo)) { $('admvMsg').textContent = 'Código: 2 a 40 caracteres, só letras minúsculas, números e hífen.'; return; }
+    if (!segs.length) { $('admvMsg').textContent = 'Informe ao menos um segmento.'; return; }
+    var d = { nome: nome, descricao: $('admv-desc').value.trim(), segmentos: segs, ativo: $('admv-ativo').checked };
+    var r;
+    if (admVertCodigo) r = await sb.from('verticais').update(d).eq('codigo', admVertCodigo);
+    else { d.codigo = codigo; d.ordem = 200; r = await sb.from('verticais').insert(d); }
+    if (r.error) { $('admvMsg').textContent = /duplicate|unique/i.test(r.error.message) ? 'Já existe um tipo com esse código.' : 'Não foi possível salvar: ' + r.error.message; return; }
+    $('admvMsg').textContent = 'Tipo de negócio salvo.'; admVertCodigo = d.codigo || admVertCodigo; $('admv-codigo').disabled = true;
+    loadVerticais();
+  });
   async function loadAdm(){
+    await loadVerticais();
     var r = await sb.rpc('admin_listar_empresas');
     var tb = $('admTabela').querySelector('tbody'); tb.innerHTML = '';
     if (r.error) { $('admMsg').textContent = 'Sem acesso ao painel (rode migration_admin.sql).'; return; }
@@ -3138,7 +3177,10 @@
   PACOTES.generico = {
     nome: 'Genérico', segmentos: ['Indústria', 'Comércio', 'Serviços', 'Tecnologia', 'Outro'],
     regras: [[/industri|fabric/, 'Indústria'], [/comerc|varej|atacad/, 'Comércio'], [/software|tecnolog|informatic/, 'Tecnologia'], [/servic|consultor/, 'Serviços']],
-    roteiros: {}, geral: PACOTES.distribuicao.geral, posic: 'Ajudamos empresas a conectar processos, custos e indicadores numa gestão única.',
+    roteiros: {}, posic: 'Ajudamos empresas a conectar processos, custos e indicadores numa gestão única.',
+    geral: { tema: 'Dor → Impacto → Prioridade', dores: [], abertura: 'Ajudamos empresas a conectar processos, custos e indicadores numa gestão única. Como funciona a gestão dos processos hoje na {empresa}?',
+      perguntas: ['Qual problema ou dificuldade a empresa enfrenta hoje na gestão?', 'Como isso afeta custos, prazos ou rentabilidade?', 'Esse problema é relevante o suficiente para justificar avaliar uma solução?'],
+      gancho: 'Hoje vocês estão plenamente satisfeitos com a capacidade do sistema em atender às necessidades da operação e da gestão?' },
     erp: ['TOTVS', 'Senior', 'Sankhya', 'SAP', 'Oracle', 'ERP próprio', 'Planilhas', 'Nenhum'], concorrente: ['TOTVS', 'Senior', 'Sankhya', 'SAP', 'ERP próprio', 'Planilhas'],
     battle: { 'TOTVS': PERG_GENERICAS_ERP, 'Senior': PERG_GENERICAS_ERP }, usaColecao: false, produtos: ['Solução completa', 'Módulo específico'],
     stack: ['Sistemas complementares (CRM, BI, etc.)', 'Ex: Power BI, CRM atual...'],
@@ -3147,10 +3189,37 @@
   };
   var PACOTE_ATUAL = PACOTES.textil;
   function marcaDaEmpresa(){ return (typeof EMP !== 'undefined' && EMP && EMP.nome) || 'Systêxtil'; }
+  // Catálogo de verticais (tabela "verticais"): segmentos e descrição mantidos pelo administrador da plataforma.
+  var VERT_DB = {};
+  async function carregaVerticais(){
+    try {
+      var r = await sb.from('verticais').select('codigo,nome,descricao,segmentos,ativo,ordem').order('ordem');
+      if (!r.error) { VERT_DB = {}; (r.data || []).forEach(function(v){ VERT_DB[v.codigo] = v; }); }
+    } catch (e) {}
+  }
+  function autoRegras(segs){
+    var out = [];
+    segs.forEach(function(sg){
+      if (/^outro/i.test(sg)) return;
+      var ws = semAcento(sg).split(/[^a-z0-9]+/).filter(function(w){ return w.length >= 5; });
+      if (ws.length) out.push([new RegExp(ws.map(function(w){ return w.slice(0, 6); }).join('|')), sg]);
+    });
+    return out;
+  }
+  function packDe(vertical){
+    var db = VERT_DB[vertical], base = PACOTES[vertical];
+    if (!base) { // vertical nova: pacote neutro com os segmentos do catálogo
+      var g = PACOTES.generico, desc = db && db.descricao ? db.descricao + ' ' : '';
+      base = Object.assign({}, g, { nome: db ? db.nome : vertical, posic: desc || g.posic, regras: [],
+        geral: Object.assign({}, g.geral, { abertura: desc + 'Como funciona a gestão dos processos hoje na {empresa}?' }) });
+    }
+    var segs = (vertical !== 'textil' && db && db.segmentos && db.segmentos.length) ? db.segmentos : base.segmentos;
+    return Object.assign({}, base, { segmentos: segs, regras: base.regras && base.regras.length ? base.regras : autoRegras(segs) });
+  }
   function aplicaPacote(vertical){
-    var pk = PACOTES[vertical] || PACOTES.textil; PACOTE_ATUAL = pk;
+    var pk = packDe(vertical || 'textil'); PACOTE_ATUAL = pk;
     SEGMENTOS = pk.segmentos; REGRAS_SEG = pk.regras; ROTEIRO_SEG = pk.roteiros; ROTEIRO_GERAL = pk.geral; POSICIONAMENTO = pk.posic;
-    BATTLE_PERG = Object.assign({}, PACOTES.textil === pk ? {} : { 'ERP próprio': PACOTES.textil.battle['ERP próprio'], 'Planilhas': PACOTES.textil.battle['Planilhas'] }, pk.battle);
+    BATTLE_PERG = Object.assign({}, (vertical || 'textil') === 'textil' ? {} : { 'ERP próprio': PACOTES.textil.battle['ERP próprio'], 'Planilhas': PACOTES.textil.battle['Planilhas'] }, pk.battle);
     LISTAS.erp.base = pk.erp.slice(); LISTAS.concorrente.base = pk.concorrente.slice();
     // segmento
     var sel = $('f-segmento'), v = sel.value;

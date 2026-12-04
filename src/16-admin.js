@@ -15,7 +15,46 @@
   $('adm-plano').addEventListener('change', function(){ if (PLANO_LIMITE[$('adm-plano').value] == null) $('adm-max').value = ''; ajustaLimitePlano(); });
   function brl(v){ return v == null ? '—' : Number(v).toLocaleString('pt-BR', { style:'currency', currency:'BRL' }); }
   function dataBr(d){ return d ? d.split('-').reverse().join('/') : '—'; }
+  var admVerts = [];
+  async function loadVerticais(){
+    var r = await sb.from('verticais').select('codigo,nome,descricao,segmentos,ativo,ordem').order('ordem');
+    admVerts = r.data || [];
+    var tb = $('admVertTabela').querySelector('tbody'); tb.innerHTML = '';
+    admVerts.forEach(function(v){
+      var tr = document.createElement('tr'); tr.style.cursor = 'pointer';
+      [v.nome, v.codigo, (v.segmentos || []).length + ' segmentos', v.ativo ? 'Sim' : 'Não'].forEach(function(c){ var td = document.createElement('td'); td.textContent = c; tr.appendChild(td); });
+      tr.addEventListener('click', function(){ abreVert(v); });
+      tb.appendChild(tr);
+    });
+    var sel = $('adm-vertical'), cur = sel.value;
+    sel.innerHTML = admVerts.filter(function(v){ return v.ativo; }).map(function(v){ return '<option value="' + escapeHtml(v.codigo) + '">' + escapeHtml(v.nome) + '</option>'; }).join('') || '<option value="textil">Indústria têxtil</option>';
+    if (cur) sel.value = cur;
+  }
+  var admVertCodigo = null;
+  function abreVert(v){
+    admVertCodigo = v ? v.codigo : null; $('admVertForm').classList.remove('hidden');
+    $('admv-nome').value = v ? v.nome : ''; $('admv-codigo').value = v ? v.codigo : ''; $('admv-codigo').disabled = !!v;
+    $('admv-desc').value = v ? v.descricao : ''; $('admv-segs').value = v ? (v.segmentos || []).join('\n') : 'Outro'; $('admv-ativo').checked = v ? v.ativo : true;
+    $('admvMsg').textContent = '';
+  }
+  $('admVertNovoBtn').addEventListener('click', function(){ abreVert(null); });
+  $('admvFechaBtn').addEventListener('click', function(){ $('admVertForm').classList.add('hidden'); });
+  $('admvSalvarBtn').addEventListener('click', async function(){
+    var nome = $('admv-nome').value.trim(), codigo = $('admv-codigo').value.trim().toLowerCase();
+    var segs = $('admv-segs').value.split('\n').map(function(x){ return x.trim(); }).filter(Boolean);
+    if (!nome) { $('admvMsg').textContent = 'Informe o nome.'; return; }
+    if (!admVertCodigo && !/^[a-z0-9-]{2,40}$/.test(codigo)) { $('admvMsg').textContent = 'Código: 2 a 40 caracteres, só letras minúsculas, números e hífen.'; return; }
+    if (!segs.length) { $('admvMsg').textContent = 'Informe ao menos um segmento.'; return; }
+    var d = { nome: nome, descricao: $('admv-desc').value.trim(), segmentos: segs, ativo: $('admv-ativo').checked };
+    var r;
+    if (admVertCodigo) r = await sb.from('verticais').update(d).eq('codigo', admVertCodigo);
+    else { d.codigo = codigo; d.ordem = 200; r = await sb.from('verticais').insert(d); }
+    if (r.error) { $('admvMsg').textContent = /duplicate|unique/i.test(r.error.message) ? 'Já existe um tipo com esse código.' : 'Não foi possível salvar: ' + r.error.message; return; }
+    $('admvMsg').textContent = 'Tipo de negócio salvo.'; admVertCodigo = d.codigo || admVertCodigo; $('admv-codigo').disabled = true;
+    loadVerticais();
+  });
   async function loadAdm(){
+    await loadVerticais();
     var r = await sb.rpc('admin_listar_empresas');
     var tb = $('admTabela').querySelector('tbody'); tb.innerHTML = '';
     if (r.error) { $('admMsg').textContent = 'Sem acesso ao painel (rode migration_admin.sql).'; return; }

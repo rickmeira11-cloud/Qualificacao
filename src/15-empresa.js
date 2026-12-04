@@ -60,7 +60,7 @@
     var d = r.data && r.data[0];
     if (r.error || !d) { EMP = { id: esc.id, codigo: esc.codigo, nome: esc.nome, logo_url: null, papel: esc.papel, vertical: esc.vertical }; }
     else EMP = d;
-    lsSet('empresaCodigo', EMP.codigo); instalaFiltroEmpresa(); aplicaPacote(EMP.vertical);
+    lsSet('empresaCodigo', EMP.codigo); instalaFiltroEmpresa(); await carregaVerticais(); aplicaPacote(EMP.vertical);
     return await abrirSessaoEmpresa();
   }
   // Acessos simultâneos: cada navegador ocupa 1 assento enquanto está aberto (renovado a cada minuto).

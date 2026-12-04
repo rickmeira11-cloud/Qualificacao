@@ -59,7 +59,10 @@
   PACOTES.generico = {
     nome: 'Genérico', segmentos: ['Indústria', 'Comércio', 'Serviços', 'Tecnologia', 'Outro'],
     regras: [[/industri|fabric/, 'Indústria'], [/comerc|varej|atacad/, 'Comércio'], [/software|tecnolog|informatic/, 'Tecnologia'], [/servic|consultor/, 'Serviços']],
-    roteiros: {}, geral: PACOTES.distribuicao.geral, posic: 'Ajudamos empresas a conectar processos, custos e indicadores numa gestão única.',
+    roteiros: {}, posic: 'Ajudamos empresas a conectar processos, custos e indicadores numa gestão única.',
+    geral: { tema: 'Dor → Impacto → Prioridade', dores: [], abertura: 'Ajudamos empresas a conectar processos, custos e indicadores numa gestão única. Como funciona a gestão dos processos hoje na {empresa}?',
+      perguntas: ['Qual problema ou dificuldade a empresa enfrenta hoje na gestão?', 'Como isso afeta custos, prazos ou rentabilidade?', 'Esse problema é relevante o suficiente para justificar avaliar uma solução?'],
+      gancho: 'Hoje vocês estão plenamente satisfeitos com a capacidade do sistema em atender às necessidades da operação e da gestão?' },
     erp: ['TOTVS', 'Senior', 'Sankhya', 'SAP', 'Oracle', 'ERP próprio', 'Planilhas', 'Nenhum'], concorrente: ['TOTVS', 'Senior', 'Sankhya', 'SAP', 'ERP próprio', 'Planilhas'],
     battle: { 'TOTVS': PERG_GENERICAS_ERP, 'Senior': PERG_GENERICAS_ERP }, usaColecao: false, produtos: ['Solução completa', 'Módulo específico'],
     stack: ['Sistemas complementares (CRM, BI, etc.)', 'Ex: Power BI, CRM atual...'],
@@ -68,10 +71,37 @@
   };
   var PACOTE_ATUAL = PACOTES.textil;
   function marcaDaEmpresa(){ return (typeof EMP !== 'undefined' && EMP && EMP.nome) || 'Systêxtil'; }
+  // Catálogo de verticais (tabela "verticais"): segmentos e descrição mantidos pelo administrador da plataforma.
+  var VERT_DB = {};
+  async function carregaVerticais(){
+    try {
+      var r = await sb.from('verticais').select('codigo,nome,descricao,segmentos,ativo,ordem').order('ordem');
+      if (!r.error) { VERT_DB = {}; (r.data || []).forEach(function(v){ VERT_DB[v.codigo] = v; }); }
+    } catch (e) {}
+  }
+  function autoRegras(segs){
+    var out = [];
+    segs.forEach(function(sg){
+      if (/^outro/i.test(sg)) return;
+      var ws = semAcento(sg).split(/[^a-z0-9]+/).filter(function(w){ return w.length >= 5; });
+      if (ws.length) out.push([new RegExp(ws.map(function(w){ return w.slice(0, 6); }).join('|')), sg]);
+    });
+    return out;
+  }
+  function packDe(vertical){
+    var db = VERT_DB[vertical], base = PACOTES[vertical];
+    if (!base) { // vertical nova: pacote neutro com os segmentos do catálogo
+      var g = PACOTES.generico, desc = db && db.descricao ? db.descricao + ' ' : '';
+      base = Object.assign({}, g, { nome: db ? db.nome : vertical, posic: desc || g.posic, regras: [],
+        geral: Object.assign({}, g.geral, { abertura: desc + 'Como funciona a gestão dos processos hoje na {empresa}?' }) });
+    }
+    var segs = (vertical !== 'textil' && db && db.segmentos && db.segmentos.length) ? db.segmentos : base.segmentos;
+    return Object.assign({}, base, { segmentos: segs, regras: base.regras && base.regras.length ? base.regras : autoRegras(segs) });
+  }
   function aplicaPacote(vertical){
-    var pk = PACOTES[vertical] || PACOTES.textil; PACOTE_ATUAL = pk;
+    var pk = packDe(vertical || 'textil'); PACOTE_ATUAL = pk;
     SEGMENTOS = pk.segmentos; REGRAS_SEG = pk.regras; ROTEIRO_SEG = pk.roteiros; ROTEIRO_GERAL = pk.geral; POSICIONAMENTO = pk.posic;
-    BATTLE_PERG = Object.assign({}, PACOTES.textil === pk ? {} : { 'ERP próprio': PACOTES.textil.battle['ERP próprio'], 'Planilhas': PACOTES.textil.battle['Planilhas'] }, pk.battle);
+    BATTLE_PERG = Object.assign({}, (vertical || 'textil') === 'textil' ? {} : { 'ERP próprio': PACOTES.textil.battle['ERP próprio'], 'Planilhas': PACOTES.textil.battle['Planilhas'] }, pk.battle);
     LISTAS.erp.base = pk.erp.slice(); LISTAS.concorrente.base = pk.concorrente.slice();
     // segmento
     var sel = $('f-segmento'), v = sel.value;
