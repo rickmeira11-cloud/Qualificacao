@@ -14,6 +14,18 @@
 <meta name="theme-color" content="#6e2e8e">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <script>try{var t=localStorage.getItem('tema');if(t==='dark')document.documentElement.setAttribute('data-theme','dark');}catch(e){}</script>
+<script>
+(function(){
+  if (!/[?&]tema=mira(&|$)/.test(location.search)) return;
+  var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'css/mira.css'; document.head.appendChild(l);
+  document.addEventListener('DOMContentLoaded', function(){
+    document.title = 'mira — Mire no lead certo';
+    document.querySelectorAll('img.login-logo').forEach(function(i){ i.src = 'mira/logo-escuro.svg'; i.alt = 'mira'; });
+    document.querySelectorAll('img.brand-logo').forEach(function(i){ i.src = 'mira/logo-claro.svg'; i.alt = 'mira'; });
+    var t = document.querySelector('.side-brand .brand-text strong'); if (t) t.textContent = 'Mire no lead certo';
+  });
+})();
+</script>
 </head>
 <body>
 

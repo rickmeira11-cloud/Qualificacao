@@ -1,0 +1,24 @@
+/* Prévia do rebrand "Mira" — só carrega com ?tema=mira. Não altera a versão oficial. */
+:root{
+  --bg:#f2f2f8; --surface:#ffffff; --surface-2:#eceef7; --border:#e1e2ee;
+  --text:#131428; --text-dim:#5d5f78;
+  --accent:#2f3aed; --accent-ink:#ffffff; --accent-dark:#2229b8; --accent-bg:#e8eafd;
+  --good:#1fae7a; --good-bg:#dcf5ec; --warn:#b8741a; --warn-bg:#fbeedb; --bad:#d6402a; --bad-bg:#fde8e4;
+  --mira:#ff5a3c;
+}
+.sidebar{ background:#131428; color:#c9cbe0; }
+.sidebar .side-link{ color:#c9cbe0; }
+.sidebar .side-link.active{ background:rgba(255,90,60,.16); color:#fff; box-shadow:inset 3px 0 0 var(--mira); }
+.side-brand .brand-text strong{ color:#fff; }
+.side-brand .brand-text span, .side-brand .brand-text small{ color:#9ea1c4; }
+.brand-logo, .login-logo{ height:auto; }
+.side-brand .brand-logo{ max-height:40px; }
+.login-logo{ max-height:44px; }
+/* CTAs principais em laranja Mira, texto em tinta */
+#novoBtn.active, .login-card button[type=submit], #loginBtn, .btn-primary, #histNovoBtn, .hist-novo{ background:var(--mira); color:#131428; }
+button.primary, .primary-btn, #saveBtn, #salvarBtn{ background:var(--mira); color:#131428; border-color:var(--mira); }
+.to-top{ background:var(--mira); color:#131428; }
+.kpi-grid .kpi{ border-top-color:var(--mira); }
+.bar-fill{ background:var(--accent); }
+a{ color:var(--accent); }
+.seg-chip{ background:var(--accent-bg); color:var(--accent-dark); }
