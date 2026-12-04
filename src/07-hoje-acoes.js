@@ -139,6 +139,7 @@
     var semAgenda = abertas.filter(function(r){ return !r.proxima_contato; });
     var pend = abertas.filter(function(r){ return r.pendencia_interna; });
     var riscos = abertas.filter(function(r){ return r.risco_motivo; });
+    renderSla(abertas, hojeD);
     var kEl = $('hojeKpis'); kEl.innerHTML = '';
     [[agora.filter(function(r){ return r.proxima_contato === hoje; }).length, 'Contatos de hoje'],
      [agora.filter(function(r){ return r.proxima_contato < hoje; }).length, 'Atrasados'],

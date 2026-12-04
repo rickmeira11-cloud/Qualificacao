@@ -384,8 +384,10 @@
       });
       var del = item.querySelector('.hist-del');
       if (del) del.addEventListener('click', function(e){ e.stopPropagation(); if (excluida) restoreLead(row); else deleteLead(row); });
+      addSelecao(item, row);
       container.appendChild(item);
     });
+    atualizaSelBar();
   }
 
   var HIST_SIZE = 10;

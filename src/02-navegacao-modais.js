@@ -240,6 +240,7 @@
   document.addEventListener('keydown', function(e){
     if (e.key !== 'Escape') return;
     hideModal($('passModal'));
+    hideModal($('reatribModal'));
     hideModal($('filtroModal'));
     hideModal($('homeConfirmModal'));
     hideModal($('auditModal'));

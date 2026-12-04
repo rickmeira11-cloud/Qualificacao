@@ -190,6 +190,18 @@ ok('sem erro de JS no fluxo', errs.length === 0, errs.join(' | '));
   ok('clicar no logo leva ao Dashboard', (await pg.evaluate(() => location.hash)) === '#/hoje' && !(await pg.isVisible('#historyView')), await pg.evaluate(() => location.hash));
 }
 
+// 2g. Gestor: SLA no Hoje e reatribuição em lote na lista
+{
+  await pg.evaluate(() => { location.hash = '#/hoje'; }); await pg.waitForTimeout(600);
+  ok('gestor vê o card de SLA no Hoje', await pg.isVisible('#hojeSlaCard'), '');
+  await pg.evaluate(() => { location.hash = '#/historico'; }); await pg.waitForTimeout(700);
+  const n = await pg.locator('#historyList .hist-sel').count();
+  await pg.locator('#historyList .hist-sel').first().check(); await pg.waitForTimeout(150);
+  ok('lista tem seleção e barra de reatribuição', n >= 1 && await pg.isVisible('#histSelBar'), String(n));
+  await pg.click('#histSelBtn'); await pg.waitForTimeout(300);
+  ok('Reatribuir abre o modal', await pg.isVisible('#reatribModal'), '');
+}
+
 await browser.close(); server.close();
 console.log(falhas ? falhas + ' falha(s).' : 'Todos os testes de tela passaram.');
 process.exit(falhas ? 1 : 0);

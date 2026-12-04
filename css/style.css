@@ -487,3 +487,6 @@ input:focus, select:focus, textarea:focus{ box-shadow:0 0 0 3px var(--accent-bg)
 #comView #comFollow .hist-item,#comView #comRiscos .hist-item,#comView #comPend .hist-item{ padding:10px; }
 #comView .copy-btn{ margin-top:0; }
 @media (max-width:560px){ #comView .kpi-grid{ grid-template-columns:1fr 1fr; } }
+.sel-bar{ display:flex; align-items:center; gap:10px; flex-wrap:wrap; background:var(--accent-bg); color:var(--accent-dark); border-radius:10px; padding:8px 12px; margin:0 0 10px; font-weight:600; font-size:.86rem; }
+.sel-bar .copy-btn{ margin:0; }
+.hist-sel{ width:18px; height:18px; flex:none; margin:0 10px 0 0; accent-color:var(--accent); cursor:pointer; }

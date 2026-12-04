@@ -567,6 +567,7 @@
   <div class="wrap hidden" id="hojeView">
     <p class="side-note" id="hojeStatus" aria-live="polite"></p>
     <div class="kpi-grid" id="hojeKpis"></div>
+    <div class="card hidden" id="hojeSlaCard"><h2>SLA vencido por vendedor</h2><p class="side-note">Leads em aberto sem primeiro contato dentro do prazo ou com contato atrasado. Reatribua para quem pode agir.</p><div class="tbl-wrap" id="hojeSla"></div></div>
     <div class="card"><h2>Contatos de hoje e atrasados</h2><p class="side-note">Registre o contato para anotar a conversa e agendar o próximo.</p><div id="hojeAgora"></div></div>
     <div class="card"><h2>Paradas na etapa</h2><p class="side-note">Fichas há mais tempo na etapa do que a média das que avançaram (sem histórico suficiente, usa 14 dias).</p><div id="hojeParadas"></div></div>
     <div class="grid2">
@@ -645,6 +646,7 @@
       </div>
       <div class="hf-chips" id="hfChips"></div>
       <p class="side-note" id="historyStatus" aria-live="polite">Carregando...</p>
+      <div class="sel-bar hidden" id="histSelBar"><span id="histSelCount"></span><button class="copy-btn" id="histSelBtn" type="button">Reatribuir…</button><button class="copy-btn" id="histSelClear" type="button">Limpar seleção</button></div>
       <div id="historyList"></div>
       <div class="pager hidden" id="histPager">
         <button class="copy-btn" id="histPrevBtn" type="button">← Anterior</button>
@@ -710,6 +712,23 @@
       <span class="grow"></span>
       <button class="copy-btn" id="hfClearBtn" type="button">Limpar</button>
       <button class="login-submit" id="hfApplyBtn" type="button">Aplicar</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay hidden" id="reatribModal">
+  <div class="modal-box modal-box-sm" role="dialog" aria-modal="true" aria-labelledby="reatribTitle">
+    <div class="modal-head">
+      <h2 id="reatribTitle">Reatribuir leads</h2>
+      <button class="modal-close" id="reatribClose" type="button" aria-label="Fechar">&times;</button>
+    </div>
+    <p class="side-note" id="reatribInfo"></p>
+    <label for="reatribSel">Novo responsável</label>
+    <select id="reatribSel"></select>
+    <p class="side-note" id="reatribMsg" aria-live="polite"></p>
+    <div class="hf-actions" style="display:flex;gap:8px;justify-content:flex-end;">
+      <button class="copy-btn" id="reatribCancel" type="button">Cancelar</button>
+      <button class="login-submit" id="reatribGo" type="button" style="width:auto;padding:9px 22px;">Reatribuir</button>
     </div>
   </div>
 </div>
