@@ -34,7 +34,7 @@
     $('admForm').classList.remove('hidden');
     $('admFormTitulo').textContent = e ? 'Editar empresa' : 'Nova empresa';
     $('adm-nome').value = e ? e.nome : ''; $('adm-codigo').value = e ? e.codigo : ''; $('adm-codigo').disabled = !!e;
-    $('adm-status').value = e ? e.status : 'ativa'; $('adm-plano').value = e ? e.plano : 'person';
+    $('adm-status').value = e ? e.status : 'ativa'; $('adm-vertical').value = e ? (e.vertical || 'textil') : 'textil'; $('adm-plano').value = e ? e.plano : 'person';
     $('adm-max').value = e && e.max_usuarios ? e.max_usuarios : ''; ajustaLimitePlano(); $('adm-valor').value = e && e.valor_mensal != null ? e.valor_mensal : '';
     $('adm-ini').value = e && e.contrato_inicio || ''; $('adm-fim').value = e && e.contrato_fim || ''; $('adm-obs').value = e && e.obs || '';
     $('admFormMsg').textContent = ''; $('admMembroMsg').textContent = '';
@@ -48,7 +48,7 @@
     var nome = $('adm-nome').value.trim(), codigo = $('adm-codigo').value.trim().toLowerCase();
     if (!nome) { $('admFormMsg').textContent = 'Informe o nome da empresa.'; return; }
     if (!admEmpresaId && !/^[a-z0-9-]{2,40}$/.test(codigo)) { $('admFormMsg').textContent = 'Código: 2 a 40 caracteres, só letras minúsculas, números e hífen.'; return; }
-    var d = { nome: nome, status: $('adm-status').value, plano: $('adm-plano').value,
+    var d = { nome: nome, vertical: $('adm-vertical').value, status: $('adm-status').value, plano: $('adm-plano').value,
       max_usuarios: $('adm-plano').value === 'custom' && $('adm-max').value ? parseInt($('adm-max').value, 10) : null, valor_mensal: $('adm-valor').value ? Number($('adm-valor').value) : null,
       contrato_inicio: $('adm-ini').value || null, contrato_fim: $('adm-fim').value || null, obs: $('adm-obs').value.trim() || null };
     var r;

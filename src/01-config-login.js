@@ -44,6 +44,15 @@
     return first.charAt(0).toUpperCase() + first.slice(1).toLowerCase();
   }
 
+  // Apelido (nome exibido no app); o login continua sendo o e-mail. Fica em user_metadata do Supabase Auth.
+  var apelido = '';
+  function nomeApp(){ return apelido || firstNameFromEmail(currentLoginEmail); }
+  function mostraNomeApp(){
+    $('userMenuBtn').querySelector('span').textContent = (apelido || currentUserEmail || 'Usuário') + ' ▾';
+    $('refNomeVendedor').textContent = nomeApp() || '[seu nome]';
+    $('refNomeVendedorSdr').textContent = nomeApp() || '[seu nome]';
+  }
+
   // ---------- LOGIN ----------
   $('loginForm').addEventListener('submit', async function(e){
     e.preventDefault();
@@ -79,11 +88,10 @@
     if (!(await resolveEmpresa())) return;
     $('loginScreen').classList.add('hidden'); carregaListas();
     $('appScreen').classList.remove('hidden');
-    $('userMenuBtn').querySelector('span').textContent = (currentUserEmail || 'Usuário') + ' ▾';
     $('f-vendedor').value = firstNameFromEmail(currentLoginEmail);
-    $('refNomeVendedor').textContent = firstNameFromEmail(currentLoginEmail) || '[seu nome]';
-    $('refNomeVendedorSdr').textContent = firstNameFromEmail(currentLoginEmail) || '[seu nome]';
     var sess = await sb.auth.getSession();
+    var um = sess.data && sess.data.session && sess.data.session.user && sess.data.session.user.user_metadata;
+    apelido = (um && um.apelido) || ''; mostraNomeApp();
     var meta = sess.data && sess.data.session && sess.data.session.user && sess.data.session.user.app_metadata;
     isGestor = EMP ? EMP.papel === 'gestor' : (!!meta && meta.role === 'gestor');
     renderEmpresa(); detectaAdminPlataforma().then(function(){ if (location.hash === '#/' + ROTAS.adm) { currentView = null; route(); } });

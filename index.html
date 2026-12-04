@@ -65,6 +65,7 @@
           <button class="dropdown-item hidden" id="empresaTrocaBtn" type="button">Trocar de empresa</button>
           <button class="dropdown-item hidden" id="empresaCfgBtn" type="button">Logo da empresa</button>
           <input type="file" id="empresaLogoFile" accept="image/png,image/jpeg,image/svg+xml,image/webp" class="hidden">
+          <button class="dropdown-item" id="apelidoBtn" type="button">Meu nome no app</button>
           <button class="dropdown-item" id="changePassBtn" type="button">Trocar senha</button>
           <button class="dropdown-item" id="notifBtn" type="button">Ativar avisos de follow-up</button>
         </div>
@@ -421,15 +422,15 @@
         <details class="ref">
           <summary>Abertura por canal</summary>
           <div class="ref-body">
-            <p><strong>Site / WhatsApp receptivo:</strong> "Boa tarde! Me chamo <span id="refNomeVendedorSdr">[seu nome]</span> e faço parte do time comercial da Systêxtil. Recebi seu contato, poderia me explicar melhor o que precisa?"</p>
-            <p><strong>WhatsApp ativo / Ligação:</strong> "Somos um ERP especializado na gestão de empresas da cadeia têxtil e da moda, com 35 anos de mercado."</p>
-            <span class="tag">Autoridade: marcas como Lunelli, LIVE!, Karsten e Capricórnio usam a solução.</span>
+            <p><strong>Site / WhatsApp receptivo:</strong> "Boa tarde! Me chamo <span id="refNomeVendedorSdr">[seu nome]</span> e faço parte do time comercial da <span class="emp-nome">Systêxtil</span>. Recebi seu contato, poderia me explicar melhor o que precisa?"</p>
+            <p><strong>WhatsApp ativo / Ligação:</strong> "<span id="pkApresentacao">Somos um ERP especializado na gestão de empresas da cadeia têxtil e da moda, com 35 anos de mercado.</span>"</p>
+            <span class="tag" id="pkAutoridade">Autoridade: marcas como Lunelli, LIVE!, Karsten e Capricórnio usam a solução.</span>
           </div>
         </details>
         <details class="ref">
           <summary>Checklist de qualificação (SDR)</summary>
           <div class="ref-body">
-            <p>Qual setor você atua? Qual o segmento dentro da cadeia têxtil/moda?</p>
+            <p id="pkSetor">Qual setor você atua? Qual o segmento dentro da cadeia têxtil/moda?</p>
             <div class="resp-row"><input type="text" class="resp-input" data-key="setor_atuacao" placeholder="Resposta do cliente..."></div>
             <p>Já usam algum ERP? Se sim, qual?</p>
             <div class="resp-row"><input type="text" class="resp-input" data-sync="f-erp" placeholder="Resposta do cliente..."></div>
@@ -443,13 +444,13 @@
         <details class="ref">
           <summary>Encerramento — qualificado</summary>
           <div class="ref-body">
-            <p>"Perfeito! Com essas informações já posso avançar com você. Vamos marcar uma conversa mais detalhada para te apresentar como o Systêxtil pode atender sua empresa."</p>
+            <p>"Perfeito! Com essas informações já posso avançar com você. Vamos marcar uma conversa mais detalhada para te apresentar como o <span class="emp-nome">Systêxtil</span> pode atender sua empresa."</p>
           </div>
         </details>
         <details class="ref">
           <summary>Encerramento — desqualificado (funil de nutrição)</summary>
           <div class="ref-body">
-            <p>"Agradecemos muito o seu interesse na Systêxtil. Neste momento entendemos que talvez não seja o timing ideal, mas seguimos à disposição para futuras demandas. Enquanto isso, te convido a acompanhar nossos conteúdos nas redes sociais."</p>
+            <p>"Agradecemos muito o seu interesse na <span class="emp-nome">Systêxtil</span>. Neste momento entendemos que talvez não seja o timing ideal, mas seguimos à disposição para futuras demandas. Enquanto isso, te convido a acompanhar nossos conteúdos nas redes sociais."</p>
             <span class="tag">Marcar status da ficha como "Em nutrição" (não "Descartada").</span>
           </div>
         </details>
@@ -462,14 +463,14 @@
         <details class="ref" open>
           <summary>1. Abertura</summary>
           <div class="ref-body">
-            <p>"Aqui é <span id="refNomeVendedor">[seu nome]</span>, da Systêxtil. Antes de te apresentar algo, posso fazer 4 perguntas rápidas pra confirmar que faz sentido pra vocês?"</p>
+            <p>"Aqui é <span id="refNomeVendedor">[seu nome]</span>, da <span class="emp-nome">Systêxtil</span>. Antes de te apresentar algo, posso fazer 4 perguntas rápidas pra confirmar que faz sentido pra vocês?"</p>
             <span class="tag">Alerta: recusa em responder ou pedir só preço → baixa maturidade.</span>
           </div>
         </details>
         <details class="ref">
           <summary>2. Perfil da empresa</summary>
           <div class="ref-body">
-            <p>Atuação na cadeia têxtil — confecção, atacado, varejo ou mais de uma?</p>
+            <p id="pkAtuacao">Atuação na cadeia têxtil — confecção, atacado, varejo ou mais de uma?</p>
             <div class="resp-row"><input type="text" class="resp-input" data-key="setor_atuacao" placeholder="Resposta do cliente..."></div>
             <p>Produção própria, terceirizada ou mista?</p>
             <div class="resp-row"><input type="text" class="resp-input" data-key="producao_tipo" placeholder="Resposta do cliente..."></div>
@@ -614,6 +615,9 @@
         <div><label for="adm-plano">Plano</label><select id="adm-plano"><option value="person">Person (1 acesso)</option><option value="enterprise">Enterprise (até 5 acessos)</option><option value="custom">Custom (definir acessos)</option></select></div>
         <div><label for="adm-max">Acessos simultâneos</label><input type="number" min="1" id="adm-max" placeholder="sem limite"></div>
         <div><label for="adm-valor">Valor mensal (R$)</label><input type="number" min="0" step="0.01" id="adm-valor"></div>
+      </div>
+      <div class="row2">
+        <div><label for="adm-vertical">Perfil / tipo de negócio</label><select id="adm-vertical"><option value="textil">Indústria têxtil</option><option value="distribuicao">Distribuição e comércio</option><option value="generico">Genérico</option></select></div>
       </div>
       <div class="row2">
         <div><label for="adm-ini">Início do contrato</label><input type="date" id="adm-ini"></div>

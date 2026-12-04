@@ -1,14 +1,15 @@
   // Segmento padronizado + roteiro por segmento (Playbook Comercial).
   var SEGMENTOS = ['Confecção','Tecelagem plana','Tecelagem circular','Beneficiamento','Fiação','Verticalizada','Outro'];
+  var REGRAS_SEG = [
+    [/verticaliz/, 'Verticalizada'], [/circular|malha/, 'Tecelagem circular'],
+    [/beneficiament|tinturar|tingiment|estamparia|acabament|lavanderia/, 'Beneficiamento'],
+    [/tecelagem|tecido|\btear|\bplana/, 'Tecelagem plana'], [/fiac|\bfios?\b/, 'Fiação'],
+    [/confec|vestuar|\bmoda\b|roupa|private label|camis/, 'Confecção']
+  ];
   function normSegmento(txt){
     var t = semAcento(txt || '').trim(); if (!t) return '';
     for (var i = 0; i < SEGMENTOS.length; i++) if (semAcento(SEGMENTOS[i]) === t) return SEGMENTOS[i];
-    if (/verticaliz/.test(t)) return 'Verticalizada';
-    if (/circular|malha/.test(t)) return 'Tecelagem circular';
-    if (/beneficiament|tinturar|tingiment|estamparia|acabament|lavanderia/.test(t)) return 'Beneficiamento';
-    if (/tecelagem|tecido|\btear|\bplana/.test(t)) return 'Tecelagem plana';
-    if (/fiac|\bfios?\b/.test(t)) return 'Fiação';
-    if (/confec|vestuar|\bmoda\b|roupa|private label|camis/.test(t)) return 'Confecção';
+    for (var j = 0; j < REGRAS_SEG.length; j++) if (REGRAS_SEG[j][0].test(t)) return REGRAS_SEG[j][1];
     return '';
   }
   var POSICIONAMENTO = 'A indústria têxtil possui particularidades que exigem muito mais do que um sistema de gestão genérico. A Systêxtil entende essa realidade e desenvolve tecnologia especializada para conectar os processos da indústria.';

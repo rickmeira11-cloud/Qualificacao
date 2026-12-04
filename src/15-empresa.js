@@ -37,9 +37,9 @@
   // Resolve a empresa do usuário logado pelo e-mail. false = sem acesso (volta ao login).
   async function resolveEmpresa(){
     var ses = await sb.auth.getSession(), uid = ses.data && ses.data.session && ses.data.session.user && ses.data.session.user.id;
-    var m = await sb.from('empresa_membros').select('empresa_id,papel,empresas(codigo,nome)').eq('user_id', uid);
+    var m = await sb.from('empresa_membros').select('empresa_id,papel,empresas(codigo,nome,vertical)').eq('user_id', uid);
     if (m.error) { EMP = null; return true; } // banco sem multiempresa: segue como antes
-    var lista = (m.data || []).filter(function(x){ return x.empresas; }).map(function(x){ return { id: x.empresa_id, papel: x.papel, codigo: x.empresas.codigo, nome: x.empresas.nome }; })
+    var lista = (m.data || []).filter(function(x){ return x.empresas; }).map(function(x){ return { id: x.empresa_id, papel: x.papel, codigo: x.empresas.codigo, nome: x.empresas.nome, vertical: x.empresas.vertical }; })
       .sort(function(a, b){ return a.nome.localeCompare(b.nome, 'pt-BR'); });
     MEUS_VINCULOS = lista;
     if (!lista.length) {
@@ -58,9 +58,9 @@
     forcaEscolha = false;
     var r = await sb.rpc('entrar_empresa', { p_codigo: esc.codigo });
     var d = r.data && r.data[0];
-    if (r.error || !d) { EMP = { id: esc.id, codigo: esc.codigo, nome: esc.nome, logo_url: null, papel: esc.papel }; }
+    if (r.error || !d) { EMP = { id: esc.id, codigo: esc.codigo, nome: esc.nome, logo_url: null, papel: esc.papel, vertical: esc.vertical }; }
     else EMP = d;
-    lsSet('empresaCodigo', EMP.codigo); instalaFiltroEmpresa();
+    lsSet('empresaCodigo', EMP.codigo); instalaFiltroEmpresa(); aplicaPacote(EMP.vertical);
     return await abrirSessaoEmpresa();
   }
   // Acessos simultâneos: cada navegador ocupa 1 assento enquanto está aberto (renovado a cada minuto).
@@ -123,3 +123,12 @@
     EMP.logo_url = url; renderEmpresa();
   });
   $('empresaTrocaBtn').addEventListener('click', function(){ $('userMenuDropdown').classList.add('hidden'); if (!confirmDiscard()) return; lsSet('empresaCodigo', ''); fechaSessaoEmpresa().then(function(){ location.reload(); }); });
+  $('apelidoBtn').addEventListener('click', async function(){
+    $('userMenuDropdown').classList.add('hidden');
+    var novo = window.prompt('Como você quer ser chamado(a) no app? (o login continua sendo o seu e-mail)', apelido || firstNameFromEmail(currentLoginEmail));
+    if (novo === null) return;
+    novo = novo.replace(/\s+/g, ' ').trim().slice(0, 40);
+    var r = await sb.auth.updateUser({ data: { apelido: novo } });
+    if (r.error) { window.alert('Não foi possível salvar o nome agora.'); return; }
+    apelido = novo; mostraNomeApp();
+  });

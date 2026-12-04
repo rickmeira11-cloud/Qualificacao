@@ -45,6 +45,15 @@
     return first.charAt(0).toUpperCase() + first.slice(1).toLowerCase();
   }
 
+  // Apelido (nome exibido no app); o login continua sendo o e-mail. Fica em user_metadata do Supabase Auth.
+  var apelido = '';
+  function nomeApp(){ return apelido || firstNameFromEmail(currentLoginEmail); }
+  function mostraNomeApp(){
+    $('userMenuBtn').querySelector('span').textContent = (apelido || currentUserEmail || 'Usuário') + ' ▾';
+    $('refNomeVendedor').textContent = nomeApp() || '[seu nome]';
+    $('refNomeVendedorSdr').textContent = nomeApp() || '[seu nome]';
+  }
+
   // ---------- LOGIN ----------
   $('loginForm').addEventListener('submit', async function(e){
     e.preventDefault();
@@ -80,11 +89,10 @@
     if (!(await resolveEmpresa())) return;
     $('loginScreen').classList.add('hidden'); carregaListas();
     $('appScreen').classList.remove('hidden');
-    $('userMenuBtn').querySelector('span').textContent = (currentUserEmail || 'Usuário') + ' ▾';
     $('f-vendedor').value = firstNameFromEmail(currentLoginEmail);
-    $('refNomeVendedor').textContent = firstNameFromEmail(currentLoginEmail) || '[seu nome]';
-    $('refNomeVendedorSdr').textContent = firstNameFromEmail(currentLoginEmail) || '[seu nome]';
     var sess = await sb.auth.getSession();
+    var um = sess.data && sess.data.session && sess.data.session.user && sess.data.session.user.user_metadata;
+    apelido = (um && um.apelido) || ''; mostraNomeApp();
     var meta = sess.data && sess.data.session && sess.data.session.user && sess.data.session.user.app_metadata;
     isGestor = EMP ? EMP.papel === 'gestor' : (!!meta && meta.role === 'gestor');
     renderEmpresa(); detectaAdminPlataforma().then(function(){ if (location.hash === '#/' + ROTAS.adm) { currentView = null; route(); } });
@@ -1705,19 +1713,19 @@
     return (d.length === 12 || d.length === 13) && d.indexOf('55') === 0 ? d : '';
   }
   var MODELOS_MSG = {
-    'Primeiro contato': '{saudacao} Aqui é {vendedor}, da Systêxtil. Conversamos sobre o sistema de gestão para a {empresa}. Posso te ligar hoje para entender melhor a operação? Qual o melhor horário?',
-    'Diagnóstico': '{saudacao} Aqui é {vendedor}, da Systêxtil. Gostaria de agendar uma conversa de cerca de 30 minutos para entender o cenário atual da {empresa}, as principais dificuldades e prioridades da operação. Qual o melhor dia e horário para você?',
-    'Demonstração': '{saudacao} Tudo bem? Aqui é {vendedor}, da Systêxtil. Gostaria de agendar a demonstração do sistema para a {empresa}. Tenho horários nesta semana — qual funciona melhor para você e para quem participa da decisão?',
+    'Primeiro contato': '{saudacao} Aqui é {vendedor}, da {marca}. Conversamos sobre o sistema de gestão para a {empresa}. Posso te ligar hoje para entender melhor a operação? Qual o melhor horário?',
+    'Diagnóstico': '{saudacao} Aqui é {vendedor}, da {marca}. Gostaria de agendar uma conversa de cerca de 30 minutos para entender o cenário atual da {empresa}, as principais dificuldades e prioridades da operação. Qual o melhor dia e horário para você?',
+    'Demonstração': '{saudacao} Tudo bem? Aqui é {vendedor}, da {marca}. Gostaria de agendar a demonstração do sistema para a {empresa}. Tenho horários nesta semana — qual funciona melhor para você e para quem participa da decisão?',
     'Negociação': '{saudacao} Passando para saber o que achou da demonstração e se ficou alguma dúvida para a {empresa}. Posso ajustar a proposta conforme o que for prioridade para vocês?',
     'Proposta enviada': '{saudacao} Enviei a proposta para a {empresa}. Conseguiu avaliar? Posso te ligar em 10 minutos para tirar dúvidas e alinhar os próximos passos?',
     'Aguardando assinatura': '{saudacao} Tudo certo para a assinatura do contrato da {empresa}? Se precisar de qualquer ajuste ou apoio com o fluxo de assinatura, me avise que resolvo hoje.',
-    '': '{saudacao} Aqui é {vendedor}, da Systêxtil. Retomando nossa conversa sobre o sistema para a {empresa}. Podemos falar esta semana?'
+    '': '{saudacao} Aqui é {vendedor}, da {marca}. Retomando nossa conversa sobre o sistema para a {empresa}. Podemos falar esta semana?'
   };
   function montaMensagem(etapa, row, vendedor){
     var nome = String((row && row.contato) || '').trim().split(/\s+/)[0];
     var modelo = MODELOS_MSG[etapa] != null ? MODELOS_MSG[etapa] : MODELOS_MSG[''];
     return modelo.replace('{saudacao}', nome ? 'Olá, ' + nome + '!' : 'Olá!')
-      .replace('{vendedor}', vendedor || 'seu consultor').replace('{empresa}', (row && row.empresa) || 'sua empresa');
+      .replace('{marca}', typeof marcaDaEmpresa === 'function' ? marcaDaEmpresa() : 'Systêxtil').replace('{vendedor}', vendedor || 'seu consultor').replace('{empresa}', (row && row.empresa) || 'sua empresa');
   }
 
   var msgRow = null;
@@ -1735,11 +1743,11 @@
     Object.keys(MODELOS_MSG).forEach(function(k){ var o = document.createElement('option'); o.value = k; o.textContent = k || 'Geral (sem etapa)'; sel.appendChild(o); });
     sel.value = MODELOS_MSG[row.etapa || ''] != null ? (row.etapa || '') : '';
     $('msgContato').textContent = (row.empresa || 'Sem nome') + (row.contato ? ' · ' + row.contato : '');
-    $('msgTexto').value = montaMensagem(sel.value, row, firstNameFromEmail(currentLoginEmail));
+    $('msgTexto').value = montaMensagem(sel.value, row, nomeApp());
     atualizaMsgLinks();
     showModal($('msgModal'));
   }
-  $('msgEtapa').addEventListener('change', function(){ $('msgTexto').value = montaMensagem(this.value, msgRow, firstNameFromEmail(currentLoginEmail)); atualizaMsgLinks(); });
+  $('msgEtapa').addEventListener('change', function(){ $('msgTexto').value = montaMensagem(this.value, msgRow, nomeApp()); atualizaMsgLinks(); });
   // Preenchimento automático por CNPJ (BrasilAPI) e CEP (ViaCEP): dados públicos; só preenche campos vazios.
   function setSeVazio(id, v){ var el = $(id); if (el && v && !String(el.value).trim()) { el.value = v; } }
   function titulo(s){ return String(s || '').toLowerCase().replace(/(^|\s)\S/g, function(m){ return m.toUpperCase(); }); }
@@ -1830,7 +1838,7 @@
           var b5 = document.createElement('button'); b5.type = 'button'; b5.className = 'copy-btn'; b5.style.margin = '0'; b5.textContent = '💬 WhatsApp';
           b5.title = 'Abre o WhatsApp com a mensagem da etapa e registra o envio';
           b5.addEventListener('click', function(){
-            var msg = montaMensagem(MODELOS_MSG[r.etapa || ''] != null ? (r.etapa || '') : '', r, firstNameFromEmail(currentLoginEmail));
+            var msg = montaMensagem(MODELOS_MSG[r.etapa || ''] != null ? (r.etapa || '') : '', r, nomeApp());
             window.open('https://wa.me/' + tel + '?text=' + encodeURIComponent(msg), '_blank', 'noopener');
             quickRegistro(r, 'WhatsApp enviado.', [b1, b2, b3, b4, b5]);
           });
@@ -2653,15 +2661,16 @@
   }
   // Segmento padronizado + roteiro por segmento (Playbook Comercial).
   var SEGMENTOS = ['Confecção','Tecelagem plana','Tecelagem circular','Beneficiamento','Fiação','Verticalizada','Outro'];
+  var REGRAS_SEG = [
+    [/verticaliz/, 'Verticalizada'], [/circular|malha/, 'Tecelagem circular'],
+    [/beneficiament|tinturar|tingiment|estamparia|acabament|lavanderia/, 'Beneficiamento'],
+    [/tecelagem|tecido|\btear|\bplana/, 'Tecelagem plana'], [/fiac|\bfios?\b/, 'Fiação'],
+    [/confec|vestuar|\bmoda\b|roupa|private label|camis/, 'Confecção']
+  ];
   function normSegmento(txt){
     var t = semAcento(txt || '').trim(); if (!t) return '';
     for (var i = 0; i < SEGMENTOS.length; i++) if (semAcento(SEGMENTOS[i]) === t) return SEGMENTOS[i];
-    if (/verticaliz/.test(t)) return 'Verticalizada';
-    if (/circular|malha/.test(t)) return 'Tecelagem circular';
-    if (/beneficiament|tinturar|tingiment|estamparia|acabament|lavanderia/.test(t)) return 'Beneficiamento';
-    if (/tecelagem|tecido|\btear|\bplana/.test(t)) return 'Tecelagem plana';
-    if (/fiac|\bfios?\b/.test(t)) return 'Fiação';
-    if (/confec|vestuar|\bmoda\b|roupa|private label|camis/.test(t)) return 'Confecção';
+    for (var j = 0; j < REGRAS_SEG.length; j++) if (REGRAS_SEG[j][0].test(t)) return REGRAS_SEG[j][1];
     return '';
   }
   var POSICIONAMENTO = 'A indústria têxtil possui particularidades que exigem muito mais do que um sistema de gestão genérico. A Systêxtil entende essa realidade e desenvolve tecnologia especializada para conectar os processos da indústria.';
@@ -2871,9 +2880,9 @@
   // Resolve a empresa do usuário logado pelo e-mail. false = sem acesso (volta ao login).
   async function resolveEmpresa(){
     var ses = await sb.auth.getSession(), uid = ses.data && ses.data.session && ses.data.session.user && ses.data.session.user.id;
-    var m = await sb.from('empresa_membros').select('empresa_id,papel,empresas(codigo,nome)').eq('user_id', uid);
+    var m = await sb.from('empresa_membros').select('empresa_id,papel,empresas(codigo,nome,vertical)').eq('user_id', uid);
     if (m.error) { EMP = null; return true; } // banco sem multiempresa: segue como antes
-    var lista = (m.data || []).filter(function(x){ return x.empresas; }).map(function(x){ return { id: x.empresa_id, papel: x.papel, codigo: x.empresas.codigo, nome: x.empresas.nome }; })
+    var lista = (m.data || []).filter(function(x){ return x.empresas; }).map(function(x){ return { id: x.empresa_id, papel: x.papel, codigo: x.empresas.codigo, nome: x.empresas.nome, vertical: x.empresas.vertical }; })
       .sort(function(a, b){ return a.nome.localeCompare(b.nome, 'pt-BR'); });
     MEUS_VINCULOS = lista;
     if (!lista.length) {
@@ -2892,9 +2901,9 @@
     forcaEscolha = false;
     var r = await sb.rpc('entrar_empresa', { p_codigo: esc.codigo });
     var d = r.data && r.data[0];
-    if (r.error || !d) { EMP = { id: esc.id, codigo: esc.codigo, nome: esc.nome, logo_url: null, papel: esc.papel }; }
+    if (r.error || !d) { EMP = { id: esc.id, codigo: esc.codigo, nome: esc.nome, logo_url: null, papel: esc.papel, vertical: esc.vertical }; }
     else EMP = d;
-    lsSet('empresaCodigo', EMP.codigo); instalaFiltroEmpresa();
+    lsSet('empresaCodigo', EMP.codigo); instalaFiltroEmpresa(); aplicaPacote(EMP.vertical);
     return await abrirSessaoEmpresa();
   }
   // Acessos simultâneos: cada navegador ocupa 1 assento enquanto está aberto (renovado a cada minuto).
@@ -2957,6 +2966,15 @@
     EMP.logo_url = url; renderEmpresa();
   });
   $('empresaTrocaBtn').addEventListener('click', function(){ $('userMenuDropdown').classList.add('hidden'); if (!confirmDiscard()) return; lsSet('empresaCodigo', ''); fechaSessaoEmpresa().then(function(){ location.reload(); }); });
+  $('apelidoBtn').addEventListener('click', async function(){
+    $('userMenuDropdown').classList.add('hidden');
+    var novo = window.prompt('Como você quer ser chamado(a) no app? (o login continua sendo o seu e-mail)', apelido || firstNameFromEmail(currentLoginEmail));
+    if (novo === null) return;
+    novo = novo.replace(/\s+/g, ' ').trim().slice(0, 40);
+    var r = await sb.auth.updateUser({ data: { apelido: novo } });
+    if (r.error) { window.alert('Não foi possível salvar o nome agora.'); return; }
+    apelido = novo; mostraNomeApp();
+  });
   // ---------- Painel de administração da plataforma (empresas, planos, contrato, acessos) ----------
   var isPlataformaAdmin = false, admEmpresaId = null, admLista = [];
   async function detectaAdminPlataforma(){
@@ -2993,7 +3011,7 @@
     $('admForm').classList.remove('hidden');
     $('admFormTitulo').textContent = e ? 'Editar empresa' : 'Nova empresa';
     $('adm-nome').value = e ? e.nome : ''; $('adm-codigo').value = e ? e.codigo : ''; $('adm-codigo').disabled = !!e;
-    $('adm-status').value = e ? e.status : 'ativa'; $('adm-plano').value = e ? e.plano : 'person';
+    $('adm-status').value = e ? e.status : 'ativa'; $('adm-vertical').value = e ? (e.vertical || 'textil') : 'textil'; $('adm-plano').value = e ? e.plano : 'person';
     $('adm-max').value = e && e.max_usuarios ? e.max_usuarios : ''; ajustaLimitePlano(); $('adm-valor').value = e && e.valor_mensal != null ? e.valor_mensal : '';
     $('adm-ini').value = e && e.contrato_inicio || ''; $('adm-fim').value = e && e.contrato_fim || ''; $('adm-obs').value = e && e.obs || '';
     $('admFormMsg').textContent = ''; $('admMembroMsg').textContent = '';
@@ -3007,7 +3025,7 @@
     var nome = $('adm-nome').value.trim(), codigo = $('adm-codigo').value.trim().toLowerCase();
     if (!nome) { $('admFormMsg').textContent = 'Informe o nome da empresa.'; return; }
     if (!admEmpresaId && !/^[a-z0-9-]{2,40}$/.test(codigo)) { $('admFormMsg').textContent = 'Código: 2 a 40 caracteres, só letras minúsculas, números e hífen.'; return; }
-    var d = { nome: nome, status: $('adm-status').value, plano: $('adm-plano').value,
+    var d = { nome: nome, vertical: $('adm-vertical').value, status: $('adm-status').value, plano: $('adm-plano').value,
       max_usuarios: $('adm-plano').value === 'custom' && $('adm-max').value ? parseInt($('adm-max').value, 10) : null, valor_mensal: $('adm-valor').value ? Number($('adm-valor').value) : null,
       contrato_inicio: $('adm-ini').value || null, contrato_fim: $('adm-fim').value || null, obs: $('adm-obs').value.trim() || null };
     var r;
@@ -3059,4 +3077,96 @@
     $('adm-m-email').value = ''; $('adm-m-senha').value = ''; msg.textContent = 'Acesso adicionado.';
     loadMembros(); loadAdm();
   });
+  // ---------- Pacotes de conteúdo por tipo de negócio (vertical) ----------
+  // Cada empresa usa um pacote: segmentos, roteiros, ERPs/concorrentes e textos. O têxtil é o pacote original.
+  var PERG_GENERICAS_ERP = ['O que o sistema atual cobre da operação e o que ainda roda fora dele?', 'Quanto da operação ainda depende de planilhas ou customizações?', 'Como é o suporte e o prazo para ajustes específicos do negócio?'];
+  var PACOTES = {};
+  PACOTES.textil = {
+    nome: 'Indústria têxtil', segmentos: SEGMENTOS, regras: REGRAS_SEG, roteiros: ROTEIRO_SEG, geral: ROTEIRO_GERAL, posic: POSICIONAMENTO,
+    erp: ['TOTVS', 'TOTVS Moda', 'Senior', 'Sankhya', 'SAP', 'Oracle', 'ERP próprio', 'Planilhas', 'Nenhum'],
+    concorrente: ['TOTVS', 'TOTVS Moda', 'Senior', 'Sankhya', 'SAP', 'ERP próprio', 'Planilhas'],
+    battle: BATTLE_PERG, usaColecao: true, produtos: ['Systêxtil ERP', 'Syssa Axion', 'Ambos'],
+    stack: ['Sistemas complementares (CAD, WMS, etc.)', 'Ex: Audaces, WMS próprio...'],
+    apresentacao: 'Somos um ERP especializado na gestão de empresas da cadeia têxtil e da moda, com 35 anos de mercado.',
+    autoridade: 'Autoridade: marcas como Lunelli, LIVE!, Karsten e Capricórnio usam a solução.',
+    setor: 'Qual setor você atua? Qual o segmento dentro da cadeia têxtil/moda?',
+    atuacao: 'Atuação na cadeia têxtil — confecção, atacado, varejo ou mais de uma?'
+  };
+  PACOTES.distribuicao = {
+    nome: 'Distribuição e comércio', segmentos: ['Atacado', 'Varejo', 'E-commerce', 'Indústria / fabricante', 'Distribuidor regional', 'Importador', 'Outro'],
+    regras: [[/atacad/, 'Atacado'], [/e-?commerce|comercio eletronico|loja virtual|internet/, 'E-commerce'], [/varejo|varejist/, 'Varejo'],
+             [/importa/, 'Importador'], [/distribuid|representa/, 'Distribuidor regional'], [/fabrica|industri/, 'Indústria / fabricante']],
+    roteiros: {
+      'Atacado': { tema: 'Giro de estoque, margem e prazo de entrega', dores: ['Ruptura ou excesso de estoque', 'Margem por cliente e por produto pouco visível', 'Pedidos e separação com muito retrabalho', 'Inadimplência e limite de crédito'],
+        abertura: 'Trabalhamos com tecnologia de gestão para empresas de distribuição. Em atacado, o desafio costuma estar em conectar estoque, preço, crédito e entrega. Como a {empresa} controla isso hoje?',
+        perguntas: ['Como vocês acompanham estoque e reposição dos itens de maior giro?', 'Conseguem ver a margem real por cliente e por produto?', 'Qual o maior gargalo hoje: separação, faturamento, crédito ou entrega?'],
+        gancho: 'Você sabe hoje quais clientes e produtos mais contribuem para a margem da {empresa}, e quais estão consumindo mais do que retornam?' },
+      'Varejo': { tema: 'Estoque por loja, ruptura e ticket médio', dores: ['Estoque desbalanceado entre lojas', 'Falta de visão consolidada de vendas', 'Reposição manual e ruptura', 'Promoções sem controle de margem'],
+        abertura: 'Atuamos com sistemas de gestão para operações de varejo e distribuição. Quem opera várias lojas ou canais costuma sofrer para ter uma visão única de estoque e vendas. Como é na {empresa}?',
+        perguntas: ['Como é feita a reposição entre lojas e centro de distribuição?', 'Vocês têm uma visão única de vendas e estoque por canal?', 'Como medem a margem das promoções?'],
+        gancho: 'Hoje, se eu perguntar qual a ruptura da semana na {empresa}, você consegue responder em minutos?' },
+      'E-commerce': { tema: 'Integração de canais e estoque em tempo real', dores: ['Venda de item sem estoque', 'Pedidos de marketplaces fora do ERP', 'Conciliação financeira manual', 'Logística e devoluções sem controle'],
+        abertura: 'Ajudamos operações de e-commerce a integrar canais, estoque e financeiro. O ponto crítico costuma ser vender no site o que não está disponível. Como a {empresa} resolve isso hoje?',
+        perguntas: ['Quantos canais de venda vocês operam e como o estoque é sincronizado?', 'Como conciliam recebimentos de marketplaces e gateways?', 'Qual o impacto de devoluções e cancelamentos na margem?'],
+        gancho: 'Com quantos pedidos por dia a operação da {empresa} começa a depender de planilha para fechar o estoque?' },
+      'Indústria / fabricante': { tema: 'Custo, produção e abastecimento', dores: ['Custo do produto pouco confiável', 'Planejamento de compras e produção desconectado', 'Prazo de entrega sem previsibilidade'],
+        abertura: 'Trabalhamos com gestão para indústria e distribuição. O desafio comum é ligar custo, produção, compras e entrega numa única visão. Como isso funciona na {empresa}?',
+        perguntas: ['Como é calculado o custo real dos produtos?', 'Como vocês planejam compras e produção?', 'O que mais atrasa uma entrega hoje?'],
+        gancho: 'Vocês confiam no custo que o sistema mostra hoje para precificar e negociar?' },
+      'Distribuidor regional': { tema: 'Roteirização, estoque e relacionamento', dores: ['Rotas e entregas sem otimização', 'Estoque pulverizado', 'Vendedores externos sem acesso a dados'],
+        abertura: 'Apoiamos distribuidores com tecnologia que une força de vendas, estoque e entrega. Como a equipe externa da {empresa} acessa preço e disponibilidade hoje?',
+        perguntas: ['Como os vendedores externos lançam pedidos?', 'Como é planejada a rota de entrega?', 'Qual o custo logístico em relação ao faturamento?'],
+        gancho: 'Quanto tempo leva entre o pedido do cliente e a entrega na {empresa}, e quanto disso poderia ser eliminado?' },
+      'Importador': { tema: 'Custo de importação e giro', dores: ['Custo de importação (nacionalização) difícil de ratear', 'Planejamento de compra longo e incerto', 'Câmbio e prazo impactando margem'],
+        abertura: 'Atuamos com gestão para importadores e distribuidores. O custo nacionalizado e o planejamento de compra costumam ser os pontos mais sensíveis. Como a {empresa} calcula isso?',
+        perguntas: ['Como é rateado o custo de importação por item?', 'Como decidem quanto e quando comprar?', 'Quanto o câmbio impacta a margem no fechamento do mês?'],
+        gancho: 'Você sabe o custo real por item, já com todas as despesas de importação, ao precificar?' }
+    },
+    geral: { tema: 'Dor → Impacto → Prioridade', dores: [],
+      abertura: 'Trabalhamos com tecnologia de gestão para empresas de distribuição e comércio. Como funciona a gestão de estoque, vendas e financeiro hoje na {empresa}?',
+      perguntas: ['Qual problema ou dificuldade a empresa enfrenta hoje na gestão?', 'Como isso afeta estoque, margem, prazo ou caixa?', 'Esse problema é relevante o suficiente para justificar avaliar uma solução?'],
+      gancho: 'Hoje vocês estão plenamente satisfeitos com a capacidade do sistema em atender às necessidades da operação e da gestão?' },
+    posic: 'Empresas de distribuição e comércio precisam de controle fino de estoque, margem e entrega. Ajudamos a conectar essas áreas em uma única gestão.',
+    erp: ['TOTVS', 'Senior', 'Sankhya', 'SAP', 'Oracle', 'Bling', 'Tiny', 'Omie', 'ERP próprio', 'Planilhas', 'Nenhum'],
+    concorrente: ['TOTVS', 'Senior', 'Sankhya', 'SAP', 'Bling', 'Tiny', 'Omie', 'ERP próprio', 'Planilhas'],
+    battle: { 'TOTVS': PERG_GENERICAS_ERP, 'Senior': PERG_GENERICAS_ERP }, usaColecao: false, produtos: ['Solução completa', 'Módulo específico'],
+    stack: ['Sistemas complementares (CRM, WMS, BI, etc.)', 'Ex: Power BI, WMS próprio...'],
+    apresentacao: 'Somos uma empresa de tecnologia de gestão para distribuição e comércio.', autoridade: '',
+    setor: 'Qual setor você atua? Qual o segmento dentro da distribuição e comércio?',
+    atuacao: 'Atuação — atacado, varejo, e-commerce ou mais de uma?'
+  };
+  PACOTES.generico = {
+    nome: 'Genérico', segmentos: ['Indústria', 'Comércio', 'Serviços', 'Tecnologia', 'Outro'],
+    regras: [[/industri|fabric/, 'Indústria'], [/comerc|varej|atacad/, 'Comércio'], [/software|tecnolog|informatic/, 'Tecnologia'], [/servic|consultor/, 'Serviços']],
+    roteiros: {}, geral: PACOTES.distribuicao.geral, posic: 'Ajudamos empresas a conectar processos, custos e indicadores numa gestão única.',
+    erp: ['TOTVS', 'Senior', 'Sankhya', 'SAP', 'Oracle', 'ERP próprio', 'Planilhas', 'Nenhum'], concorrente: ['TOTVS', 'Senior', 'Sankhya', 'SAP', 'ERP próprio', 'Planilhas'],
+    battle: { 'TOTVS': PERG_GENERICAS_ERP, 'Senior': PERG_GENERICAS_ERP }, usaColecao: false, produtos: ['Solução completa', 'Módulo específico'],
+    stack: ['Sistemas complementares (CRM, BI, etc.)', 'Ex: Power BI, CRM atual...'],
+    apresentacao: 'Somos uma empresa de tecnologia de gestão.', autoridade: '',
+    setor: 'Qual setor você atua e qual o segmento dentro dele?', atuacao: 'Como a empresa atua hoje — indústria, comércio, serviços ou mais de uma?'
+  };
+  var PACOTE_ATUAL = PACOTES.textil;
+  function marcaDaEmpresa(){ return (typeof EMP !== 'undefined' && EMP && EMP.nome) || 'Systêxtil'; }
+  function aplicaPacote(vertical){
+    var pk = PACOTES[vertical] || PACOTES.textil; PACOTE_ATUAL = pk;
+    SEGMENTOS = pk.segmentos; REGRAS_SEG = pk.regras; ROTEIRO_SEG = pk.roteiros; ROTEIRO_GERAL = pk.geral; POSICIONAMENTO = pk.posic;
+    BATTLE_PERG = Object.assign({}, PACOTES.textil === pk ? {} : { 'ERP próprio': PACOTES.textil.battle['ERP próprio'], 'Planilhas': PACOTES.textil.battle['Planilhas'] }, pk.battle);
+    LISTAS.erp.base = pk.erp.slice(); LISTAS.concorrente.base = pk.concorrente.slice();
+    // segmento
+    var sel = $('f-segmento'), v = sel.value;
+    sel.innerHTML = '<option value="">—</option>' + pk.segmentos.map(function(x){ return '<option>' + escapeHtml(x) + '</option>'; }).join('');
+    sel.value = v; if (v && sel.value !== v) sel.value = '';
+    // textos e campos específicos
+    var marca = marcaDaEmpresa();
+    document.querySelectorAll('.emp-nome').forEach(function(e){ e.textContent = marca; });
+    var set = function(id, t){ var e = $(id); if (e) { e.textContent = t; e.classList.toggle('hidden', !t); } };
+    set('pkApresentacao', pk.apresentacao); set('pkAutoridade', pk.autoridade); set('pkSetor', pk.setor); set('pkAtuacao', pk.atuacao);
+    $('f-sazonalidade').parentNode.classList.toggle('hidden', !pk.usaColecao);
+    var prod = $('f-produto'), pv = prod.value;
+    prod.innerHTML = '<option value="">—</option>' + pk.produtos.map(function(x){ return '<option>' + escapeHtml(x) + '</option>'; }).join('');
+    prod.value = pv; if (pv && prod.value !== pv) prod.value = '';
+    var lb = document.querySelector('label[for="f-stack"]'); if (lb) lb.textContent = pk.stack[0];
+    $('f-stack').placeholder = pk.stack[1];
+    renderSegRoteiro();
+  }
 })();

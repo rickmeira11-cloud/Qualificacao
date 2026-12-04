@@ -29,7 +29,7 @@
           var b5 = document.createElement('button'); b5.type = 'button'; b5.className = 'copy-btn'; b5.style.margin = '0'; b5.textContent = '💬 WhatsApp';
           b5.title = 'Abre o WhatsApp com a mensagem da etapa e registra o envio';
           b5.addEventListener('click', function(){
-            var msg = montaMensagem(MODELOS_MSG[r.etapa || ''] != null ? (r.etapa || '') : '', r, firstNameFromEmail(currentLoginEmail));
+            var msg = montaMensagem(MODELOS_MSG[r.etapa || ''] != null ? (r.etapa || '') : '', r, nomeApp());
             window.open('https://wa.me/' + tel + '?text=' + encodeURIComponent(msg), '_blank', 'noopener');
             quickRegistro(r, 'WhatsApp enviado.', [b1, b2, b3, b4, b5]);
           });

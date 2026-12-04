@@ -19,19 +19,19 @@
     return (d.length === 12 || d.length === 13) && d.indexOf('55') === 0 ? d : '';
   }
   var MODELOS_MSG = {
-    'Primeiro contato': '{saudacao} Aqui é {vendedor}, da Systêxtil. Conversamos sobre o sistema de gestão para a {empresa}. Posso te ligar hoje para entender melhor a operação? Qual o melhor horário?',
-    'Diagnóstico': '{saudacao} Aqui é {vendedor}, da Systêxtil. Gostaria de agendar uma conversa de cerca de 30 minutos para entender o cenário atual da {empresa}, as principais dificuldades e prioridades da operação. Qual o melhor dia e horário para você?',
-    'Demonstração': '{saudacao} Tudo bem? Aqui é {vendedor}, da Systêxtil. Gostaria de agendar a demonstração do sistema para a {empresa}. Tenho horários nesta semana — qual funciona melhor para você e para quem participa da decisão?',
+    'Primeiro contato': '{saudacao} Aqui é {vendedor}, da {marca}. Conversamos sobre o sistema de gestão para a {empresa}. Posso te ligar hoje para entender melhor a operação? Qual o melhor horário?',
+    'Diagnóstico': '{saudacao} Aqui é {vendedor}, da {marca}. Gostaria de agendar uma conversa de cerca de 30 minutos para entender o cenário atual da {empresa}, as principais dificuldades e prioridades da operação. Qual o melhor dia e horário para você?',
+    'Demonstração': '{saudacao} Tudo bem? Aqui é {vendedor}, da {marca}. Gostaria de agendar a demonstração do sistema para a {empresa}. Tenho horários nesta semana — qual funciona melhor para você e para quem participa da decisão?',
     'Negociação': '{saudacao} Passando para saber o que achou da demonstração e se ficou alguma dúvida para a {empresa}. Posso ajustar a proposta conforme o que for prioridade para vocês?',
     'Proposta enviada': '{saudacao} Enviei a proposta para a {empresa}. Conseguiu avaliar? Posso te ligar em 10 minutos para tirar dúvidas e alinhar os próximos passos?',
     'Aguardando assinatura': '{saudacao} Tudo certo para a assinatura do contrato da {empresa}? Se precisar de qualquer ajuste ou apoio com o fluxo de assinatura, me avise que resolvo hoje.',
-    '': '{saudacao} Aqui é {vendedor}, da Systêxtil. Retomando nossa conversa sobre o sistema para a {empresa}. Podemos falar esta semana?'
+    '': '{saudacao} Aqui é {vendedor}, da {marca}. Retomando nossa conversa sobre o sistema para a {empresa}. Podemos falar esta semana?'
   };
   function montaMensagem(etapa, row, vendedor){
     var nome = String((row && row.contato) || '').trim().split(/\s+/)[0];
     var modelo = MODELOS_MSG[etapa] != null ? MODELOS_MSG[etapa] : MODELOS_MSG[''];
     return modelo.replace('{saudacao}', nome ? 'Olá, ' + nome + '!' : 'Olá!')
-      .replace('{vendedor}', vendedor || 'seu consultor').replace('{empresa}', (row && row.empresa) || 'sua empresa');
+      .replace('{marca}', typeof marcaDaEmpresa === 'function' ? marcaDaEmpresa() : 'Systêxtil').replace('{vendedor}', vendedor || 'seu consultor').replace('{empresa}', (row && row.empresa) || 'sua empresa');
   }
 
   var msgRow = null;
@@ -49,11 +49,11 @@
     Object.keys(MODELOS_MSG).forEach(function(k){ var o = document.createElement('option'); o.value = k; o.textContent = k || 'Geral (sem etapa)'; sel.appendChild(o); });
     sel.value = MODELOS_MSG[row.etapa || ''] != null ? (row.etapa || '') : '';
     $('msgContato').textContent = (row.empresa || 'Sem nome') + (row.contato ? ' · ' + row.contato : '');
-    $('msgTexto').value = montaMensagem(sel.value, row, firstNameFromEmail(currentLoginEmail));
+    $('msgTexto').value = montaMensagem(sel.value, row, nomeApp());
     atualizaMsgLinks();
     showModal($('msgModal'));
   }
-  $('msgEtapa').addEventListener('change', function(){ $('msgTexto').value = montaMensagem(this.value, msgRow, firstNameFromEmail(currentLoginEmail)); atualizaMsgLinks(); });
+  $('msgEtapa').addEventListener('change', function(){ $('msgTexto').value = montaMensagem(this.value, msgRow, nomeApp()); atualizaMsgLinks(); });
   // Preenchimento automático por CNPJ (BrasilAPI) e CEP (ViaCEP): dados públicos; só preenche campos vazios.
   function setSeVazio(id, v){ var el = $(id); if (el && v && !String(el.value).trim()) { el.value = v; } }
   function titulo(s){ return String(s || '').toLowerCase().replace(/(^|\s)\S/g, function(m){ return m.toUpperCase(); }); }
