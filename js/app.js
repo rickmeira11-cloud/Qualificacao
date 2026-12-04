@@ -2995,7 +2995,7 @@
   var admVerts = [];
   async function loadVerticais(){
     var r = await sb.from('verticais').select('codigo,nome,descricao,segmentos,ativo,ordem').order('ordem');
-    admVerts = r.data || [];
+    admVerts = (r.data || []).slice().sort(function(a, b){ return a.nome.localeCompare(b.nome, 'pt-BR'); });
     var tb = $('admVertTabela').querySelector('tbody'); tb.innerHTML = '';
     admVerts.forEach(function(v){
       var tr = document.createElement('tr'); tr.style.cursor = 'pointer';
