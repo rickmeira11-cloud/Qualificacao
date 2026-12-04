@@ -67,7 +67,7 @@
     var box = $('empresaBox'); if (!box) return;
     box.classList.toggle('hidden', !EMP);
     if (!EMP) return;
-    $('empresaNome').textContent = EMP.nome;
+    $('empresaNome').textContent = EMP.nome; $('empresaNome').classList.toggle('hidden', !!EMP.logo_url);
     var img = $('empresaLogo'); img.classList.toggle('hidden', !EMP.logo_url);
     if (EMP.logo_url) img.src = EMP.logo_url;
     $('empresaCfgBtn').classList.toggle('hidden', EMP.papel !== 'gestor');
