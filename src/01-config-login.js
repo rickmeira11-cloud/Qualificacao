@@ -74,6 +74,7 @@
   });
 
   async function showApp(){
+    if (!(await resolveEmpresa())) return;
     $('loginScreen').classList.add('hidden'); carregaListas();
     $('appScreen').classList.remove('hidden');
     $('userMenuBtn').querySelector('span').textContent = (currentUserEmail || 'Usuário') + ' ▾';
@@ -82,7 +83,8 @@
     $('refNomeVendedorSdr').textContent = firstNameFromEmail(currentLoginEmail) || '[seu nome]';
     var sess = await sb.auth.getSession();
     var meta = sess.data && sess.data.session && sess.data.session.user && sess.data.session.user.app_metadata;
-    isGestor = !!meta && meta.role === 'gestor';
+    isGestor = EMP ? EMP.papel === 'gestor' : (!!meta && meta.role === 'gestor');
+    renderEmpresa();
     $('hfDelWrap').classList.toggle('hidden', !isGestor);
     refreshAuditBtn();
     atualizaBtnAvisos(); iniciarAvisos(); atualizaOffline(); enviaFila(); ativaPush();

@@ -33,13 +33,14 @@ function chain(t){var c={};['select','gte','lte','lt','order','limit','range','e
 c.insert=function(p){window.__ops.push([t,'insert',p]);c._r=Object.assign({id:99},p);return c;};c.update=function(p){window.__ops.push([t,'update',p]);return c;};c.upsert=function(){return c;};c.delete=function(){return c;};
 c.maybeSingle=function(){return Promise.resolve({data:null,error:null});};
 c.then=function(res){var d=c._r?c._r:(t==='leads'?R:[]);var n=c._r?1:d.length;return Promise.resolve({data:d,error:null,count:n}).then(res);};return c;}
-window.supabase={createClient:function(){return {rpc:function(n,a){window.__ops.push(['rpc',n,a]);return Promise.resolve(n==='buscar_leads'?{data:R,error:null}:{error:null});},from:chain,
+window.supabase={createClient:function(){return {rpc:function(n,a){window.__ops.push(['rpc',n,a]);return Promise.resolve(n==='buscar_leads'?{data:R,error:null}:n==='entrar_empresa'?{data:[{id:'e1',codigo:'systextil',nome:'Systêxtil',logo_url:null,papel:'gestor'}],error:null}:{error:null});},from:chain,
 channel:function(){var x={on:function(){return x;},subscribe:function(){return x;}};return x;},removeChannel:function(){},
 storage:{from:function(){return {upload:async function(){return {error:null};},remove:async function(){return {error:null};},createSignedUrl:async function(){return {data:{signedUrl:'about:blank'},error:null};}};}},
 auth:{getSession:async function(){return {data:{session:{user:{email:'ricardo.bueno@x.com',app_metadata:{role:'gestor'}}}}};},onAuthStateChange:function(){}}};}};`;
 
 const browser = await chromium.launch();
 const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 }, serviceWorkers: 'block' });
+await ctx.addInitScript(() => { try { localStorage.setItem('empresaCodigo', 'systextil'); } catch (e) {} });
 const pg = await ctx.newPage();
 const errs = [];
 pg.on('pageerror', e => errs.push(e.message));
@@ -88,6 +89,7 @@ await pg.click('#stepNext'); await pg.waitForTimeout(500);
 const insR = await pg.evaluate(() => window.__ops.filter(o => o[0] === 'leads' && o[1] === 'insert').length);
 ok('"Salvar e continuar" cria o lead (Rascunho) e vai para a qualificação', insR === 1 && (await pg.evaluate(() => location.hash)) === '#/qualificacao', insR + ' ' + await pg.evaluate(() => location.hash));
 const regIns = await pg.evaluate(() => (window.__ops.find(o => o[0] === 'leads' && o[1] === 'insert') || [])[2] || {});
+ok('insert de lead leva empresa_id', regIns.empresa_id === 'e1', JSON.stringify(regIns).slice(0, 60));
 ok('registro salvo inclui o perfil do contato', 'perfil_contato' in regIns, Object.keys(regIns).join(','));
 ok('barra mostra o cliente selecionado', /Ok SA/.test(await pg.textContent('#cbAtual')), await pg.textContent('#cbAtual'));
 
@@ -226,6 +228,11 @@ ok('sem erro de JS no fluxo', errs.length === 0, errs.join(' | '));
   const d = new Date(); d.setDate(d.getDate() + 15);
   const iso = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
   ok('atalho +15 dias preenche o próximo contato', (await pg.inputValue('#f-proxima-contato')) === iso, await pg.inputValue('#f-proxima-contato'));
+}
+
+// 2f5. Multiempresa: empresa ativa e isolamento no cliente
+{
+  ok('empresa aparece no menu', (await pg.textContent('#empresaNome')) === 'Systêxtil');
 }
 
 // 2g. Gestor: SLA no Hoje e reatribuição em lote na lista
