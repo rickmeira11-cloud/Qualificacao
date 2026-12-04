@@ -34,3 +34,8 @@ a{ color:var(--accent); }
 .pick-btn span{ font-size:.78rem; color:var(--text-dim); background:var(--surface-2); border-radius:999px; padding:2px 10px; }
 .pick-btn:hover, .pick-btn:focus-visible{ border-color:var(--mira); box-shadow:0 2px 10px rgba(255,90,60,.18); outline:none; }
 html.boot #loginScreen{display:none !important;}
+.icp-box{margin-top:12px;padding:10px 12px;border-radius:10px;border:1px solid #d9d9ea;background:#fff;font-size:13px}
+.icp-box.ok{border-color:#1fae7a;background:#eafaf3}
+.icp-box .icp-it{display:inline-block;margin:4px 8px 0 10px}
+.icp-box .y{color:#12805a}.icp-box .n{color:#b3361f}.icp-box .v{color:#6b6b85}
+.icp-msg{margin-top:8px;font-weight:600}
