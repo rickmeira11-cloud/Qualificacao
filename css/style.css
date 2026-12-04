@@ -490,3 +490,60 @@ input:focus, select:focus, textarea:focus{ box-shadow:0 0 0 3px var(--accent-bg)
 .sel-bar{ display:flex; align-items:center; gap:10px; flex-wrap:wrap; background:var(--accent-bg); color:var(--accent-dark); border-radius:10px; padding:8px 12px; margin:0 0 10px; font-weight:600; font-size:.86rem; }
 .sel-bar .copy-btn{ margin:0; }
 .hist-sel{ width:18px; height:18px; flex:none; margin:0 10px 0 0; accent-color:var(--accent); cursor:pointer; }
+
+/* ===== Visual CRM denso (aplicado ao app todo) ===== */
+:root{ --bg:#f3f2f6; --border:#e3e0ea; --text-dim:#6a6573; }
+:root[data-theme="dark"]{ --bg:#121016; }
+body{ background:var(--bg); }
+
+/* abas estilo sublinhado */
+.dash-tabs{ background:transparent; border:0; border-bottom:1px solid var(--border); border-radius:0; padding:0; display:flex; width:100%; margin-bottom:14px; gap:6px; }
+.dash-tab{ border-radius:0; padding:10px 16px; font-weight:600; color:var(--text-dim); border-bottom:3px solid transparent; margin-bottom:-1px; }
+.dash-tab:hover{ color:var(--text); }
+.dash-tab.active{ background:transparent; box-shadow:none; color:var(--accent-dark); border-bottom-color:var(--accent); }
+#dashTabsWrap{ padding-bottom:0; }
+
+/* cards compactos */
+#dashView .card,#hojeView .card,#comView .card,#historyView .card{ border-radius:10px; padding:16px 18px; box-shadow:0 1px 2px rgba(28,23,34,.05); }
+#dashView .card + .card,#hojeView .card + .card,#comView .card + .card{ margin-top:14px; }
+#dashView .card h2,#hojeView .card h2,#comView .card h2{ font-size:.95rem; border-bottom:0; padding-bottom:0; margin-bottom:2px; }
+#dashView .card h2::before,#hojeView .card h2::before,#comView .card h2::before{ content:''; width:4px; height:15px; border-radius:2px; background:var(--accent); flex:none; }
+.side-note{ font-size:.78rem; margin-bottom:10px; }
+#dashView .grid2,#hojeView .grid2,#comView .grid2{ gap:14px; }
+#dashView .toolbar.card,#comView .toolbar.card{ padding:10px 14px; }
+#dashView .toolbar select,#comView .toolbar select{ min-width:150px; padding:6px 10px; }
+
+/* KPIs com selo colorido */
+.kpi-grid{ gap:12px; }
+#dashView .kpi-grid .kpi,#hojeView .kpi-grid .kpi,#comView .kpi-grid .kpi{ border-radius:10px; padding:14px 16px 12px 16px; gap:2px; }
+.kpi-grid .kpi::before{ left:auto; right:14px; top:14px; bottom:auto; width:30px; height:30px; border-radius:9px; opacity:.16; }
+.kpi-grid .kpi:hover{ transform:none; }
+#dashView .kpi-grid .kpi b,#hojeView .kpi-grid .kpi b,#comView .kpi-grid .kpi b{ font-size:1.65rem; margin-top:2px; }
+.kpi-grid .kpi > span{ font-size:.68rem; padding-right:40px; }
+.kpi-grid .kpi b span{ background:var(--accent-bg); color:var(--accent-dark); }
+
+/* barras e tabelas densas */
+#dashView .bar-row,#comView .bar-row{ margin:7px 0; }
+#dashView .bar-track,#comView .bar-track{ height:10px; }
+.tbl-wrap{ max-height:420px; overflow:auto; }
+.tbl th{ position:sticky; top:0; z-index:1; background:var(--surface-2); }
+#dashView .tbl td,#comView .tbl td{ padding:7px 10px; }
+.tbl tbody tr:nth-child(even) td{ background:color-mix(in srgb,var(--surface-2) 45%,transparent); }
+.tbl tr.row-click:hover td{ background:var(--accent-bg); }
+
+/* histórico: linhas compactas com hover de ação */
+#historyView .hist-item{ padding:8px 10px; border-radius:8px; border-bottom:1px solid var(--border); }
+#historyView .hist-item:hover{ background:var(--accent-bg); }
+#historyView .hist-empresa{ font-size:.92rem; }
+.hist-tools .copy-btn{ border-radius:8px; padding:6px 11px; }
+.hf-filter-btn{ border-color:var(--accent); color:var(--accent-dark); }
+.hf-filter-btn.on{ background:var(--accent); color:var(--accent-ink); }
+.hf-filter-btn.on .hf-count{ background:var(--accent-ink); color:var(--accent); }
+.pager{ justify-content:space-between; border-top:1px solid var(--border); padding-top:12px; }
+
+
+/* Fichas (Cadastro · Qualificação · Acompanhamento) no mesmo padrão */
+#fichaView .card{ border-radius:10px; padding:16px 18px; box-shadow:0 1px 2px rgba(28,23,34,.05); }
+#fichaView .card > h2{ font-size:.95rem; }
+#fichaView .card > h2::before{ content:''; width:4px; height:15px; border-radius:2px; background:var(--accent); flex:none; }
+#fichaView .copy-btn{ border-radius:8px; }
