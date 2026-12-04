@@ -73,7 +73,7 @@
       setSeVazio('f-endereco', [titulo([d.descricao_tipo_de_logradouro, d.logradouro].filter(Boolean).join(' ')), d.numero, titulo(d.bairro)].filter(Boolean).join(', '));
       setSeVazio('f-contato-telefone', (d.ddd_telefone_1 || '').trim());
       setSeVazio('f-contato-email', (d.email || '').toLowerCase());
-      setSeVazio('f-segmento', d.cnae_fiscal_descricao || '');
+      setSeVazio('f-segmento', normSegmento(d.cnae_fiscal_descricao || ''));
       st.textContent = 'Dados preenchidos pelo CNPJ' + (d.descricao_situacao_cadastral && d.descricao_situacao_cadastral !== 'ATIVA' ? ' — atenção: situação ' + d.descricao_situacao_cadastral : '') + '. Campos já preenchidos foram mantidos.';
       isDirty = true;
     } catch(e) { console.error(e); st.textContent = 'Não foi possível consultar o CNPJ agora.'; }

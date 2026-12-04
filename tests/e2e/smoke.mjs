@@ -190,6 +190,17 @@ ok('sem erro de JS no fluxo', errs.length === 0, errs.join(' | '));
   ok('clicar no logo leva ao Dashboard', (await pg.evaluate(() => location.hash)) === '#/hoje' && !(await pg.isVisible('#historyView')), await pg.evaluate(() => location.hash));
 }
 
+// 2f2. Segmento em lista e roteiro por segmento
+{
+  await go('cadastro'); await pg.click('#cbNovo'); await pg.waitForTimeout(200);
+  const ops = await pg.$$eval('#f-segmento option', o => o.map(x => x.textContent));
+  ok('segmento é lista padronizada', ops.includes('Fiação') && ops.includes('Tecelagem circular') && ops.length === 8, ops.join('|'));
+  await pg.fill('#f-empresa', 'Fiadora SA'); await pg.selectOption('#f-segmento', 'Fiação');
+  await pg.waitForTimeout(150);
+  const rot = await pg.textContent('#segRoteiro');
+  ok('roteiro do segmento aparece e usa o nome da empresa', /Fiação/.test(rot) && /Fiadora SA/.test(rot) && /rendimento da matéria-prima/i.test(rot), rot.slice(0, 80));
+}
+
 // 2g. Gestor: SLA no Hoje e reatribuição em lote na lista
 {
   await pg.evaluate(() => { location.hash = '#/hoje'; }); await pg.waitForTimeout(600);

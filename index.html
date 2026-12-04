@@ -152,7 +152,7 @@
           <div><label>Porte estimado</label><div><span class="tag" id="porteBadge">—</span></div></div>
         </div>
         <div class="row2">
-          <div><label for="f-segmento">Segmento</label><input type="text" id="f-segmento" placeholder="Confecção, têxtil, private label..."></div>
+          <div><label for="f-segmento">Segmento</label><select id="f-segmento"><option value="">—</option><option>Confecção</option><option>Tecelagem plana</option><option>Tecelagem circular</option><option>Beneficiamento</option><option>Fiação</option><option>Verticalizada</option><option>Outro</option></select></div>
           <div><label for="f-erp">ERP atual</label><input type="text" id="f-erp"></div>
         </div>
         <div class="row3">
@@ -399,6 +399,10 @@
     </div>
 
     <div id="fichaSide" class="hidden">
+      <div class="card" id="segRoteiroCard">
+        <h2>Roteiro do segmento</h2>
+        <div class="ref-body" id="segRoteiro"></div>
+      </div>
       <div class="card">
         <h2>Script do SDR — 1º contato</h2>
         <p class="side-note">Prazo: retornar o lead em até 5 minutos. Checklist mínimo antes de encaminhar ao executivo: setor, segmento, ERP atual, nº de usuários simultâneos e a demanda/desafio específico.</p>

@@ -181,6 +181,10 @@
       $(id).value = (col && row[col] != null) ? row[col] : '';
     });
     $('f-cnpj').value = mascaraCnpj($('f-cnpj').value);
+    // segmento antigo fora da lista (ex.: texto livre): mantém visível até ser reclassificado
+    var sg = $('f-segmento'); Array.prototype.slice.call(sg.options).forEach(function(o){ if (o.dataset.dyn) sg.removeChild(o); });
+    if (!sg.value && row.segmento) { var o = new Option(row.segmento, row.segmento); o.dataset.dyn = '1'; sg.add(o); sg.value = row.segmento; }
+    renderSegRoteiro();
     crits.forEach(function(c){
       document.querySelector('.crit[data-crit="'+c+'"]').value = (row['crit_'+c] != null) ? row['crit_'+c] : '';
     });

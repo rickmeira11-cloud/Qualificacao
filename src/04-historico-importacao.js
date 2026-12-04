@@ -231,6 +231,7 @@
       if (!rec.empresa) { inval++; return; }
       rec.cnpj = (rec.cnpj || '').replace(/\D/g, '');
       if (!validaCnpj(rec.cnpj)) { semCnpj++; return; }
+      if (rec.segmento) rec.segmento = normSegmento(rec.segmento) || 'Outro';
       if (rec.uf) rec.uf = rec.uf.toUpperCase().slice(0, 2);
       if (rec.tags) rec.tags = normTags(rec.tags);
       if (rec.valor_oportunidade) { var v = Number(String(rec.valor_oportunidade).replace(/[^\d,.-]/g, '').replace(/\.(?=\d{3}\b)/g, '').replace(',', '.')); if (isFinite(v) && v >= 0) rec.valor_oportunidade = v; else delete rec.valor_oportunidade; }
