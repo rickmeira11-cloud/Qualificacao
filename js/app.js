@@ -2710,13 +2710,13 @@
   var BATTLE = {
     'totvs':   'TOTVS',
     'senior':  'Senior',
-    'sistema próprio': 'Sistema próprio',
+    'erp próprio': 'ERP próprio', 'sistema próprio': 'ERP próprio',
     'planilha': 'Planilhas'
   };
   var BATTLE_PERG = {
     'TOTVS': ['O que o sistema atual cobre da produção têxtil (grade, tecelagem, beneficiamento)?', 'Quanto da operação ainda roda em planilhas ou customizações?', 'Como é o suporte e o prazo para ajustes específicos do segmento?'],
     'Senior': ['O que o sistema atual cobre da produção têxtil?', 'Há processos do chão de fábrica fora do sistema?', 'Como é o tempo de resposta para ajustes específicos do segmento?'],
-    'Sistema próprio': ['Quem mantém o sistema hoje e o que acontece se essa pessoa sair?', 'Quanto tempo leva uma mudança fiscal ou de processo?', 'O que gostariam de ter e hoje não conseguem?'],
+    'ERP próprio': ['Quem mantém o sistema hoje e o que acontece se essa pessoa sair?', 'Quanto tempo leva uma mudança fiscal ou de processo?', 'O que gostariam de ter e hoje não conseguem?'],
     'Planilhas': ['Quantas pessoas mexem nas planilhas e quanto tempo gastam por semana?', 'Já houve erro de custo, estoque ou prazo por causa delas?', 'Como consolidam a visão da operação para a diretoria?']
   };
   function battleKey(){
@@ -2757,8 +2757,8 @@
   $('f-concorrente').addEventListener('input', renderSegRoteiro);
   // ---------- ERP atual / Concorrente: lista compartilhada + "Outro" ----------
   var LISTAS = {
-    erp: { campo: 'f-erp', base: ['TOTVS', 'Senior', 'Sankhya', 'SAP', 'Oracle', 'Sistema próprio', 'Planilhas', 'Nenhum'], itens: [] },
-    concorrente: { campo: 'f-concorrente', base: ['TOTVS', 'Senior', 'Sankhya', 'SAP', 'Sistema próprio', 'Planilhas'], itens: [] }
+    erp: { campo: 'f-erp', base: ['TOTVS', 'TOTVS Moda', 'Senior', 'Sankhya', 'SAP', 'Oracle', 'ERP próprio', 'Planilhas', 'Nenhum'], itens: [] },
+    concorrente: { campo: 'f-concorrente', base: ['TOTVS', 'TOTVS Moda', 'Senior', 'Sankhya', 'SAP', 'ERP próprio', 'Planilhas'], itens: [] }
   };
   function normOpc(t){ return String(t || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/\s+/g, ' ').trim(); }
   function achaOpc(tipo, v){ var n = normOpc(v); return LISTAS[tipo].itens.filter(function(x){ return normOpc(x) === n; })[0] || ''; }
