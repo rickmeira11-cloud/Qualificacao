@@ -28,11 +28,17 @@ Deno.serve(async (req) => {
     const subs = subsRes.data || [];
     if (!subs.length) return Response.json({ enviados: 0, motivo: 'sem inscrições' });
 
-    const leadsRes = await sb.from('leads').select('vendedor,proxima_contato').is('deleted_at', null)
+    const leadsRes = await sb.from('leads').select('vendedor,proxima_contato,created_at,tentativas').is('deleted_at', null)
       .not('status', 'in', '(Ganha,Perdida,Descartada)').limit(5000);
     if (leadsRes.error) throw new Error(leadsRes.error.message);
     const rows = leadsRes.data || [];
     const hoje = new Date(Date.now() - 3 * 3600e3).toISOString().slice(0, 10); // America/Sao_Paulo (UTC-3)
+
+    // SLA (gestor): sem 1º contato há mais de 24h ou contato atrasado há mais de 2 dias (mesmas regras do app).
+    const limAtraso = new Date(Date.parse(hoje + 'T00:00:00Z') - 2 * 86400e3).toISOString().slice(0, 10);
+    const slaVencido = rows.filter((r: any) =>
+      (!(Number(r.tentativas) > 0) && r.created_at && Date.now() - Date.parse(r.created_at) > 24 * 3600e3) ||
+      (r.proxima_contato && r.proxima_contato < limAtraso)).length;
 
     const us = await sb.auth.admin.listUsers({ page: 1, perPage: 200 });
     const porId = new Map((us.data?.users || []).map((u) => [u.id, u]));
@@ -46,10 +52,12 @@ Deno.serve(async (req) => {
       const meus = gestor ? rows : rows.filter((r) => (r.vendedor || '') === primeiro(u.email || ''));
       const atrasados = meus.filter((r) => r.proxima_contato && r.proxima_contato < hoje).length;
       const deHoje = meus.filter((r) => r.proxima_contato === hoje).length;
-      if (!atrasados && !deHoje) continue;
+      const sla = gestor ? slaVencido : 0;
+      if (!atrasados && !deHoje && !sla) continue;
       const partes = [];
       if (deHoje) partes.push(`${deHoje} para hoje`);
       if (atrasados) partes.push(`${atrasados} atrasado(s)`);
+      if (sla) partes.push(`${sla} com SLA vencido`);
       const payload = JSON.stringify({ title: 'Follow-ups do dia', body: partes.join(' · ') + '. Toque para abrir.', url: '/#/hoje' });
       try {
         await webpush.sendNotification({ endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } }, payload);
