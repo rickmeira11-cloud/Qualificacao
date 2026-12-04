@@ -564,3 +564,5 @@ body{ background:var(--bg); }
 .empresa-box img{ max-height:34px; max-width:150px; }
 .empresa-box{ background:transparent; padding:6px 10px; }
 .empresa-box img{ background:none; padding:0; border-radius:0; }
+#admView .tbl tbody tr:hover{ background:var(--accent-bg); }
+#admView textarea{ width:100%; }

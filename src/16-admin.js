@@ -1,0 +1,88 @@
+  // ---------- Painel de administração da plataforma (empresas, planos, contrato, acessos) ----------
+  var isPlataformaAdmin = false, admEmpresaId = null, admLista = [];
+  async function detectaAdminPlataforma(){
+    try { var r = await sb.rpc('is_plataforma_admin'); isPlataformaAdmin = r && r.data === true; } catch (e) { isPlataformaAdmin = false; }
+    $('admBtn').classList.toggle('hidden', !isPlataformaAdmin); $('admSec').classList.toggle('hidden', !isPlataformaAdmin);
+  }
+  $('admBtn').addEventListener('click', function(){ location.hash = '#/' + ROTAS.adm; });
+  function showAdmView(){ showView('adm'); loadAdm(); }
+  var PLANO_NOME = { basico:'Básico', profissional:'Profissional', enterprise:'Enterprise', interno:'Interno' };
+  function brl(v){ return v == null ? '—' : Number(v).toLocaleString('pt-BR', { style:'currency', currency:'BRL' }); }
+  function dataBr(d){ return d ? d.split('-').reverse().join('/') : '—'; }
+  async function loadAdm(){
+    var r = await sb.rpc('admin_listar_empresas');
+    var tb = $('admTabela').querySelector('tbody'); tb.innerHTML = '';
+    if (r.error) { $('admMsg').textContent = 'Sem acesso ao painel (rode migration_admin.sql).'; return; }
+    $('admMsg').textContent = '';
+    admLista = r.data || [];
+    admLista.forEach(function(e){
+      var tr = document.createElement('tr'); tr.style.cursor = 'pointer';
+      var cells = [e.nome, e.codigo, PLANO_NOME[e.plano] || e.plano, e.status, e.membros + (e.max_usuarios ? ' / ' + e.max_usuarios : ''), e.leads, dataBr(e.contrato_fim), brl(e.valor_mensal)];
+      cells.forEach(function(c){ var td = document.createElement('td'); td.textContent = c; tr.appendChild(td); });
+      tr.addEventListener('click', function(){ abreEmpresa(e); });
+      tb.appendChild(tr);
+    });
+  }
+  function abreEmpresa(e){
+    admEmpresaId = e ? e.id : null;
+    $('admForm').classList.remove('hidden');
+    $('admFormTitulo').textContent = e ? 'Editar empresa' : 'Nova empresa';
+    $('adm-nome').value = e ? e.nome : ''; $('adm-codigo').value = e ? e.codigo : ''; $('adm-codigo').disabled = !!e;
+    $('adm-status').value = e ? e.status : 'ativa'; $('adm-plano').value = e ? e.plano : 'basico';
+    $('adm-max').value = e && e.max_usuarios ? e.max_usuarios : ''; $('adm-valor').value = e && e.valor_mensal != null ? e.valor_mensal : '';
+    $('adm-ini').value = e && e.contrato_inicio || ''; $('adm-fim').value = e && e.contrato_fim || ''; $('adm-obs').value = e && e.obs || '';
+    $('admFormMsg').textContent = ''; $('admMembroMsg').textContent = '';
+    $('admMembrosBox').classList.toggle('hidden', !e);
+    if (e) loadMembros();
+    $('admForm').scrollIntoView({ behavior:'smooth', block:'start' });
+  }
+  $('admNovaBtn').addEventListener('click', function(){ abreEmpresa(null); });
+  $('admCancelaBtn').addEventListener('click', function(){ $('admForm').classList.add('hidden'); });
+  $('admSalvarBtn').addEventListener('click', async function(){
+    var nome = $('adm-nome').value.trim(), codigo = $('adm-codigo').value.trim().toLowerCase();
+    if (!nome) { $('admFormMsg').textContent = 'Informe o nome da empresa.'; return; }
+    if (!admEmpresaId && !/^[a-z0-9-]{2,40}$/.test(codigo)) { $('admFormMsg').textContent = 'Código: 2 a 40 caracteres, só letras minúsculas, números e hífen.'; return; }
+    var d = { nome: nome, status: $('adm-status').value, plano: $('adm-plano').value,
+      max_usuarios: $('adm-max').value ? parseInt($('adm-max').value, 10) : null, valor_mensal: $('adm-valor').value ? Number($('adm-valor').value) : null,
+      contrato_inicio: $('adm-ini').value || null, contrato_fim: $('adm-fim').value || null, obs: $('adm-obs').value.trim() || null };
+    var r;
+    if (admEmpresaId) r = await sb.from('empresas').update(d).eq('id', admEmpresaId);
+    else { d.codigo = codigo; r = await sb.from('empresas').insert(d).select('id').single(); }
+    if (r.error) { $('admFormMsg').textContent = /duplicate|unique/i.test(r.error.message) ? 'Já existe uma empresa com esse código.' : 'Não foi possível salvar: ' + r.error.message; return; }
+    $('admFormMsg').textContent = 'Empresa salva.';
+    if (!admEmpresaId && r.data) { admEmpresaId = r.data.id; $('adm-codigo').disabled = true; $('admMembrosBox').classList.remove('hidden'); loadMembros(); }
+    loadAdm();
+  });
+  async function loadMembros(){
+    var r = await sb.rpc('membros_empresa', { p_empresa: admEmpresaId });
+    var tb = $('admMembros').querySelector('tbody'); tb.innerHTML = '';
+    (r.data || []).forEach(function(m){
+      var tr = document.createElement('tr');
+      var td1 = document.createElement('td'); td1.textContent = m.email; tr.appendChild(td1);
+      var td2 = document.createElement('td'), sel = document.createElement('select');
+      sel.innerHTML = '<option value="vendedor">Vendedor</option><option value="gestor">Gestor</option>'; sel.value = m.papel; td2.appendChild(sel); tr.appendChild(td2);
+      var td3 = document.createElement('td'), ck = document.createElement('input'); ck.type = 'checkbox'; ck.checked = m.ativo; td3.appendChild(ck); tr.appendChild(td3);
+      var salvar = async function(){
+        var x = await sb.rpc('set_membro', { p_empresa: admEmpresaId, p_user: m.user_id, p_papel: sel.value, p_ativo: ck.checked });
+        $('admMembroMsg').textContent = x.error ? (/ultimo_gestor/.test(x.error.message) ? 'A empresa precisa de ao menos um gestor ativo.' : 'Não foi possível alterar: ' + x.error.message) : 'Acesso atualizado.';
+        if (x.error) loadMembros(); else loadAdm();
+      };
+      sel.addEventListener('change', salvar); ck.addEventListener('change', salvar);
+      tb.appendChild(tr);
+    });
+  }
+  $('admAddMembroBtn').addEventListener('click', async function(){
+    var email = $('adm-m-email').value.trim(), papel = $('adm-m-papel').value, senha = $('adm-m-senha').value;
+    var msg = $('admMembroMsg'); msg.textContent = '';
+    if (!email) { msg.textContent = 'Informe o e-mail.'; return; }
+    var r = await sb.rpc('vincular_usuario', { p_empresa: admEmpresaId, p_email: email, p_papel: papel });
+    if (r.error && /usuario_inexistente/.test(r.error.message)) {
+      if (senha.length < 8) { msg.textContent = 'Esse e-mail ainda não tem conta. Informe uma senha inicial (mín. 8 caracteres) para criar.'; return; }
+      var f = await sb.functions.invoke('admin-usuarios', { body: { empresa_id: admEmpresaId, email: email, senha: senha, papel: papel } });
+      if (f.error) { msg.textContent = 'Não foi possível criar o usuário (a função admin-usuarios está publicada?).'; return; }
+    } else if (r.error) {
+      msg.textContent = /limite_usuarios/.test(r.error.message) ? 'Limite de usuários do plano atingido.' : 'Não foi possível adicionar: ' + r.error.message; return;
+    }
+    $('adm-m-email').value = ''; $('adm-m-senha').value = ''; msg.textContent = 'Acesso adicionado.';
+    loadMembros(); loadAdm();
+  });
