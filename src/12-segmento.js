@@ -43,6 +43,39 @@
     var ok = function(){ if (!btn) return; var o = btn.textContent; btn.textContent = 'Copiado ✓'; setTimeout(function(){ btn.textContent = o; }, 1500); };
     try { navigator.clipboard.writeText(txt).then(ok, function(){}); } catch (e) {}
   }
+  var OBJECOES = [
+    ['Já tenho ERP / sistema que atende', 'Entendo. O que ele hoje resolve bem e o que ainda é feito em planilha ou fora dele? Se o gargalo for só uma área, podemos começar por ela.'],
+    ['Está caro / sem orçamento agora', 'Faz sentido olhar o custo. Quanto hoje se perde em retrabalho, estoque parado ou prazo? Posso montar um comparativo com o seu cenário antes de falar de valor.'],
+    ['Agora não é o momento', 'Combinado. O que precisaria acontecer para virar prioridade? Posso retomar em uma data que faça sentido e deixar um diagnóstico rápido pronto.'],
+    ['Migração dá muito trabalho / risco', 'É a preocupação mais comum. Mostro como é feita a implantação por etapas, sem parar a operação, e como outros clientes do seu segmento passaram por isso.'],
+    ['Preciso falar com o sócio / diretoria', 'Ótimo. Posso participar de uma conversa curta com ele? Levo um resumo de uma página com as dores que você mencionou.']
+  ];
+  var BATTLE = {
+    'totvs':   'TOTVS',
+    'senior':  'Senior',
+    'sistema próprio': 'Sistema próprio',
+    'planilha': 'Planilhas'
+  };
+  var BATTLE_PERG = {
+    'TOTVS': ['O que o sistema atual cobre da produção têxtil (grade, tecelagem, beneficiamento)?', 'Quanto da operação ainda roda em planilhas ou customizações?', 'Como é o suporte e o prazo para ajustes específicos do segmento?'],
+    'Senior': ['O que o sistema atual cobre da produção têxtil?', 'Há processos do chão de fábrica fora do sistema?', 'Como é o tempo de resposta para ajustes específicos do segmento?'],
+    'Sistema próprio': ['Quem mantém o sistema hoje e o que acontece se essa pessoa sair?', 'Quanto tempo leva uma mudança fiscal ou de processo?', 'O que gostariam de ter e hoje não conseguem?'],
+    'Planilhas': ['Quantas pessoas mexem nas planilhas e quanto tempo gastam por semana?', 'Já houve erro de custo, estoque ou prazo por causa delas?', 'Como consolidam a visão da operação para a diretoria?']
+  };
+  function battleKey(){
+    var c = (($('f-concorrente') && $('f-concorrente').value) || '').toLowerCase();
+    if (!c) return '';
+    for (var k in BATTLE) if (c.indexOf(k) >= 0) return BATTLE[k];
+    return '';
+  }
+  function extrasRoteiro(){
+    var h = '<details class="ref"><summary>Objeções comuns e respostas</summary><div class="ref-body"><ul class="seg-list">' +
+      OBJECOES.map(function(o){ return '<li><b>' + escapeHtml(o[0]) + '</b><br>' + escapeHtml(o[1]) + '</li>'; }).join('') + '</ul></div></details>';
+    var b = battleKey();
+    if (b) h += '<details class="ref" open><summary>Concorrente: ' + escapeHtml(b) + ' (perguntas para descobrir)</summary><div class="ref-body"><ul class="seg-list">' +
+      BATTLE_PERG[b].map(function(q){ return '<li>' + escapeHtml(q) + '</li>'; }).join('') + '</ul><span class="tag">Pergunte; não afirme nada sobre o concorrente sem confirmar.</span></div></details>';
+    return h;
+  }
   function renderSegRoteiro(){
     var box = $('segRoteiro'); if (!box) return;
     var seg = $('f-segmento').value;
@@ -57,9 +90,11 @@
     h += '<p><strong>Gancho comercial</strong><br><span id="segGancho">' + escapeHtml(sub(r.gancho)) + '</span></p>';
     if (r.dores.length) h += '<details class="ref"><summary>Dores comuns do segmento (hipóteses para investigar)</summary><div class="ref-body"><ul class="seg-list">' + r.dores.map(function(d){ return '<li>' + escapeHtml(d) + '</li>'; }).join('') + '</ul><span class="tag">Não presuma: deixe o lead confirmar as prioridades.</span></div></details>';
     h += '<div class="seg-btns"><button type="button" class="copy-btn" id="segCopyAb">Copiar abertura</button><button type="button" class="copy-btn" id="segCopyGa">Copiar gancho</button></div>';
+    h += extrasRoteiro();
     box.innerHTML = h;
     $('segCopyAb').addEventListener('click', function(){ copiaTexto($('segAbertura').textContent, this); });
     $('segCopyGa').addEventListener('click', function(){ copiaTexto($('segGancho').textContent, this); });
   }
   $('f-segmento').addEventListener('change', renderSegRoteiro);
   $('f-empresa').addEventListener('input', renderSegRoteiro);
+  $('f-concorrente').addEventListener('input', renderSegRoteiro);
