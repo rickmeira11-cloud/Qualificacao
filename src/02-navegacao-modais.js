@@ -1,6 +1,6 @@
   // ---------- ABA: Histórico / Usuário / Trocar senha ----------
   function setNavActive(which){
-    var ativo = (which === 'hoje' || which === 'com') ? 'dash' : (which === 'cad' ? 'hist' : which);
+    var ativo = (which === 'hoje' || which === 'com') ? 'dash' : (which === 'cad' ? (currentEditId ? 'hist' : '') : which);
     ['qual','acom','dash','hist'].forEach(function(k){
       var b = $(k + 'Btn'); b.classList.toggle('active', ativo === k);
       if (ativo === k) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
