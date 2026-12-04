@@ -219,6 +219,15 @@ ok('sem erro de JS no fluxo', errs.length === 0, errs.join(' | '));
   ok('Concorrente: novo valor entra na lista', cc.ops.includes('Nova Soft') && cc.val === 'Nova Soft', cc.ops.join('|'));
 }
 
+// 2f4. Atalhos de cadência no Próximo contato
+{
+  await go('cadastro'); await pg.click('#cbNovo'); await pg.waitForTimeout(200);
+  await pg.evaluate(() => [...document.querySelectorAll('#f-proxima-contato ~ .cad-btns button')].find(b => b.textContent === '+15 dias').click());
+  const d = new Date(); d.setDate(d.getDate() + 15);
+  const iso = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  ok('atalho +15 dias preenche o próximo contato', (await pg.inputValue('#f-proxima-contato')) === iso, await pg.inputValue('#f-proxima-contato'));
+}
+
 // 2g. Gestor: SLA no Hoje e reatribuição em lote na lista
 {
   await pg.evaluate(() => { location.hash = '#/hoje'; }); await pg.waitForTimeout(600);
