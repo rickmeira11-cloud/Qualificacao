@@ -261,6 +261,7 @@ ok('sem erro de JS no fluxo', errs.length === 0, errs.join(' | '));
   ok('editar empresa mostra os acessos', (await pg.$$eval('#admMembros tbody tr', r => r.length)) === 1 && !(await pg.$eval('#admMembrosBox', e => e.classList.contains('hidden'))));
   await pg.click('#admTabVert');
   ok('aba Tipos de negócio mostra o catálogo e esconde empresas', !(await pg.$eval('#admVertCard', e => e.offsetParent === null)) && await pg.$eval('#admPaneEmp', e => e.classList.contains('hidden')));
+  ok('editar empresa e acessos ficam na aba Empresas', await pg.$eval('#admPaneEmp', e => e.contains(document.getElementById('admForm'))));
   await pg.click('#admTabEmp');
   await pg.evaluate(() => { location.hash = '#/hoje'; }); await pg.waitForTimeout(300);
 }

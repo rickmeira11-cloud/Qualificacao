@@ -609,27 +609,6 @@
       <p class="side-note" id="admMsg" aria-live="polite"></p>
       <div style="overflow-x:auto;"><table class="tbl" id="admTabela"><thead><tr><th>Empresa</th><th>Código</th><th>Plano</th><th>Status</th><th>Cadastros</th><th>Online / limite</th><th>Leads</th><th>Contrato até</th><th>Mensal</th></tr></thead><tbody></tbody></table></div>
     </div>
-    </div>
-    <div id="admPaneVert" class="hidden">
-    <div class="card" id="admVertCard">
-      <div style="display:flex; gap:10px; align-items:center; justify-content:space-between; flex-wrap:wrap;">
-        <h2 style="margin:0;">Tipos de negócio e segmentos</h2>
-        <button type="button" class="copy-btn" id="admVertNovoBtn">+ Novo tipo de negócio</button>
-      </div>
-      <p class="side-note">Cada empresa usa um tipo de negócio. Inclua novos tipos e segmentos conforme os clientes chegam.</p>
-      <div style="overflow-x:auto;"><table class="tbl" id="admVertTabela"><thead><tr><th>Tipo</th><th>Código</th><th>Segmentos</th><th>Ativo</th></tr></thead><tbody></tbody></table></div>
-      <div id="admVertForm" class="hidden" style="margin-top:14px;">
-        <div class="row2">
-          <div><label for="admv-nome">Nome</label><input type="text" id="admv-nome" maxlength="60"></div>
-          <div><label for="admv-codigo">Código</label><input type="text" id="admv-codigo" maxlength="40" placeholder="ex: energia"></div>
-        </div>
-        <div><label for="admv-desc">Descrição</label><input type="text" id="admv-desc" maxlength="300"></div>
-        <div><label for="admv-segs">Segmentos (um por linha)</label><textarea id="admv-segs" rows="6"></textarea></div>
-        <label class="chk" style="margin-top:8px;"><input type="checkbox" id="admv-ativo" checked> Ativo</label>
-        <div class="seg-btns" style="margin-top:10px;"><button type="button" class="login-submit" id="admvSalvarBtn" style="width:auto; padding:9px 18px;">Salvar tipo</button><button type="button" class="copy-btn" id="admvFechaBtn">Fechar</button></div>
-        <p class="side-note" id="admvMsg" aria-live="polite"></p>
-      </div>
-    </div>
     <div class="card hidden" id="admForm">
       <h2 id="admFormTitulo">Nova empresa</h2>
       <div class="row3">
@@ -663,6 +642,27 @@
         </div>
         <div class="seg-btns" style="margin-top:10px;"><button type="button" class="copy-btn" id="admAddMembroBtn">Adicionar acesso</button></div>
         <p class="side-note" id="admMembroMsg" aria-live="polite"></p>
+      </div>
+    </div>
+    </div>
+    <div id="admPaneVert" class="hidden">
+    <div class="card" id="admVertCard">
+      <div style="display:flex; gap:10px; align-items:center; justify-content:space-between; flex-wrap:wrap;">
+        <h2 style="margin:0;">Tipos de negócio e segmentos</h2>
+        <button type="button" class="copy-btn" id="admVertNovoBtn">+ Novo tipo de negócio</button>
+      </div>
+      <p class="side-note">Cada empresa usa um tipo de negócio. Inclua novos tipos e segmentos conforme os clientes chegam.</p>
+      <div style="overflow-x:auto;"><table class="tbl" id="admVertTabela"><thead><tr><th>Tipo</th><th>Código</th><th>Segmentos</th><th>Ativo</th></tr></thead><tbody></tbody></table></div>
+      <div id="admVertForm" class="hidden" style="margin-top:14px;">
+        <div class="row2">
+          <div><label for="admv-nome">Nome</label><input type="text" id="admv-nome" maxlength="60"></div>
+          <div><label for="admv-codigo">Código</label><input type="text" id="admv-codigo" maxlength="40" placeholder="ex: energia"></div>
+        </div>
+        <div><label for="admv-desc">Descrição</label><input type="text" id="admv-desc" maxlength="300"></div>
+        <div><label for="admv-segs">Segmentos (um por linha)</label><textarea id="admv-segs" rows="6"></textarea></div>
+        <label class="chk" style="margin-top:8px;"><input type="checkbox" id="admv-ativo" checked> Ativo</label>
+        <div class="seg-btns" style="margin-top:10px;"><button type="button" class="login-submit" id="admvSalvarBtn" style="width:auto; padding:9px 18px;">Salvar tipo</button><button type="button" class="copy-btn" id="admvFechaBtn">Fechar</button></div>
+        <p class="side-note" id="admvMsg" aria-live="polite"></p>
       </div>
     </div>
     </div>
