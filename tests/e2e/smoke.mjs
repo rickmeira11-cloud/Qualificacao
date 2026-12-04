@@ -209,7 +209,7 @@ ok('sem erro de JS no fluxo', errs.length === 0, errs.join(' | '));
   ok('ERP: caixa de texto oculta por padrão', await pg.$eval('#f-erp', e => e.classList.contains('hidden')));
   await pg.selectOption('#f-erp-sel', '__outro');
   ok('ERP: "Outro" abre a caixa de texto', await pg.$eval('#f-erp', e => !e.classList.contains('hidden')));
-  await pg.fill('#f-erp', 'totvs'); await pg.dispatchEvent('#f-erp', 'change'); await pg.waitForTimeout(150);
+  await pg.fill('#f-erp', 'senior'); await pg.dispatchEvent('#f-erp', 'change'); await pg.waitForTimeout(150);
   ok('ERP: valor já existente é reaproveitado', (await pg.inputValue('#f-erp')) === 'Senior' && (await pg.inputValue('#f-erp-sel')) === 'Senior');
   const cc = await pg.evaluate(async () => {
     const sel = document.getElementById('f-concorrente-sel'), inp = document.getElementById('f-concorrente');
