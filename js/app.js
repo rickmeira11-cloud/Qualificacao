@@ -2912,8 +2912,23 @@
     if (!f || !EMP) return;
     if (f.size > 400 * 1024) { window.alert('Use uma imagem de até 400 KB.'); return; }
     var ext = (f.name.split('.').pop() || 'png').toLowerCase().replace(/[^a-z0-9]/g, '');
+    var blob = f, tipo = f.type;
+    if (f.type !== 'image/svg+xml') { // fundo branco vira transparente
+      try {
+        var bmp = await createImageBitmap(f), cv = document.createElement('canvas');
+        cv.width = bmp.width; cv.height = bmp.height;
+        var cx = cv.getContext('2d'); cx.drawImage(bmp, 0, 0);
+        var im = cx.getImageData(0, 0, cv.width, cv.height), px = im.data;
+        for (var i = 0; i < px.length; i += 4) {
+          var m = Math.min(px[i], px[i + 1], px[i + 2]);
+          if (m >= 250) px[i + 3] = 0; else if (m > 225) px[i + 3] = Math.round(px[i + 3] * (250 - m) / 25);
+        }
+        cx.putImageData(im, 0, 0);
+        blob = await new Promise(function(r){ cv.toBlob(r, 'image/png'); }); tipo = 'image/png'; ext = 'png';
+      } catch (e) { blob = f; }
+    }
     var path = EMP.id + '/logo-' + Date.now() + '.' + ext;
-    var up = await sb.storage.from('logos').upload(path, f, { upsert: false, contentType: f.type });
+    var up = await sb.storage.from('logos').upload(path, blob, { upsert: false, contentType: tipo });
     if (up.error) { window.alert('Não foi possível enviar o logo: ' + (up.error.message || 'erro desconhecido')); return; }
     var url = sb.storage.from('logos').getPublicUrl(path).data.publicUrl;
     var u = await sb.from('empresas').update({ logo_url: url }).eq('id', EMP.id);

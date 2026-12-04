@@ -562,3 +562,5 @@ body{ background:var(--bg); }
 #empresaPick.hidden{ display:none; }
 .empresa-box{ justify-content:center; text-align:center; }
 .empresa-box img{ max-height:34px; max-width:150px; }
+.empresa-box{ background:transparent; padding:6px 10px; }
+.empresa-box img{ background:none; padding:0; border-radius:0; }
