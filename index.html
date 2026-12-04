@@ -37,12 +37,14 @@
     <input type="text" id="login-nome" autocomplete="username" required>
     <label for="login-senha">Senha</label>
     <input type="password" id="login-senha" autocomplete="current-password" required>
-    <label for="login-empresa">Empresa</label>
-    <input type="text" id="login-empresa" autocomplete="organization" autocapitalize="none" spellcheck="false">
     <p class="login-error" id="loginError" role="alert"></p>
     <button type="submit" class="login-submit" id="loginSubmit">Entrar</button>
     <button type="button" class="nav-btn" id="forgotBtn" style="width:100%; margin-top:10px;">Esqueci minha senha</button>
   </form>
+</div>
+
+<div id="empresaPick" class="hidden" role="dialog" aria-modal="true" aria-label="Escolher empresa">
+  <div class="login-card"><h1>Qual empresa deseja acessar?</h1><p class="subtitle">Seu e-mail tem acesso a mais de uma empresa.</p><div id="empresaPickList"></div></div>
 </div>
 
 <div id="appScreen" class="hidden">
@@ -68,6 +70,7 @@
       <div class="user-menu">
         <button class="nav-btn side-link" id="userMenuBtn" type="button"><svg class="ico" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg><span>Usuário ▾</span></button>
         <div class="dropdown hidden" id="userMenuDropdown">
+          <button class="dropdown-item hidden" id="empresaTrocaBtn" type="button">Trocar de empresa</button>
           <button class="dropdown-item hidden" id="empresaCfgBtn" type="button">Logo da empresa</button>
           <input type="file" id="empresaLogoFile" accept="image/png,image/jpeg,image/svg+xml,image/webp" class="hidden">
           <button class="dropdown-item" id="changePassBtn" type="button">Trocar senha</button>

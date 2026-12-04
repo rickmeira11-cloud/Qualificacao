@@ -32,15 +32,15 @@ const stub = `var R=${JSON.stringify(LEADS)};window.__ops=[];
 function chain(t){var c={};['select','gte','lte','lt','order','limit','range','eq','ilike','in','single','is','not','neq','or'].forEach(function(m){c[m]=function(){return c;};});
 c.insert=function(p){window.__ops.push([t,'insert',p]);c._r=Object.assign({id:99},p);return c;};c.update=function(p){window.__ops.push([t,'update',p]);return c;};c.upsert=function(){return c;};c.delete=function(){return c;};
 c.maybeSingle=function(){return Promise.resolve({data:null,error:null});};
-c.then=function(res){var d=c._r?c._r:(t==='leads'?R:[]);var n=c._r?1:d.length;return Promise.resolve({data:d,error:null,count:n}).then(res);};return c;}
-window.supabase={createClient:function(){return {rpc:function(n,a){window.__ops.push(['rpc',n,a]);return Promise.resolve(n==='buscar_leads'?{data:R,error:null}:n==='entrar_empresa'?{data:[{id:'e1',codigo:'systextil',nome:'Systêxtil',logo_url:null,papel:'gestor'}],error:null}:{error:null});},from:chain,
+c.then=function(res){var d=c._r?c._r:(t==='leads'?R:t==='empresa_membros'?[{empresa_id:'e1',papel:'gestor',empresas:{codigo:'systextil',nome:'Systêxtil'}}].concat(localStorage.getItem('multi')?[{empresa_id:'e2',papel:'vendedor',empresas:{codigo:'beta',nome:'Beta Ltda'}}]:[]):[]);var n=c._r?1:d.length;return Promise.resolve({data:d,error:null,count:n}).then(res);};return c;}
+window.supabase={createClient:function(){return {rpc:function(n,a){window.__ops.push(['rpc',n,a]);return Promise.resolve(n==='buscar_leads'?{data:R,error:null}:n==='entrar_empresa'?{data:[a&&a.p_codigo==='beta'?{id:'e2',codigo:'beta',nome:'Beta Ltda',logo_url:null,papel:'vendedor'}:{id:'e1',codigo:'systextil',nome:'Systêxtil',logo_url:null,papel:'gestor'}],error:null}:{error:null});},from:chain,
 channel:function(){var x={on:function(){return x;},subscribe:function(){return x;}};return x;},removeChannel:function(){},
 storage:{from:function(){return {upload:async function(){return {error:null};},remove:async function(){return {error:null};},createSignedUrl:async function(){return {data:{signedUrl:'about:blank'},error:null};}};}},
-auth:{getSession:async function(){return {data:{session:{user:{email:'ricardo.bueno@x.com',app_metadata:{role:'gestor'}}}}};},onAuthStateChange:function(){}}};}};`;
+auth:{signOut:async function(){return {};},getSession:async function(){return {data:{session:{user:{email:'ricardo.bueno@x.com',app_metadata:{role:'gestor'}}}}};},onAuthStateChange:function(){}}};}};`;
 
 const browser = await chromium.launch();
 const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 }, serviceWorkers: 'block' });
-await ctx.addInitScript(() => { try { localStorage.setItem('empresaCodigo', 'systextil'); } catch (e) {} });
+await ctx.addInitScript(() => { try { if (localStorage.getItem('empresaCodigo') === null) localStorage.setItem('empresaCodigo', 'systextil'); } catch (e) {} });
 const pg = await ctx.newPage();
 const errs = [];
 pg.on('pageerror', e => errs.push(e.message));
@@ -233,6 +233,19 @@ ok('sem erro de JS no fluxo', errs.length === 0, errs.join(' | '));
 // 2f5. Multiempresa: empresa ativa e isolamento no cliente
 {
   ok('empresa aparece no menu', (await pg.textContent('#empresaNome')) === 'Systêxtil');
+}
+
+// 2f6. E-mail em mais de uma empresa: pergunta qual acessar
+{
+  await pg.evaluate(() => { localStorage.setItem('multi', '1'); localStorage.setItem('empresaCodigo', ''); });
+  await pg.reload(); await pg.waitForTimeout(500);
+  const btns = await pg.$$eval('#empresaPickList button', b => b.map(x => x.textContent));
+  ok('várias empresas: aparece a escolha', btns.length === 2 && btns.includes('Beta Ltda'), btns.join('|'));
+  await pg.click('#empresaPickList button:has-text("Beta Ltda")'); await pg.waitForTimeout(400);
+  ok('escolha entra na empresa selecionada', (await pg.textContent('#empresaNome')) === 'Beta Ltda');
+  ok('menu oferece trocar de empresa', await pg.$eval('#empresaTrocaBtn', e => !e.classList.contains('hidden')));
+  await pg.evaluate(() => { localStorage.removeItem('multi'); localStorage.setItem('empresaCodigo', 'systextil'); });
+  await pg.reload(); await pg.waitForTimeout(400);
 }
 
 // 2g. Gestor: SLA no Hoje e reatribuição em lote na lista

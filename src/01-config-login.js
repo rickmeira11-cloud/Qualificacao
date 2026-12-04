@@ -60,6 +60,7 @@
       $('loginError').textContent = 'Nome ou senha incorretos.';
       return;
     }
+    forcaEscolha = true;
     if (currentLoginEmail && currentLoginEmail !== email) clearForm();
     currentUserEmail = email.split('@')[0];
     currentLoginEmail = email;

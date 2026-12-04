@@ -61,6 +61,7 @@
       $('loginError').textContent = 'Nome ou senha incorretos.';
       return;
     }
+    forcaEscolha = true;
     if (currentLoginEmail && currentLoginEmail !== email) clearForm();
     currentUserEmail = email.split('@')[0];
     currentLoginEmail = email;
@@ -2843,7 +2844,8 @@
   var TENANT_TABELAS = { leads:1, lead_contatos:1, lead_etapa_hist:1, lead_audit:1, lead_arquivos:1, lista_opcoes:1, metas:1, config_comercial:1 };
   function lsGet(k){ try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } }
   function lsSet(k, v){ try { localStorage.setItem(k, v); } catch (e) {} }
-  (function(){ var i = $('login-empresa'); if (i && lsGet('empresaCodigo')) i.value = lsGet('empresaCodigo'); })();
+  var forcaEscolha = false; // true logo após digitar e-mail/senha: com várias empresas, sempre pergunta
+  var MEUS_VINCULOS = [];
 
   function instalaFiltroEmpresa(){
     if (sb.__tenant) return; sb.__tenant = true;
@@ -2862,29 +2864,43 @@
       };
     };
   }
-  // Resolve a empresa do usuário logado. false = acesso negado (já volta ao login).
+  function escolheEmpresa(lista){
+    return new Promise(function(resolve){
+      var box = $('empresaPickList'); box.innerHTML = '';
+      lista.forEach(function(v){
+        var b = document.createElement('button'); b.type = 'button'; b.className = 'login-submit'; b.style.marginTop = '10px';
+        b.textContent = v.nome; b.addEventListener('click', function(){ $('empresaPick').classList.add('hidden'); resolve(v); });
+        box.appendChild(b);
+      });
+      $('loginScreen').classList.add('hidden'); $('empresaPick').classList.remove('hidden');
+    });
+  }
+  // Resolve a empresa do usuário logado pelo e-mail. false = sem acesso (volta ao login).
   async function resolveEmpresa(){
-    var codigo = ($('login-empresa') && $('login-empresa').value || '').trim().toLowerCase() || lsGet('empresaCodigo');
-    var r;
-    if (codigo) r = await sb.rpc('entrar_empresa', { p_codigo: codigo });
-    else {
-      var m = await sb.from('empresa_membros').select('empresa_id').limit(2);
-      if (!m.error && m.data && m.data.length === 1) {
-        var e1 = await sb.from('empresas').select('codigo').eq('id', m.data[0].empresa_id).maybeSingle();
-        if (e1.data) r = await sb.rpc('entrar_empresa', { p_codigo: e1.data.codigo });
-      }
-    }
-    if (!r) { EMP = null; return true; }
-    if (r.error) {
-      var legado = /could not find the function|does not exist|schema cache/i.test(r.error.message || '');
-      if (legado) { EMP = null; return true; } // banco sem multiempresa: segue como antes
+    var m = await sb.from('empresa_membros').select('empresa_id,papel,empresas(codigo,nome)');
+    if (m.error) { EMP = null; return true; } // banco sem multiempresa: segue como antes
+    var lista = (m.data || []).filter(function(x){ return x.empresas; }).map(function(x){ return { id: x.empresa_id, papel: x.papel, codigo: x.empresas.codigo, nome: x.empresas.nome }; })
+      .sort(function(a, b){ return a.nome.localeCompare(b.nome, 'pt-BR'); });
+    MEUS_VINCULOS = lista;
+    if (!lista.length) {
       manualLogout = true; await sb.auth.signOut(); lsSet('empresaCodigo', '');
       $('loginScreen').classList.remove('hidden'); $('appScreen').classList.add('hidden');
-      $('loginError').textContent = 'Sem acesso a esta empresa. Confira o código da empresa.';
+      $('loginError').textContent = 'Seu e-mail não está vinculado a nenhuma empresa ativa.';
       manualLogout = false; return false;
     }
-    var d = (r.data || [])[0]; if (!d) { EMP = null; return true; }
-    EMP = d; lsSet('empresaCodigo', d.codigo); instalaFiltroEmpresa();
+    var esc = null;
+    if (lista.length === 1) esc = lista[0];
+    else {
+      var salvo = lsGet('empresaCodigo');
+      if (!forcaEscolha) esc = lista.filter(function(v){ return v.codigo === salvo; })[0] || null;
+      if (!esc) esc = await escolheEmpresa(lista);
+    }
+    forcaEscolha = false;
+    var r = await sb.rpc('entrar_empresa', { p_codigo: esc.codigo });
+    var d = r.data && r.data[0];
+    if (r.error || !d) { EMP = { id: esc.id, codigo: esc.codigo, nome: esc.nome, logo_url: null, papel: esc.papel }; }
+    else EMP = d;
+    lsSet('empresaCodigo', EMP.codigo); instalaFiltroEmpresa();
     return true;
   }
   function renderEmpresa(){
@@ -2895,6 +2911,7 @@
     var img = $('empresaLogo'); img.classList.toggle('hidden', !EMP.logo_url);
     if (EMP.logo_url) img.src = EMP.logo_url;
     $('empresaCfgBtn').classList.toggle('hidden', EMP.papel !== 'gestor');
+    $('empresaTrocaBtn').classList.toggle('hidden', MEUS_VINCULOS.length < 2);
   }
   $('empresaCfgBtn').addEventListener('click', function(){ $('userMenuDropdown').classList.add('hidden'); $('empresaLogoFile').click(); });
   $('empresaLogoFile').addEventListener('change', async function(){
@@ -2910,4 +2927,5 @@
     if (u.error) { window.alert('Não foi possível salvar o logo.'); return; }
     EMP.logo_url = url; renderEmpresa();
   });
+  $('empresaTrocaBtn').addEventListener('click', function(){ $('userMenuDropdown').classList.add('hidden'); if (!confirmDiscard()) return; lsSet('empresaCodigo', ''); location.reload(); });
 })();
