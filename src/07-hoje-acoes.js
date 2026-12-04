@@ -68,7 +68,7 @@
     });
   }
   // Cadência: dias úteis até o próximo contato conforme a etapa.
-  var CADENCIA = { 'Primeiro contato':2, 'Demonstração':3, 'Negociação':3, 'Proposta enviada':5, 'Aguardando assinatura':2 };
+  var CADENCIA = { 'Primeiro contato':2, 'Diagnóstico':3, 'Demonstração':3, 'Negociação':3, 'Proposta enviada':5, 'Aguardando assinatura':2 };
   function cadenciaData(etapa){
     var d = new Date(); d.setHours(0,0,0,0);
     var n = CADENCIA[etapa] || 3;

@@ -212,11 +212,11 @@
   }
   $('dash-periodo').addEventListener('change', loadDash);
 
-  var ETAPAS = ['Primeiro contato','Demonstração','Negociação','Proposta enviada','Aguardando assinatura'];
+  var ETAPAS = ['Primeiro contato','Diagnóstico','Demonstração','Negociação','Proposta enviada','Aguardando assinatura'];
   function isoDay(d){ return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0'); }
   function diasEtapa(r){ return Math.max(0, Math.floor((Date.now() - new Date(r.etapa_desde || r.updated_at || r.created_at)) / 86400000)); }
   var lastComAbertas = [];
-  var PROB_PADRAO = { 'Primeiro contato':10, 'Demonstração':25, 'Negociação':50, 'Proposta enviada':70, 'Aguardando assinatura':90 };
+  var PROB_PADRAO = { 'Primeiro contato':10, 'Diagnóstico':15, 'Demonstração':25, 'Negociação':50, 'Proposta enviada':70, 'Aguardando assinatura':90 };
   var probEtapa = Object.assign({}, PROB_PADRAO);
   async function loadProb(){
     var r = await sb.from('config_comercial').select('value').eq('key', 'prob_etapa').maybeSingle();

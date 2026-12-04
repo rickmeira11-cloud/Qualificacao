@@ -20,6 +20,7 @@
   }
   var MODELOS_MSG = {
     'Primeiro contato': '{saudacao} Aqui é {vendedor}, da Systêxtil. Conversamos sobre o sistema de gestão para a {empresa}. Posso te ligar hoje para entender melhor a operação? Qual o melhor horário?',
+    'Diagnóstico': '{saudacao} Aqui é {vendedor}, da Systêxtil. Gostaria de agendar uma conversa de cerca de 30 minutos para entender o cenário atual da {empresa}, as principais dificuldades e prioridades da operação. Qual o melhor dia e horário para você?',
     'Demonstração': '{saudacao} Tudo bem? Aqui é {vendedor}, da Systêxtil. Gostaria de agendar a demonstração do sistema para a {empresa}. Tenho horários nesta semana — qual funciona melhor para você e para quem participa da decisão?',
     'Negociação': '{saudacao} Passando para saber o que achou da demonstração e se ficou alguma dúvida para a {empresa}. Posso ajustar a proposta conforme o que for prioridade para vocês?',
     'Proposta enviada': '{saudacao} Enviei a proposta para a {empresa}. Conseguiu avaliar? Posso te ligar em 10 minutos para tirar dúvidas e alinhar os próximos passos?',
