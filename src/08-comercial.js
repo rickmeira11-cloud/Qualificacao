@@ -1,4 +1,10 @@
   var comRankRows = [];
+  function tornaClicavel(el, titulo, pred, fonte){
+    el.classList.add('clk'); el.tabIndex = 0; el.setAttribute('role', 'button'); el.title = 'Ver as fichas';
+    var abre = function(){ dashDrill(titulo, pred, fonte); };
+    el.addEventListener('click', abre);
+    el.addEventListener('keydown', function(ev){ if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); abre(); } });
+  }
   async function renderFunil(rows){
     var el = $('comFunil'); if (!el) return;
     var r = await sb.from('lead_etapa_hist').select('lead_id,etapa').limit(5000);
@@ -23,14 +29,15 @@
       el.appendChild(row);
     });
   }
-  async function renderTempoEtapa(ids){
+  async function renderTempoEtapa(fonte){
+    var ids = fonte.map(function(r){ return r.id; });
     var el = $('comTempoEtapa'); if (!el) return;
     var r = await sb.from('lead_etapa_hist').select('lead_id,etapa,dias').limit(5000);
     el.innerHTML = '';
     if (r.error) { el.innerHTML = '<p class="side-note">Disponível após rodar migration_etapa_hist.sql.</p>'; return; }
     var set = {}; ids.forEach(function(i){ set[i] = 1; });
-    var soma = {}, n = {};
-    (r.data || []).forEach(function(x){ if (!set[x.lead_id]) return; soma[x.etapa] = (soma[x.etapa] || 0) + Number(x.dias); n[x.etapa] = (n[x.etapa] || 0) + 1; });
+    var soma = {}, n = {}, quem = {};
+    (r.data || []).forEach(function(x){ if (!set[x.lead_id]) return; (quem[x.etapa] = quem[x.etapa] || {})[x.lead_id] = 1; soma[x.etapa] = (soma[x.etapa] || 0) + Number(x.dias); n[x.etapa] = (n[x.etapa] || 0) + 1; });
     var itens = ETAPAS.filter(function(e){ return n[e]; }).map(function(e){ return { label: e, value: Math.round(soma[e] / n[e] * 10) / 10, suffix: ' d', n: n[e] }; });
     if (!itens.length) { el.innerHTML = '<p class="side-note">Ainda sem dados: aparecem conforme as fichas avançam de etapa.</p>'; return; }
     var max = Math.max.apply(null, itens.map(function(i){ return i.value; })) || 1;
@@ -40,7 +47,7 @@
       row.children[0].textContent = i.label;
       row.children[1].firstChild.style.width = Math.max(2, i.value / max * 100) + '%';
       row.children[2].textContent = i.value + ' d';
-      row.title = i.n + ' passagem(ns)';
+      tornaClicavel(row, 'Passaram por ' + i.label, function(l){ return quem[i.label] && quem[i.label][l.id]; }, fonte); row.title = i.n + ' passagem(ns) · clique para ver as fichas';
       el.appendChild(row);
     });
   }
@@ -102,7 +109,7 @@
     lastComAbertas = abertas;
     renderPrevisao(abertas);
     renderMeta(allRaw);
-    renderTempoEtapa(all.map(function(r){ return r.id; }));
+    renderTempoEtapa(all);
     var diasSem = function(r){ return Math.max(0, Math.floor((hojeD - new Date(r.updated_at || r.created_at)) / 86400000)); };
     var atrasada = function(r){ return r.proxima_contato && r.proxima_contato < hoje; };
     var riscos = abertas.filter(function(r){ return r.risco_motivo || atrasada(r); });
@@ -114,17 +121,18 @@
     var perdidas = noPeriodo.filter(function(r){ return r.status === 'Perdida'; }).length;
     var pct = function(n, d){ return d ? Math.round(n / d * 100) + '%' : '—'; };
     var kpis = [
-      [noPeriodo.length, 'Fichas no período'],
-      [pct(qual, noPeriodo.length), '% qualificadas (A)'],
-      [pct(ganhas, ganhas + perdidas), 'Taxa de ganho (Ganha/Perdida)'],
-      [riscos.length, 'Follow-ups em risco'],
-      [brl(abertas.reduce(function(a, r){ return a + (Number(r.valor_oportunidade) || 0); }, 0)), 'Valor em aberto (pipeline)'],
-      [brl(abertas.reduce(function(a, r){ return a + valorDe(r) * (Number(probEtapa[r.etapa]) || 0) / 100; }, 0)), 'Previsão ponderada']
+      [noPeriodo.length, 'Fichas no período', function(){ return true; }, noPeriodo],
+      [pct(qual, noPeriodo.length), '% qualificadas (A)', function(r){ return r.classificacao === 'A'; }, noPeriodo],
+      [pct(ganhas, ganhas + perdidas), 'Taxa de ganho (Ganha/Perdida)', function(r){ return r.status === 'Ganha' || r.status === 'Perdida'; }, noPeriodo],
+      [riscos.length, 'Follow-ups em risco', function(){ return true; }, riscos],
+      [brl(abertas.reduce(function(a, r){ return a + (Number(r.valor_oportunidade) || 0); }, 0)), 'Valor em aberto (pipeline)', function(){ return true; }, abertas],
+      [brl(abertas.reduce(function(a, r){ return a + valorDe(r) * (Number(probEtapa[r.etapa]) || 0) / 100; }, 0)), 'Previsão ponderada', function(r){ return valorDe(r) * (Number(probEtapa[r.etapa]) || 0) > 0; }, abertas]
     ];
     var kEl = $('comKpis'); kEl.innerHTML = '';
     kpis.forEach(function(k){
       var d = document.createElement('div'); d.className = 'kpi';
       d.innerHTML = '<b>' + escapeHtml(String(k[0])) + '</b><span>' + escapeHtml(k[1]) + '</span>';
+      if (k[2]) tornaClicavel(d, k[1], k[2], k[3]);
       kEl.appendChild(d);
     });
 

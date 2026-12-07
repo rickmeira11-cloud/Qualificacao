@@ -1650,6 +1650,7 @@
       tr.innerHTML = '<td data-l="Etapa">' + escapeHtml(et) + '</td><td data-l="Probabilidade">' +
         (isGestor ? '<span class="pct-wrap"><input type="number" min="0" max="100" step="1" data-etapa="' + escapeHtml(et) + '" value="' + p + '" style="width:80px; margin:0; padding:5px 6px;" aria-label="Probabilidade de ' + escapeHtml(et) + ' em %"> %</span>' : p + '%') +
         '</td><td data-l="Histórico real" data-hist="' + escapeHtml(et) + '">…</td><td data-l="Valor em aberto">' + escapeHtml(brl(v)) + '</td><td data-l="Ponderado">' + escapeHtml(brl(v * p / 100)) + '</td>';
+      tornaClicavel(tr.firstChild, 'Em aberto · ' + et, function(r){ return r.etapa === et; }, abertas);
       tb.appendChild(tr);
     });
     var f = document.createElement('tr'); f.className = 'grp';
@@ -1728,6 +1729,7 @@
       var tg = lista.reduce(function(t, n){ return t + (ganho[n] || 0); }, 0), tm = lista.reduce(function(t, n){ return t + (metas[n] || 0); }, 0), tp = tm ? Math.min(100, Math.round(tg / tm * 100)) : 0;
       var tot = document.createElement('div'); tot.style.cssText = 'margin:6px 0 14px; padding-bottom:10px; border-bottom:1px solid var(--border,#e2e2ee);';
       tot.innerHTML = '<div style="display:flex; justify-content:space-between; gap:10px; flex-wrap:wrap; font-size:0.92rem;"><b>Equipe</b><span>' + escapeHtml(brl(tg)) + ' de ' + (tm ? escapeHtml(brl(tm)) + ' (' + tp + '%)' : 'sem meta definida') + '</span></div><div class="bar-track" style="margin:6px 0;"><div class="bar-fill A" style="width:' + tp + '%"></div></div>' + ritmoMeta(tg, tm) + projecaoMeta(tg, tm);
+      tornaClicavel(tot.firstChild, 'Ganhas no mês · equipe', function(r){ return r.status === 'Ganha' && new Date(r.updated_at || r.created_at) >= ini; }, allRaw);
       box.appendChild(tot);
     }
     lista.forEach(function(nome){
@@ -1736,6 +1738,7 @@
       row.innerHTML = '<div style="display:flex; justify-content:space-between; gap:10px; flex-wrap:wrap; font-size:0.88rem;"><b>' + escapeHtml(vn(nome)) + '</b><span>' +
         escapeHtml(brl(g)) + ' de ' + (m ? escapeHtml(brl(m)) + ' (' + pct + '%)' : 'sem meta definida') + '</span></div>' +
         '<div class="bar-track" style="margin:6px 0;"><div class="bar-fill A" style="width:' + pct + '%"></div></div>' + ritmoMeta(g, m) + projecaoMeta(g, m);
+      tornaClicavel(row.firstChild, 'Ganhas no mês · ' + vn(nome), function(r){ return r.status === 'Ganha' && (r.vendedor || '—') === nome && new Date(r.updated_at || r.created_at) >= ini; }, allRaw);
       if (isGestor) {
         var inp = document.createElement('input'); inp.type = 'number'; inp.min = '0'; inp.step = '1000'; inp.value = m || ''; inp.placeholder = 'Meta (R$)';
         inp.style.cssText = 'width:150px; margin:0; padding:5px 6px;'; inp.setAttribute('aria-label', 'Meta do mês de ' + nome);
@@ -2152,14 +2155,14 @@
     var riscos = abertas.filter(function(r){ return r.risco_motivo; });
     renderSla(abertas, hojeD);
     var kEl = $('hojeKpis'); kEl.innerHTML = '';
-    [[agora.filter(function(r){ return r.proxima_contato === hoje; }).length, 'Contatos de hoje'],
-     [agora.filter(function(r){ return r.proxima_contato < hoje; }).length, 'Atrasados'],
-     [semAgenda.length, 'Sem próximo contato'],
-     [pend.length, 'Pendências internas'],
-     [agendaCont(abertas, hoje, 'Visita'), 'Visitas pendentes'],
-     [abertas.filter(aQualificar).length, 'A qualificar']].forEach(function(k){
+    [[agora.filter(function(r){ return r.proxima_contato === hoje; }).length, 'Contatos de hoje', function(r){ return r.proxima_contato === hoje; }],
+     [agora.filter(function(r){ return r.proxima_contato < hoje; }).length, 'Atrasados', function(r){ return r.proxima_contato && r.proxima_contato < hoje; }],
+     [semAgenda.length, 'Sem próximo contato', function(r){ return !r.proxima_contato; }],
+     [pend.length, 'Pendências internas', function(r){ return !!r.pendencia_interna; }],
+     [agendaCont(abertas, hoje, 'Visita'), 'Visitas pendentes', function(r){ return r.proxima_tipo === 'Visita' && r.proxima_contato && r.proxima_contato <= agendaLimite(hoje); }],
+     [abertas.filter(aQualificar).length, 'A qualificar', aQualificar]].forEach(function(k){
       var d = document.createElement('div'); d.className = 'kpi';
-      d.innerHTML = '<b>' + escapeHtml(String(k[0])) + '</b><span>' + escapeHtml(k[1]) + '</span>'; kEl.appendChild(d);
+      d.innerHTML = '<b>' + escapeHtml(String(k[0])) + '</b><span>' + escapeHtml(k[1]) + '</span>'; tornaClicavel(d, k[1], k[2], abertas); kEl.appendChild(d);
     });
     var ETP = ['Primeiro contato','Diagnóstico','Demonstração','Negociação','Proposta enviada','Aguardando assinatura'];
     var plano = abertas.map(function(r){
@@ -2247,6 +2250,12 @@
     b.textContent = Notification.permission === 'granted' ? 'Avisos de follow-up: ativos' : 'Ativar avisos de follow-up';
   }
   var comRankRows = [];
+  function tornaClicavel(el, titulo, pred, fonte){
+    el.classList.add('clk'); el.tabIndex = 0; el.setAttribute('role', 'button'); el.title = 'Ver as fichas';
+    var abre = function(){ dashDrill(titulo, pred, fonte); };
+    el.addEventListener('click', abre);
+    el.addEventListener('keydown', function(ev){ if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); abre(); } });
+  }
   async function renderFunil(rows){
     var el = $('comFunil'); if (!el) return;
     var r = await sb.from('lead_etapa_hist').select('lead_id,etapa').limit(5000);
@@ -2271,14 +2280,15 @@
       el.appendChild(row);
     });
   }
-  async function renderTempoEtapa(ids){
+  async function renderTempoEtapa(fonte){
+    var ids = fonte.map(function(r){ return r.id; });
     var el = $('comTempoEtapa'); if (!el) return;
     var r = await sb.from('lead_etapa_hist').select('lead_id,etapa,dias').limit(5000);
     el.innerHTML = '';
     if (r.error) { el.innerHTML = '<p class="side-note">Disponível após rodar migration_etapa_hist.sql.</p>'; return; }
     var set = {}; ids.forEach(function(i){ set[i] = 1; });
-    var soma = {}, n = {};
-    (r.data || []).forEach(function(x){ if (!set[x.lead_id]) return; soma[x.etapa] = (soma[x.etapa] || 0) + Number(x.dias); n[x.etapa] = (n[x.etapa] || 0) + 1; });
+    var soma = {}, n = {}, quem = {};
+    (r.data || []).forEach(function(x){ if (!set[x.lead_id]) return; (quem[x.etapa] = quem[x.etapa] || {})[x.lead_id] = 1; soma[x.etapa] = (soma[x.etapa] || 0) + Number(x.dias); n[x.etapa] = (n[x.etapa] || 0) + 1; });
     var itens = ETAPAS.filter(function(e){ return n[e]; }).map(function(e){ return { label: e, value: Math.round(soma[e] / n[e] * 10) / 10, suffix: ' d', n: n[e] }; });
     if (!itens.length) { el.innerHTML = '<p class="side-note">Ainda sem dados: aparecem conforme as fichas avançam de etapa.</p>'; return; }
     var max = Math.max.apply(null, itens.map(function(i){ return i.value; })) || 1;
@@ -2288,7 +2298,7 @@
       row.children[0].textContent = i.label;
       row.children[1].firstChild.style.width = Math.max(2, i.value / max * 100) + '%';
       row.children[2].textContent = i.value + ' d';
-      row.title = i.n + ' passagem(ns)';
+      tornaClicavel(row, 'Passaram por ' + i.label, function(l){ return quem[i.label] && quem[i.label][l.id]; }, fonte); row.title = i.n + ' passagem(ns) · clique para ver as fichas';
       el.appendChild(row);
     });
   }
@@ -2350,7 +2360,7 @@
     lastComAbertas = abertas;
     renderPrevisao(abertas);
     renderMeta(allRaw);
-    renderTempoEtapa(all.map(function(r){ return r.id; }));
+    renderTempoEtapa(all);
     var diasSem = function(r){ return Math.max(0, Math.floor((hojeD - new Date(r.updated_at || r.created_at)) / 86400000)); };
     var atrasada = function(r){ return r.proxima_contato && r.proxima_contato < hoje; };
     var riscos = abertas.filter(function(r){ return r.risco_motivo || atrasada(r); });
@@ -2362,17 +2372,18 @@
     var perdidas = noPeriodo.filter(function(r){ return r.status === 'Perdida'; }).length;
     var pct = function(n, d){ return d ? Math.round(n / d * 100) + '%' : '—'; };
     var kpis = [
-      [noPeriodo.length, 'Fichas no período'],
-      [pct(qual, noPeriodo.length), '% qualificadas (A)'],
-      [pct(ganhas, ganhas + perdidas), 'Taxa de ganho (Ganha/Perdida)'],
-      [riscos.length, 'Follow-ups em risco'],
-      [brl(abertas.reduce(function(a, r){ return a + (Number(r.valor_oportunidade) || 0); }, 0)), 'Valor em aberto (pipeline)'],
-      [brl(abertas.reduce(function(a, r){ return a + valorDe(r) * (Number(probEtapa[r.etapa]) || 0) / 100; }, 0)), 'Previsão ponderada']
+      [noPeriodo.length, 'Fichas no período', function(){ return true; }, noPeriodo],
+      [pct(qual, noPeriodo.length), '% qualificadas (A)', function(r){ return r.classificacao === 'A'; }, noPeriodo],
+      [pct(ganhas, ganhas + perdidas), 'Taxa de ganho (Ganha/Perdida)', function(r){ return r.status === 'Ganha' || r.status === 'Perdida'; }, noPeriodo],
+      [riscos.length, 'Follow-ups em risco', function(){ return true; }, riscos],
+      [brl(abertas.reduce(function(a, r){ return a + (Number(r.valor_oportunidade) || 0); }, 0)), 'Valor em aberto (pipeline)', function(){ return true; }, abertas],
+      [brl(abertas.reduce(function(a, r){ return a + valorDe(r) * (Number(probEtapa[r.etapa]) || 0) / 100; }, 0)), 'Previsão ponderada', function(r){ return valorDe(r) * (Number(probEtapa[r.etapa]) || 0) > 0; }, abertas]
     ];
     var kEl = $('comKpis'); kEl.innerHTML = '';
     kpis.forEach(function(k){
       var d = document.createElement('div'); d.className = 'kpi';
       d.innerHTML = '<b>' + escapeHtml(String(k[0])) + '</b><span>' + escapeHtml(k[1]) + '</span>';
+      if (k[2]) tornaClicavel(d, k[1], k[2], k[3]);
       kEl.appendChild(d);
     });
 

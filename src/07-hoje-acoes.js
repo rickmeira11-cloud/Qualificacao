@@ -141,14 +141,14 @@
     var riscos = abertas.filter(function(r){ return r.risco_motivo; });
     renderSla(abertas, hojeD);
     var kEl = $('hojeKpis'); kEl.innerHTML = '';
-    [[agora.filter(function(r){ return r.proxima_contato === hoje; }).length, 'Contatos de hoje'],
-     [agora.filter(function(r){ return r.proxima_contato < hoje; }).length, 'Atrasados'],
-     [semAgenda.length, 'Sem próximo contato'],
-     [pend.length, 'Pendências internas'],
-     [agendaCont(abertas, hoje, 'Visita'), 'Visitas pendentes'],
-     [abertas.filter(aQualificar).length, 'A qualificar']].forEach(function(k){
+    [[agora.filter(function(r){ return r.proxima_contato === hoje; }).length, 'Contatos de hoje', function(r){ return r.proxima_contato === hoje; }],
+     [agora.filter(function(r){ return r.proxima_contato < hoje; }).length, 'Atrasados', function(r){ return r.proxima_contato && r.proxima_contato < hoje; }],
+     [semAgenda.length, 'Sem próximo contato', function(r){ return !r.proxima_contato; }],
+     [pend.length, 'Pendências internas', function(r){ return !!r.pendencia_interna; }],
+     [agendaCont(abertas, hoje, 'Visita'), 'Visitas pendentes', function(r){ return r.proxima_tipo === 'Visita' && r.proxima_contato && r.proxima_contato <= agendaLimite(hoje); }],
+     [abertas.filter(aQualificar).length, 'A qualificar', aQualificar]].forEach(function(k){
       var d = document.createElement('div'); d.className = 'kpi';
-      d.innerHTML = '<b>' + escapeHtml(String(k[0])) + '</b><span>' + escapeHtml(k[1]) + '</span>'; kEl.appendChild(d);
+      d.innerHTML = '<b>' + escapeHtml(String(k[0])) + '</b><span>' + escapeHtml(k[1]) + '</span>'; tornaClicavel(d, k[1], k[2], abertas); kEl.appendChild(d);
     });
     var ETP = ['Primeiro contato','Diagnóstico','Demonstração','Negociação','Proposta enviada','Aguardando assinatura'];
     var plano = abertas.map(function(r){

@@ -277,6 +277,7 @@
       tr.innerHTML = '<td data-l="Etapa">' + escapeHtml(et) + '</td><td data-l="Probabilidade">' +
         (isGestor ? '<span class="pct-wrap"><input type="number" min="0" max="100" step="1" data-etapa="' + escapeHtml(et) + '" value="' + p + '" style="width:80px; margin:0; padding:5px 6px;" aria-label="Probabilidade de ' + escapeHtml(et) + ' em %"> %</span>' : p + '%') +
         '</td><td data-l="Histórico real" data-hist="' + escapeHtml(et) + '">…</td><td data-l="Valor em aberto">' + escapeHtml(brl(v)) + '</td><td data-l="Ponderado">' + escapeHtml(brl(v * p / 100)) + '</td>';
+      tornaClicavel(tr.firstChild, 'Em aberto · ' + et, function(r){ return r.etapa === et; }, abertas);
       tb.appendChild(tr);
     });
     var f = document.createElement('tr'); f.className = 'grp';
@@ -355,6 +356,7 @@
       var tg = lista.reduce(function(t, n){ return t + (ganho[n] || 0); }, 0), tm = lista.reduce(function(t, n){ return t + (metas[n] || 0); }, 0), tp = tm ? Math.min(100, Math.round(tg / tm * 100)) : 0;
       var tot = document.createElement('div'); tot.style.cssText = 'margin:6px 0 14px; padding-bottom:10px; border-bottom:1px solid var(--border,#e2e2ee);';
       tot.innerHTML = '<div style="display:flex; justify-content:space-between; gap:10px; flex-wrap:wrap; font-size:0.92rem;"><b>Equipe</b><span>' + escapeHtml(brl(tg)) + ' de ' + (tm ? escapeHtml(brl(tm)) + ' (' + tp + '%)' : 'sem meta definida') + '</span></div><div class="bar-track" style="margin:6px 0;"><div class="bar-fill A" style="width:' + tp + '%"></div></div>' + ritmoMeta(tg, tm) + projecaoMeta(tg, tm);
+      tornaClicavel(tot.firstChild, 'Ganhas no mês · equipe', function(r){ return r.status === 'Ganha' && new Date(r.updated_at || r.created_at) >= ini; }, allRaw);
       box.appendChild(tot);
     }
     lista.forEach(function(nome){
@@ -363,6 +365,7 @@
       row.innerHTML = '<div style="display:flex; justify-content:space-between; gap:10px; flex-wrap:wrap; font-size:0.88rem;"><b>' + escapeHtml(vn(nome)) + '</b><span>' +
         escapeHtml(brl(g)) + ' de ' + (m ? escapeHtml(brl(m)) + ' (' + pct + '%)' : 'sem meta definida') + '</span></div>' +
         '<div class="bar-track" style="margin:6px 0;"><div class="bar-fill A" style="width:' + pct + '%"></div></div>' + ritmoMeta(g, m) + projecaoMeta(g, m);
+      tornaClicavel(row.firstChild, 'Ganhas no mês · ' + vn(nome), function(r){ return r.status === 'Ganha' && (r.vendedor || '—') === nome && new Date(r.updated_at || r.created_at) >= ini; }, allRaw);
       if (isGestor) {
         var inp = document.createElement('input'); inp.type = 'number'; inp.min = '0'; inp.step = '1000'; inp.value = m || ''; inp.placeholder = 'Meta (R$)';
         inp.style.cssText = 'width:150px; margin:0; padding:5px 6px;'; inp.setAttribute('aria-label', 'Meta do mês de ' + nome);
