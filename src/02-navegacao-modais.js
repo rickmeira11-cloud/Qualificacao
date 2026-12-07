@@ -162,7 +162,7 @@
   var AUDIT_IGNORE = { updated_at:1, updated_by:1 };
   var AUDIT_LABELS = { empresa:'Empresa', contato:'Contato', contato_email:'E-mail', contato_telefone:'Telefone', canal:'Canal', cargo:'Cargo', cidade:'Cidade', uf:'UF', segmento:'Segmento', erp:'ERP atual',
     produto:'Produto', timeline:'Prazo', concorrencia:'Avaliando outra solução', faturamento_faixa:'Faturamento', num_usuarios:'Nº de usuários', sazonalidade:'Sazonalidade', stack_atual:'Sistemas complementares',
-    obs:'Observações', obs_sucessao:'Risco de sucessão', status:'Status', proxima_contato:'Próximo contato', tentativas:'Tentativas', motivo_perda:'Motivo da perda', etapa:'Etapa',
+    obs:'Observações', obs_sucessao:'Risco de sucessão', status:'Status', proxima_contato:'Próximo contato', proxima_tipo:'Tipo do próximo contato', proxima_hora:'Horário', fluxo:'Inbound/Outbound', tentativas:'Tentativas', motivo_perda:'Motivo da perda', etapa:'Etapa',
     proximo_passo:'Próximo passo', risco_motivo:'Risco', pendencia_interna:'Pendência interna', valor_oportunidade:'Valor da oportunidade', concorrente:'Concorrente', cnpj:'CNPJ', links:'Links', tags:'Tags',
     total:'Pontuação', classificacao:'Classificação', classificacao_label:'Classificação (texto)', deleted_at:'Exclusão', vendedor:'Vendedor', perfil_contato:'Perfil do contato',
     flag_financeiro:'Corte financeiro', flag_aderencia:'Corte de aderência', apresentacao_enviada_em:'Apresentação enviada', proposta_enviada_em:'Proposta enviada' };

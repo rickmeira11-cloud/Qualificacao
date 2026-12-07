@@ -466,6 +466,7 @@
       var colunas = [
         ['Criada em', function(r){ return fmtDateTime(r.created_at); }],
         ['Canal de origem', function(r){ return r.canal; }],
+        ['Inbound/Outbound', function(r){ return fluxoDe(r); }],
         ['Vendedor', function(r){ return vn(r.vendedor); }],
         ['Empresa', function(r){ return r.empresa; }],
         ['CNPJ', function(r){ return r.cnpj ? formataCnpj(r.cnpj) : ''; }],
@@ -490,6 +491,7 @@
         ['Classificação', function(r){ return r.classificacao_label; }],
         ['Status', function(r){ return r.status; }],
         ['Próximo contato', function(r){ return fmtDay(r.proxima_contato); }],
+        ['Tipo do próximo contato', function(r){ return r.proxima_tipo; }],
         ['Tentativas', function(r){ return r.tentativas; }],
         ['Motivo (perdida/descartada)', function(r){ return r.motivo_perda; }],
         ['Incompatibilidade financeira', function(r){ return sim(r.flag_financeiro); }],

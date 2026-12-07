@@ -335,6 +335,11 @@
           </div>
           <div><label for="f-proxima-contato">Próximo contato</label><input type="date" id="f-proxima-contato"></div>
         </div>
+        <div class="row3">
+          <div><label for="f-proxima-tipo">Tipo do próximo contato</label><select id="f-proxima-tipo"><option value="">—</option><option>Visita</option><option>Qualificação</option><option>Demonstração</option><option>Ligação</option><option>Reunião online</option><option>Outro</option></select></div>
+          <div><label for="f-proxima-hora">Horário</label><input type="time" id="f-proxima-hora"></div>
+          <div><label for="f-fluxo">Tipo de lead</label><select id="f-fluxo"><option value="">—</option><option>Inbound</option><option>Outbound</option></select></div>
+        </div>
         <div class="row2">
           <div><label for="f-tentativas">Nº de tentativas de contato</label><input type="number" min="0" id="f-tentativas" placeholder="Ex: 2"></div>
           <div>
@@ -591,6 +596,10 @@
       <div class="card"><h2>Taxa de ganho por canal</h2><p class="side-note">Entre fichas fechadas (Ganha/Perdida) de cada canal.</p><div id="dashCanalWin"></div></div>
     </div>
     <div class="grid2">
+      <div class="card"><h2>Inbound x Outbound</h2><p class="side-note">Fichas do período por tipo de lead (campo da ficha ou, se vazio, deduzido do canal).</p><div id="dashFluxo"></div></div>
+      <div class="card"><h2>Taxa de ganho: Inbound x Outbound</h2><p class="side-note">Entre fichas fechadas, com o valor ganho de cada tipo.</p><div id="dashFluxoWin"></div></div>
+    </div>
+    <div class="grid2">
       <div class="card"><h2>Por canal de origem</h2><div id="dashCanal"></div></div>
       <div class="card"><h2>Por tag / campanha</h2><p class="side-note">Fichas do período com cada tag (as 12 mais usadas).</p><div id="dashTags"></div></div>
     </div>
@@ -617,6 +626,7 @@
     <div class="kpi-grid" id="hojeKpis"></div>
     <div class="card hidden" id="hojeSlaCard"><h2>SLA vencido por vendedor</h2><p class="side-note">Leads em aberto sem primeiro contato dentro do prazo ou com contato atrasado. Reatribua para quem pode agir.</p><div class="tbl-wrap" id="hojeSla"></div></div>
     <div class="card"><h2>Prioridades do dia</h2><p class="side-note">As 5 fichas que mais merecem atenção agora: atraso, qualificação, perfil ideal, valor e etapa.</p><div id="hojePlano"></div></div>
+    <div class="card"><h2>Agenda: visitas e qualificações</h2><p class="side-note">Compromissos agendados até 7 dias à frente (e atrasados), por tipo. "A qualificar" lista fichas em rascunho ou incompletas.</p><div class="dash-tabs" id="agendaFiltro" role="tablist" aria-label="Tipo de compromisso" style="margin-bottom:10px;flex-wrap:wrap;"></div><div id="hojeAgenda"></div></div>
     <div class="card"><h2>Contatos de hoje e atrasados</h2><p class="side-note">Registre o contato para anotar a conversa e agendar o próximo.</p><div id="hojeAgora"></div></div>
     <div class="card"><h2>Paradas na etapa</h2><p class="side-note">Fichas há mais tempo na etapa do que a média das que avançaram (sem histórico suficiente, usa 14 dias).</p><div id="hojeParadas"></div></div>
     <div class="grid2">

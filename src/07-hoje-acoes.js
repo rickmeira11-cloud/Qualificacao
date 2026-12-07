@@ -144,7 +144,9 @@
     [[agora.filter(function(r){ return r.proxima_contato === hoje; }).length, 'Contatos de hoje'],
      [agora.filter(function(r){ return r.proxima_contato < hoje; }).length, 'Atrasados'],
      [semAgenda.length, 'Sem próximo contato'],
-     [pend.length, 'Pendências internas']].forEach(function(k){
+     [pend.length, 'Pendências internas'],
+     [agendaCont(abertas, hoje, 'Visita'), 'Visitas pendentes'],
+     [abertas.filter(aQualificar).length, 'A qualificar']].forEach(function(k){
       var d = document.createElement('div'); d.className = 'kpi';
       d.innerHTML = '<b>' + escapeHtml(String(k[0])) + '</b><span>' + escapeHtml(k[1]) + '</span>'; kEl.appendChild(d);
     });
@@ -165,6 +167,7 @@
       return { alerta: n > 0, meta: (n > 0 ? '⚠ Atrasado há ' + n + ' dia(s)' : 'Hoje') + (r.proximo_passo ? ' · ' + r.proximo_passo : '') + (r.vendedor ? ' · ' + r.vendedor : ''), tag: r.etapa || r.status || 'Rascunho' };
     }, 'Nenhum contato para hoje. 🎉', true);
     addLote($('hojeAgora'), agora);
+    renderAgenda(abertas, hoje);
     var med = await mediaEtapas();
     var paradas = abertas.filter(function(r){
       if (!r.etapa) return false;

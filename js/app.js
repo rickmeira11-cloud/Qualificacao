@@ -6,7 +6,7 @@
   var sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
   var ids = ['f-empresa','f-contato','f-contato-email','f-contato-telefone','f-canal','f-cargo','f-cidade','f-uf','f-perfil-contato','f-segmento','f-erp','f-produto','f-timeline','f-concorrencia',
-    'f-faturamento','f-num-usuarios','f-sazonalidade','f-stack','f-obs','f-obs-sucessao','f-status','f-proxima-contato','f-tentativas','f-motivo-perda','f-etapa','f-proximo-passo','f-risco-motivo','f-pendencia-interna','f-valor','f-concorrente','f-cnpj','f-links','f-tags','f-cep','f-endereco'];
+    'f-faturamento','f-num-usuarios','f-sazonalidade','f-stack','f-obs','f-obs-sucessao','f-status','f-proxima-contato','f-tentativas','f-motivo-perda','f-etapa','f-proximo-passo','f-risco-motivo','f-pendencia-interna','f-valor','f-concorrente','f-cnpj','f-links','f-tags','f-cep','f-endereco','f-proxima-tipo','f-proxima-hora','f-fluxo'];
   var crits = ['perfil','complexidade','dor','momento','decisor','investimento','maturidade','porte'];
   var CUT_A = 33, CUT_B = 23;
   var PRECO = { implantacao:'R$200 mil', mensal:'R$6 mil', acessos:10 };
@@ -279,7 +279,7 @@
   var AUDIT_IGNORE = { updated_at:1, updated_by:1 };
   var AUDIT_LABELS = { empresa:'Empresa', contato:'Contato', contato_email:'E-mail', contato_telefone:'Telefone', canal:'Canal', cargo:'Cargo', cidade:'Cidade', uf:'UF', segmento:'Segmento', erp:'ERP atual',
     produto:'Produto', timeline:'Prazo', concorrencia:'Avaliando outra solução', faturamento_faixa:'Faturamento', num_usuarios:'Nº de usuários', sazonalidade:'Sazonalidade', stack_atual:'Sistemas complementares',
-    obs:'Observações', obs_sucessao:'Risco de sucessão', status:'Status', proxima_contato:'Próximo contato', tentativas:'Tentativas', motivo_perda:'Motivo da perda', etapa:'Etapa',
+    obs:'Observações', obs_sucessao:'Risco de sucessão', status:'Status', proxima_contato:'Próximo contato', proxima_tipo:'Tipo do próximo contato', proxima_hora:'Horário', fluxo:'Inbound/Outbound', tentativas:'Tentativas', motivo_perda:'Motivo da perda', etapa:'Etapa',
     proximo_passo:'Próximo passo', risco_motivo:'Risco', pendencia_interna:'Pendência interna', valor_oportunidade:'Valor da oportunidade', concorrente:'Concorrente', cnpj:'CNPJ', links:'Links', tags:'Tags',
     total:'Pontuação', classificacao:'Classificação', classificacao_label:'Classificação (texto)', deleted_at:'Exclusão', vendedor:'Vendedor', perfil_contato:'Perfil do contato',
     flag_financeiro:'Corte financeiro', flag_aderencia:'Corte de aderência', apresentacao_enviada_em:'Apresentação enviada', proposta_enviada_em:'Proposta enviada' };
@@ -579,7 +579,7 @@
     'f-faturamento':'faturamento_faixa', 'f-num-usuarios':'num_usuarios', 'f-sazonalidade':'sazonalidade',
     'f-stack':'stack_atual', 'f-obs':'obs', 'f-obs-sucessao':'obs_sucessao', 'f-status':'status',
     'f-proxima-contato':'proxima_contato', 'f-tentativas':'tentativas', 'f-motivo-perda':'motivo_perda',
-    'f-etapa':'etapa', 'f-proximo-passo':'proximo_passo', 'f-risco-motivo':'risco_motivo', 'f-pendencia-interna':'pendencia_interna', 'f-valor':'valor_oportunidade', 'f-concorrente':'concorrente', 'f-cnpj':'cnpj', 'f-links':'links', 'f-tags':'tags', 'f-cep':'cep', 'f-endereco':'endereco'
+    'f-etapa':'etapa', 'f-proximo-passo':'proximo_passo', 'f-risco-motivo':'risco_motivo', 'f-pendencia-interna':'pendencia_interna', 'f-valor':'valor_oportunidade', 'f-concorrente':'concorrente', 'f-cnpj':'cnpj', 'f-links':'links', 'f-tags':'tags', 'f-cep':'cep', 'f-endereco':'endereco', 'f-proxima-tipo':'proxima_tipo', 'f-proxima-hora':'proxima_hora', 'f-fluxo':'fluxo'
   };
 
   // Porte estimado: por faturamento anual (faixa) e, na falta, pelo nº de usuários previstos.
@@ -1260,6 +1260,7 @@
       var colunas = [
         ['Criada em', function(r){ return fmtDateTime(r.created_at); }],
         ['Canal de origem', function(r){ return r.canal; }],
+        ['Inbound/Outbound', function(r){ return fluxoDe(r); }],
         ['Vendedor', function(r){ return vn(r.vendedor); }],
         ['Empresa', function(r){ return r.empresa; }],
         ['CNPJ', function(r){ return r.cnpj ? formataCnpj(r.cnpj) : ''; }],
@@ -1284,6 +1285,7 @@
         ['Classificação', function(r){ return r.classificacao_label; }],
         ['Status', function(r){ return r.status; }],
         ['Próximo contato', function(r){ return fmtDay(r.proxima_contato); }],
+        ['Tipo do próximo contato', function(r){ return r.proxima_tipo; }],
         ['Tentativas', function(r){ return r.tentativas; }],
         ['Motivo (perdida/descartada)', function(r){ return r.motivo_perda; }],
         ['Incompatibilidade financeira', function(r){ return sim(r.flag_financeiro); }],
@@ -1456,7 +1458,8 @@
       anteriorPromise = sb.from('leads').select('classificacao,status,created_at,updated_at,valor_oportunidade').is('deleted_at', null)
         .gte('created_at', inicioAnterior).lt('created_at', fimAnterior).limit(5000);
     }
-    var res = await buildQ(colsBase + ',concorrente,tags');
+    var res = await buildQ(colsBase + ',concorrente,tags,fluxo');
+    if (res.error) res = await buildQ(colsBase + ',concorrente,tags');
     if (res.error) res = await buildQ(colsBase + ',concorrente');
     if (res.error) res = await buildQ(colsBase); // coluna "concorrente" ainda não criada (migration_comercial2.sql)
     var riscoRes = await riscoQ;
@@ -1533,6 +1536,13 @@
       .map(function(c){ return { c:c, pct:Math.round(canalFechadas[c].ganhas / canalFechadas[c].total * 100), n:canalFechadas[c].total }; })
       .sort(function(a, b){ return b.pct - a.pct; });
     renderBars($('dashCanalWin'), canalWin.map(function(x){ return { label:x.c + ' (' + x.n + ' fechadas)', titulo:'Fechadas · canal ' + x.c, value:x.pct, cls:'A', pred:function(r){ return dgFech(r) && (r.canal || 'Não informado') === x.c; } }; }));
+    var FL = {};
+    rows.forEach(function(r){ var k = fluxoDe(r) || 'Não definido'; var o = FL[k] || (FL[k] = { n:0, f:0, g:0, v:0 }); o.n++; if (dgFech(r)) { o.f++; if (r.status === 'Ganha') { o.g++; o.v += dgVal(r) || 0; } } });
+    var flKeys = Object.keys(FL).sort(function(a, b){ return FL[b].n - FL[a].n; });
+    renderBars($('dashFluxo'), flKeys.map(function(k){ return { label:k, titulo:'Tipo de lead: ' + k, value:FL[k].n, pred:function(r){ return (fluxoDe(r) || 'Não definido') === k; } }; }));
+    var flWin = flKeys.filter(function(k){ return FL[k].f > 0; });
+    renderBars($('dashFluxoWin'), flWin.map(function(k){ return { label:k + ' (' + FL[k].f + ' fechadas · ' + brl(FL[k].v) + ')', titulo:'Fechadas · ' + k, value:Math.round(FL[k].g / FL[k].f * 100), cls:'A', pred:function(r){ return dgFech(r) && (fluxoDe(r) || 'Não definido') === k; } }; }));
+    if (!flWin.length) $('dashFluxoWin').textContent = 'Sem fichas fechadas no período.';
     renderBars($('dashSeg'), Object.keys(seg).sort(function(a, b){ return seg[b] - seg[a]; }).map(function(k){ return { label:k, titulo:'Segmento: ' + k, value:seg[k], pred:function(r){ return (r.segmento || 'Não informado') === k; } }; }));
     var segWin = Object.keys(segFechadas).map(function(k){ return { k:k, pct:Math.round(segFechadas[k].ganhas / segFechadas[k].total * 100), n:segFechadas[k].total }; })
       .sort(function(a, b){ return b.pct - a.pct; });
@@ -2145,7 +2155,9 @@
     [[agora.filter(function(r){ return r.proxima_contato === hoje; }).length, 'Contatos de hoje'],
      [agora.filter(function(r){ return r.proxima_contato < hoje; }).length, 'Atrasados'],
      [semAgenda.length, 'Sem próximo contato'],
-     [pend.length, 'Pendências internas']].forEach(function(k){
+     [pend.length, 'Pendências internas'],
+     [agendaCont(abertas, hoje, 'Visita'), 'Visitas pendentes'],
+     [abertas.filter(aQualificar).length, 'A qualificar']].forEach(function(k){
       var d = document.createElement('div'); d.className = 'kpi';
       d.innerHTML = '<b>' + escapeHtml(String(k[0])) + '</b><span>' + escapeHtml(k[1]) + '</span>'; kEl.appendChild(d);
     });
@@ -2166,6 +2178,7 @@
       return { alerta: n > 0, meta: (n > 0 ? '⚠ Atrasado há ' + n + ' dia(s)' : 'Hoje') + (r.proximo_passo ? ' · ' + r.proximo_passo : '') + (r.vendedor ? ' · ' + r.vendedor : ''), tag: r.etapa || r.status || 'Rascunho' };
     }, 'Nenhum contato para hoje. 🎉', true);
     addLote($('hojeAgora'), agora);
+    renderAgenda(abertas, hoje);
     var med = await mediaEtapas();
     var paradas = abertas.filter(function(r){
       if (!r.etapa) return false;
@@ -2603,6 +2616,10 @@
       if (cepNum || currentEditId) record.cep = cepNum || null;
       var endTxt = (d['f-endereco'] || '').trim();
       if (endTxt || currentEditId) record.endereco = endTxt || null;
+      [['f-proxima-tipo','proxima_tipo'],['f-proxima-hora','proxima_hora'],['f-fluxo','fluxo']].forEach(function(p){
+        var val = d[p[0]] || null;
+        if (val || (currentRow && currentRow[p[1]])) record[p[1]] = val;
+      });
       var cnpjNum = (d['f-cnpj'] || '').replace(/\D/g, '');
       if (cnpjNum || currentEditId) record.cnpj = cnpjNum || null;
 
@@ -3945,4 +3962,53 @@
     try { await navigator.clipboard.writeText(resumoTexto); $('resumoMsg').textContent = 'Resumo copiado. Cole no e-mail ou no WhatsApp.'; }
     catch (e) { $('resumoMsg').textContent = 'Não foi possível copiar; selecione o texto manualmente.'; }
   });
+  // Agenda (visitas/qualificações) e Inbound x Outbound.
+  var FLUXO_CANAL = { 'Site':'Inbound', 'WhatsApp receptivo':'Inbound', 'Indicação':'Inbound', 'E-mail':'Inbound',
+    'WhatsApp ativo':'Outbound', 'Ligação ativa':'Outbound', 'Executivo prospecção':'Outbound' };
+  function fluxoDe(r){ return r.fluxo || FLUXO_CANAL[r.canal] || ''; }
+  function aQualificar(r){ return r.status === 'Rascunho' || r.classificacao === 'I'; }
+  function agendaLimite(hoje){ var d = new Date(hoje + 'T00:00:00'); d.setDate(d.getDate() + 7); return isoDay(d); }
+  function agendaItens(abertas, hoje){
+    var lim = agendaLimite(hoje);
+    return abertas.filter(function(r){ return r.proxima_tipo && r.proxima_contato && r.proxima_contato <= lim; })
+      .sort(function(a, b){ return (a.proxima_contato + (a.proxima_hora || '')) < (b.proxima_contato + (b.proxima_hora || '')) ? -1 : 1; });
+  }
+  function agendaCont(abertas, hoje, tipo){ return agendaItens(abertas, hoje).filter(function(r){ return r.proxima_tipo === tipo; }).length; }
+  var agendaSel = 'Todos', agendaCache = null;
+  function renderAgenda(abertas, hoje){
+    if (abertas) agendaCache = { abertas: abertas, hoje: hoje };
+    if (!agendaCache) return;
+    var ab = agendaCache.abertas, h = agendaCache.hoje;
+    var itens = agendaItens(ab, h), qual = ab.filter(aQualificar);
+    var tipos = ['Visita','Qualificação','Demonstração','Ligação','Reunião online','Outro'];
+    var chips = [['Todos', itens.length]].concat(tipos.map(function(t){ return [t, itens.filter(function(r){ return r.proxima_tipo === t; }).length]; }).filter(function(x){ return x[1] > 0; }));
+    chips.push(['A qualificar', qual.length]);
+    if (!chips.some(function(c){ return c[0] === agendaSel; })) agendaSel = 'Todos';
+    var f = $('agendaFiltro'); f.innerHTML = '';
+    chips.forEach(function(c){
+      var b = document.createElement('button'); b.type = 'button'; b.className = 'dash-tab' + (c[0] === agendaSel ? ' active' : '');
+      b.textContent = c[0] + ' (' + c[1] + ')';
+      b.addEventListener('click', function(){ agendaSel = c[0]; renderAgenda(); });
+      f.appendChild(b);
+    });
+    var hojeD = new Date(h + 'T00:00:00');
+    if (agendaSel === 'A qualificar') {
+      comList($('hojeAgenda'), qual.slice(0, 50), function(r){
+        return { alerta: false, meta: (r.status === 'Rascunho' ? 'Rascunho' : 'Ficha incompleta') + ' desde ' + fmtDate(r.created_at) + (r.vendedor ? ' · ' + vn(r.vendedor) : ''), tag: r.etapa || r.status || 'Rascunho' };
+      }, 'Nenhuma ficha a qualificar.', true);
+      return;
+    }
+    var lista = agendaSel === 'Todos' ? itens : itens.filter(function(r){ return r.proxima_tipo === agendaSel; });
+    comList($('hojeAgenda'), lista, function(r){
+      var n = Math.round((hojeD - new Date(r.proxima_contato + 'T00:00:00')) / 86400000);
+      var quando = n > 0 ? '⚠ atrasada há ' + n + ' d' : n === 0 ? 'hoje' : fmtDay(r.proxima_contato);
+      return { alerta: n > 0, meta: r.proxima_tipo + ' · ' + quando + (r.proxima_hora ? ' ' + r.proxima_hora : '') + (r.proximo_passo ? ' · ' + r.proximo_passo : '') + (r.vendedor ? ' · ' + vn(r.vendedor) : ''), tag: r.etapa || r.status || 'Rascunho' };
+    }, 'Nenhum compromisso agendado.', true);
+  }
+  // Tipo de lead sugerido pelo canal (não sobrescreve escolha manual).
+  $('f-canal').addEventListener('change', function(){
+    var f = $('f-fluxo'), s = FLUXO_CANAL[$('f-canal').value];
+    if (s && (!f.value || f.dataset.auto === '1')) { f.value = s; f.dataset.auto = '1'; }
+  });
+  $('f-fluxo').addEventListener('change', function(){ $('f-fluxo').dataset.auto = ''; });
 })();

@@ -85,7 +85,8 @@
       anteriorPromise = sb.from('leads').select('classificacao,status,created_at,updated_at,valor_oportunidade').is('deleted_at', null)
         .gte('created_at', inicioAnterior).lt('created_at', fimAnterior).limit(5000);
     }
-    var res = await buildQ(colsBase + ',concorrente,tags');
+    var res = await buildQ(colsBase + ',concorrente,tags,fluxo');
+    if (res.error) res = await buildQ(colsBase + ',concorrente,tags');
     if (res.error) res = await buildQ(colsBase + ',concorrente');
     if (res.error) res = await buildQ(colsBase); // coluna "concorrente" ainda não criada (migration_comercial2.sql)
     var riscoRes = await riscoQ;
@@ -162,6 +163,13 @@
       .map(function(c){ return { c:c, pct:Math.round(canalFechadas[c].ganhas / canalFechadas[c].total * 100), n:canalFechadas[c].total }; })
       .sort(function(a, b){ return b.pct - a.pct; });
     renderBars($('dashCanalWin'), canalWin.map(function(x){ return { label:x.c + ' (' + x.n + ' fechadas)', titulo:'Fechadas · canal ' + x.c, value:x.pct, cls:'A', pred:function(r){ return dgFech(r) && (r.canal || 'Não informado') === x.c; } }; }));
+    var FL = {};
+    rows.forEach(function(r){ var k = fluxoDe(r) || 'Não definido'; var o = FL[k] || (FL[k] = { n:0, f:0, g:0, v:0 }); o.n++; if (dgFech(r)) { o.f++; if (r.status === 'Ganha') { o.g++; o.v += dgVal(r) || 0; } } });
+    var flKeys = Object.keys(FL).sort(function(a, b){ return FL[b].n - FL[a].n; });
+    renderBars($('dashFluxo'), flKeys.map(function(k){ return { label:k, titulo:'Tipo de lead: ' + k, value:FL[k].n, pred:function(r){ return (fluxoDe(r) || 'Não definido') === k; } }; }));
+    var flWin = flKeys.filter(function(k){ return FL[k].f > 0; });
+    renderBars($('dashFluxoWin'), flWin.map(function(k){ return { label:k + ' (' + FL[k].f + ' fechadas · ' + brl(FL[k].v) + ')', titulo:'Fechadas · ' + k, value:Math.round(FL[k].g / FL[k].f * 100), cls:'A', pred:function(r){ return dgFech(r) && (fluxoDe(r) || 'Não definido') === k; } }; }));
+    if (!flWin.length) $('dashFluxoWin').textContent = 'Sem fichas fechadas no período.';
     renderBars($('dashSeg'), Object.keys(seg).sort(function(a, b){ return seg[b] - seg[a]; }).map(function(k){ return { label:k, titulo:'Segmento: ' + k, value:seg[k], pred:function(r){ return (r.segmento || 'Não informado') === k; } }; }));
     var segWin = Object.keys(segFechadas).map(function(k){ return { k:k, pct:Math.round(segFechadas[k].ganhas / segFechadas[k].total * 100), n:segFechadas[k].total }; })
       .sort(function(a, b){ return b.pct - a.pct; });
