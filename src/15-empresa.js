@@ -85,6 +85,13 @@
   }
   function retomaSessao(){ if (EMP && hbTimer && !document.hidden) sb.rpc('abrir_sessao', { p_empresa: EMP.id, p_device: deviceId }).then(function(h){ if (h.error && /limite_simultaneos/.test(h.error.message)) barraPorLimite(); }); }
   document.addEventListener('visibilitychange', retomaSessao); window.addEventListener('online', retomaSessao);
+  // Renova a vaga antes de operações que dependem de sessão ativa (envio da fila offline, salvar).
+  async function garanteSessao(){
+    if (!EMP) return true;
+    var r = await sb.rpc('abrir_sessao', { p_empresa: EMP.id, p_device: deviceId });
+    if (r.error && /limite_simultaneos/.test(r.error.message)) { barraPorLimite(); return false; }
+    return true;
+  }
   async function fechaSessaoEmpresa(){ if (EMP) { try { await sb.rpc('fechar_sessao', { p_empresa: EMP.id, p_device: deviceId }); } catch (e) {} } }
   function renderEmpresa(){
     var box = $('empresaBox'); if (!box) return;

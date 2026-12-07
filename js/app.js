@@ -2452,11 +2452,12 @@
     bar.classList.toggle('hidden', !off && !n);
     bar.textContent = (off ? 'Sem conexão. ' : '') + (n ? n + ' alteração(ões) aguardando envio.' : 'Você pode preencher novas fichas; elas serão enviadas quando o sinal voltar.');
   }
-  var enviando = false;
+  var enviando = false, filaRetry = null;
   async function enviaFila(){
     if (enviando || navigator.onLine === false) return;
     var f = lerFila(); if (!f.length) { atualizaOffline(); return; }
     enviando = true;
+    if (!(await garanteSessao())) { enviando = false; return; }
     var restantes = [], enviadas = 0;
     for (var i = 0; i < f.length; i++) {
       var it = f[i], r;
@@ -2472,6 +2473,7 @@
       if (r.error) restantes.push(it); else enviadas++;
     }
     gravaFila(restantes); enviando = false; atualizaOffline();
+    if (restantes.length && !filaRetry) { filaRetry = setTimeout(function(){ filaRetry = null; enviaFila(); }, 30000); }
     if (enviadas) { setSaveStatus(enviadas + ' alteração(ões) guardada(s) offline foram enviadas.'); try { loadAgenda(); } catch(e) {} }
   }
   window.addEventListener('online', function(){ atualizaOffline(); enviaFila(); });
@@ -2516,6 +2518,7 @@
         return false;
       }
     }
+    if (navigator.onLine !== false) await garanteSessao();
     var falta = camposFaltando();
     if (falta.length) {
       var lista = falta.map(function(x){ return x[1]; }).join(', ');
@@ -3109,6 +3112,13 @@
   }
   function retomaSessao(){ if (EMP && hbTimer && !document.hidden) sb.rpc('abrir_sessao', { p_empresa: EMP.id, p_device: deviceId }).then(function(h){ if (h.error && /limite_simultaneos/.test(h.error.message)) barraPorLimite(); }); }
   document.addEventListener('visibilitychange', retomaSessao); window.addEventListener('online', retomaSessao);
+  // Renova a vaga antes de operações que dependem de sessão ativa (envio da fila offline, salvar).
+  async function garanteSessao(){
+    if (!EMP) return true;
+    var r = await sb.rpc('abrir_sessao', { p_empresa: EMP.id, p_device: deviceId });
+    if (r.error && /limite_simultaneos/.test(r.error.message)) { barraPorLimite(); return false; }
+    return true;
+  }
   async function fechaSessaoEmpresa(){ if (EMP) { try { await sb.rpc('fechar_sessao', { p_empresa: EMP.id, p_device: deviceId }); } catch (e) {} } }
   function renderEmpresa(){
     var box = $('empresaBox'); if (!box) return;
