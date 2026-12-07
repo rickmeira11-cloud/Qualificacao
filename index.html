@@ -205,7 +205,10 @@
               <option>Até R$5 milhões</option>
               <option>R$5-20 milhões</option>
               <option>R$20-50 milhões</option>
-              <option>Acima de R$50 milhões</option>
+              <option>R$50-80 milhões</option>
+              <option>R$80-150 milhões</option>
+              <option>R$150-250 milhões</option>
+              <option>Acima de R$250 milhões</option>
             </select>
           </div>
           <div><label for="f-num-usuarios">Nº de usuários previstos</label><input type="number" min="0" id="f-num-usuarios" placeholder="Ex: 10"></div>
@@ -339,6 +342,9 @@
           <div><label for="f-proxima-tipo">Tipo do próximo contato</label><select id="f-proxima-tipo"><option value="">—</option><option>Visita</option><option>Qualificação</option><option>Demonstração</option><option>Ligação</option><option>Reunião online</option><option>Outro</option></select></div>
           <div><label for="f-proxima-hora">Horário</label><input type="time" id="f-proxima-hora"></div>
           <div><label for="f-fluxo">Tipo de lead</label><select id="f-fluxo"><option value="">—</option><option>Inbound</option><option>Outbound</option></select></div>
+        </div>
+        <div class="row3">
+          <div><label for="f-gatilho">Gatilho de compra (motivo para conversar agora)</label><select id="f-gatilho"><option value="">—</option><option>Expansão / crescimento</option><option>Troca de ERP</option><option>Sucessão</option><option>Dificuldade operacional</option><option>Fim de contrato ou licença</option><option>Nenhum por enquanto</option></select></div>
         </div>
         <div class="row2">
           <div><label for="f-tentativas">Nº de tentativas de contato</label><input type="number" min="0" id="f-tentativas" placeholder="Ex: 2"></div>
@@ -664,6 +670,10 @@
       <div class="row2">
         <div><label for="eq-icp-fat">Faturamento mínimo do perfil ideal</label><select id="eq-icp-fat"></select></div>
         <div><label for="eq-icp-us">Nº mínimo de usuários</label><input type="number" min="0" id="eq-icp-us"></div>
+      </div>
+      <div class="row2">
+        <div><label for="eq-icp-ufs">UFs prioritárias (vazio = qualquer)</label><input type="text" id="eq-icp-ufs" maxlength="40" placeholder="Ex: SC, PR, RS"></div>
+        <div><label class="chk" style="margin-top:26px;"><input type="checkbox" id="eq-icp-gat"> Exigir gatilho de compra no perfil ideal</label></div>
       </div>
       <label>Verificações da aba Qualidade (desmarque as que não fazem sentido)</label>
       <div id="eqQldRegras" class="eq-regras"></div>

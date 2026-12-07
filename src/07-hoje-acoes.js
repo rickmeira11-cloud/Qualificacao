@@ -155,7 +155,8 @@
       var p = 0, m = [], n = r.proxima_contato ? atras(r) : null;
       if (n != null && n > 0) { p += 30 + Math.min(n, 10); m.push('atrasado ' + n + ' d'); } else if (n === 0) { p += 25; m.push('contato hoje'); }
       if (r.classificacao === 'A') { p += 20; m.push('classe A'); } else if (r.classificacao === 'B') p += 8;
-      var ic = icpPontos(r); if (ic >= 3) { p += 12; m.push('perfil ideal'); } else p += ic * 3;
+      var ic = icpPontos(r); if (ic >= icpTotal()) { p += 12; m.push('perfil ideal'); } else p += ic * 3;
+      if (r.gatilho && r.gatilho !== 'Nenhum por enquanto') { p += 6; m.push(r.gatilho); }
       var v = Number(r.valor_oportunidade) || 0; if (v > 0) { p += Math.min(15, Math.round(v / 10000)); m.push(brl(v)); }
       var e = ETP.indexOf(r.etapa); if (e >= 0) { p += e * 3; if (e >= 3) m.push(r.etapa); }
       if (!r.proxima_contato) { p += 5; m.push('sem próximo contato'); }

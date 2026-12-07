@@ -80,14 +80,14 @@
     'f-faturamento':'faturamento_faixa', 'f-num-usuarios':'num_usuarios', 'f-sazonalidade':'sazonalidade',
     'f-stack':'stack_atual', 'f-obs':'obs', 'f-obs-sucessao':'obs_sucessao', 'f-status':'status',
     'f-proxima-contato':'proxima_contato', 'f-tentativas':'tentativas', 'f-motivo-perda':'motivo_perda',
-    'f-etapa':'etapa', 'f-proximo-passo':'proximo_passo', 'f-risco-motivo':'risco_motivo', 'f-pendencia-interna':'pendencia_interna', 'f-valor':'valor_oportunidade', 'f-concorrente':'concorrente', 'f-cnpj':'cnpj', 'f-links':'links', 'f-tags':'tags', 'f-cep':'cep', 'f-endereco':'endereco', 'f-proxima-tipo':'proxima_tipo', 'f-proxima-hora':'proxima_hora', 'f-fluxo':'fluxo'
+    'f-etapa':'etapa', 'f-proximo-passo':'proximo_passo', 'f-risco-motivo':'risco_motivo', 'f-pendencia-interna':'pendencia_interna', 'f-valor':'valor_oportunidade', 'f-concorrente':'concorrente', 'f-cnpj':'cnpj', 'f-links':'links', 'f-tags':'tags', 'f-cep':'cep', 'f-endereco':'endereco', 'f-proxima-tipo':'proxima_tipo', 'f-proxima-hora':'proxima_hora', 'f-fluxo':'fluxo', 'f-gatilho':'gatilho'
   };
 
   // Porte estimado: por faturamento anual (faixa) e, na falta, pelo nº de usuários previstos.
   function classifyPorte(faturamentoFaixa, numUsuarios){
     if (faturamentoFaixa === 'Até R$5 milhões') return 'Pequeno';
     if (faturamentoFaixa === 'R$5-20 milhões' || faturamentoFaixa === 'R$20-50 milhões') return 'Médio';
-    if (faturamentoFaixa === 'Acima de R$50 milhões') return 'Grande';
+    if (faturamentoFaixa === 'Acima de R$50 milhões' || faturamentoFaixa === 'R$50-80 milhões' || faturamentoFaixa === 'R$80-150 milhões' || faturamentoFaixa === 'R$150-250 milhões' || faturamentoFaixa === 'Acima de R$250 milhões') return 'Grande';
     var n = parseInt(numUsuarios, 10);
     if (!isNaN(n)) {
       if (n < 10) return 'Pequeno';
@@ -182,6 +182,8 @@
       if (id === 'f-status') { $(id).value = row.status || 'Rascunho'; return; }
       $(id).value = (col && row[col] != null) ? row[col] : '';
     });
+    var fz = $('f-faturamento'); Array.prototype.slice.call(fz.options).forEach(function(o){ if (o.dataset.dyn) fz.removeChild(o); });
+    if (!fz.value && row.faturamento_faixa) { var of = new Option(row.faturamento_faixa + ' (faixa antiga: revalide)', row.faturamento_faixa); of.dataset.dyn = '1'; fz.add(of); fz.value = row.faturamento_faixa; }
     $('f-cnpj').value = mascaraCnpj($('f-cnpj').value);
     // segmento antigo fora da lista (ex.: texto livre): mantém visível até ser reclassificado
     var sg = $('f-segmento'); Array.prototype.slice.call(sg.options).forEach(function(o){ if (o.dataset.dyn) sg.removeChild(o); });

@@ -2,11 +2,15 @@
 
 Marque o que está certo, e escreva ao lado o que mudar. Pode responder só com os números/nomes dos itens.
 
-## 1. ICP (perfil ideal) — padrão
-- Faturamento mínimo: **R$ 20–50 mi** (faixa índice 2)
-- Usuários previstos: **10 ou mais**
-- Segmento: precisa estar entre os segmentos da empresa
-- Os valores podem ser mudados por empresa em Equipe → Critérios.
+## 1. ICP (perfil ideal) — padrão Systêxtil
+- Faturamento: **a partir de R$ 80 milhões** (prioritário R$ 80–250 mi); faixas: até 5, 5–20, 20–50, 50–80, 80–150, 150–250, acima de 250 mi
+- Complexidade alta (nota 2 no critério Complexidade) compensa faturamento até 2 faixas abaixo
+- UF: SC, PR ou RS
+- Segmento: entre os segmentos da empresa (exceto Outro)
+- Usuários previstos: 10 ou mais
+- Gatilho de compra informado e diferente de "Nenhum por enquanto" (expansão/crescimento, troca de ERP, sucessão, dificuldade operacional, fim de contrato ou licença)
+- Perfil ideal sem gatilho: mantenha em nutrição e monitore.
+- Demais empresas: padrão R$ 20 mi+, 10 usuários, sem UF e sem gatilho. Tudo editável em Equipe → Critérios.
 
 ## 2. Critérios de Qualidade
 
@@ -28,14 +32,16 @@ Marque o que está certo, e escreva ao lado o que mudar. Pode responder só com 
 | 14 | Importante | Prazo de decisão não informado | Pergunte até quando pretende decidir e o que o motiva. | abertas |
 | 15 | Importante | Qualificação incompleta (critérios sem nota) | Complete os critérios de pontuação na aba Qualificação. | abertas |
 | 16 | Importante | Dores do lead não registradas | Pergunte quais dores o lead tem, o impacto e a prioridade (campo Dores na ficha). | abertas |
-| 17 | Crítico | Visita/qualificação sem data agendada | Defina a data do compromisso na ficha (campo Próximo contato) ou limpe o tipo. | abertas |
-| 18 | Importante | Visita/demonstração/reunião sem horário | Informe o horário combinado com o lead no campo Horário da ficha. | abertas |
-| 19 | Importante | Sem próximo passo definido | Descreva o próximo passo combinado com o lead. | abertas |
-| 20 | Importante | Oportunidade avançada sem valor estimado | Estime o valor da oportunidade: alimenta pipeline e previsão. | abertas |
-| 21 | Importante | Ganha sem valor registrado | Registre o valor fechado para o ticket médio e as metas. | ganhas |
-| 22 | Recomendado | Canal de origem não informado | Informe a origem: mede quais canais trazem receita. | abertas |
-| 23 | Recomendado | Cidade/UF não informadas | Complete a localização (o CNPJ preenche automaticamente). | abertas |
-| 24 | Recomendado | Rascunho parado há mais de 7 dias | Avance a ficha ou descarte com motivo. | abertas |
+| 17 | Recomendado | Faixa de faturamento antiga (Acima de R$50 milhões) | Revalide o faturamento do lead nas novas faixas (R$50-80, 80-150, 150-250 ou acima de R$250 milhões). | abertas |
+| 18 | Recomendado | Gatilho de compra não informado | Descubra o motivo concreto para conversar agora: expansão, troca de ERP, sucessão, dificuldade operacional ou fim de contrato. | abertas |
+| 19 | Crítico | Visita/qualificação sem data agendada | Defina a data do compromisso na ficha (campo Próximo contato) ou limpe o tipo. | abertas |
+| 20 | Importante | Visita/demonstração/reunião sem horário | Informe o horário combinado com o lead no campo Horário da ficha. | abertas |
+| 21 | Importante | Sem próximo passo definido | Descreva o próximo passo combinado com o lead. | abertas |
+| 22 | Importante | Oportunidade avançada sem valor estimado | Estime o valor da oportunidade: alimenta pipeline e previsão. | abertas |
+| 23 | Importante | Ganha sem valor registrado | Registre o valor fechado para o ticket médio e as metas. | ganhas |
+| 24 | Recomendado | Canal de origem não informado | Informe a origem: mede quais canais trazem receita. | abertas |
+| 25 | Recomendado | Cidade/UF não informadas | Complete a localização (o CNPJ preenche automaticamente). | abertas |
+| 26 | Recomendado | Rascunho parado há mais de 7 dias | Avance a ficha ou descarte com motivo. | abertas |
 
 ## 3. Roteiros por vertical
 

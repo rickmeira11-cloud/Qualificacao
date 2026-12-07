@@ -82,7 +82,7 @@
   function montaCriterios(){
     var cfg = icpCfg(), sel = $('eq-icp-fat');
     sel.innerHTML = faixasFat().map(function(f, i){ return '<option value="' + i + '">' + (i === 0 ? 'Qualquer faixa' : 'A partir de ' + escapeHtml(f)) + '</option>'; }).join('');
-    sel.value = String(cfg.fatMin); $('eq-icp-us').value = cfg.usuarios;
+    sel.value = String(cfg.fatMin); $('eq-icp-us').value = cfg.usuarios; $('eq-icp-ufs').value = cfg.ufs.join(', '); $('eq-icp-gat').checked = !!cfg.gatilho;
     var off = (CRIT_CFG && CRIT_CFG.qld_off) || [];
     $('eqQldRegras').innerHTML = QLD_REGRAS.map(function(g){
       return '<label class="chk"><input type="checkbox" data-id="' + g.id + '"' + (off.indexOf(g.id) < 0 ? ' checked' : '') + '> ' + escapeHtml(g.nome) + ' <small>(' + QLD_SEV[g.sev] + ')</small></label>';
@@ -91,7 +91,7 @@
   $('eqCritBtn').addEventListener('click', async function(){
     var msg = $('eqCritMsg'), off = [];
     $('eqQldRegras').querySelectorAll('input').forEach(function(c){ if (!c.checked) off.push(c.dataset.id); });
-    var valor = { icp: { fatMin: Number($('eq-icp-fat').value) || 0, usuarios: Math.max(0, Number($('eq-icp-us').value) || 0) }, qld_off: off };
+    var valor = { icp: { fatMin: Number($('eq-icp-fat').value) || 0, usuarios: Math.max(0, Number($('eq-icp-us').value) || 0), ufs: $('eq-icp-ufs').value.toUpperCase().split(/[^A-Z]+/).filter(function(u){ return u.length === 2; }), gatilho: $('eq-icp-gat').checked }, qld_off: off };
     msg.textContent = 'Salvando…';
     var r = await sb.from('config_comercial').upsert({ key: 'criterios', value: valor, updated_at: new Date().toISOString() });
     if (r.error) { msg.textContent = 'Não foi possível salvar: ' + r.error.message; return; }

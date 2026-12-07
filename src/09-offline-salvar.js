@@ -137,7 +137,7 @@
       if (cepNum || currentEditId) record.cep = cepNum || null;
       var endTxt = (d['f-endereco'] || '').trim();
       if (endTxt || currentEditId) record.endereco = endTxt || null;
-      [['f-proxima-tipo','proxima_tipo'],['f-proxima-hora','proxima_hora'],['f-fluxo','fluxo']].forEach(function(p){
+      [['f-proxima-tipo','proxima_tipo'],['f-proxima-hora','proxima_hora'],['f-fluxo','fluxo'],['f-gatilho','gatilho']].forEach(function(p){
         var val = d[p[0]] || null;
         if (val || (currentRow && currentRow[p[1]])) record[p[1]] = val;
       });

@@ -6,7 +6,7 @@
   var sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
   var ids = ['f-empresa','f-contato','f-contato-email','f-contato-telefone','f-canal','f-cargo','f-cidade','f-uf','f-perfil-contato','f-segmento','f-erp','f-produto','f-timeline','f-concorrencia',
-    'f-faturamento','f-num-usuarios','f-sazonalidade','f-stack','f-obs','f-obs-sucessao','f-status','f-proxima-contato','f-tentativas','f-motivo-perda','f-etapa','f-proximo-passo','f-risco-motivo','f-pendencia-interna','f-valor','f-concorrente','f-cnpj','f-links','f-tags','f-cep','f-endereco','f-proxima-tipo','f-proxima-hora','f-fluxo'];
+    'f-faturamento','f-num-usuarios','f-sazonalidade','f-stack','f-obs','f-obs-sucessao','f-status','f-proxima-contato','f-tentativas','f-motivo-perda','f-etapa','f-proximo-passo','f-risco-motivo','f-pendencia-interna','f-valor','f-concorrente','f-cnpj','f-links','f-tags','f-cep','f-endereco','f-proxima-tipo','f-proxima-hora','f-fluxo','f-gatilho'];
   var crits = ['perfil','complexidade','dor','momento','decisor','investimento','maturidade','porte'];
   var CUT_A = 33, CUT_B = 23;
   var PRECO = { implantacao:'R$200 mil', mensal:'R$6 mil', acessos:10 };
@@ -279,7 +279,7 @@
   var AUDIT_IGNORE = { updated_at:1, updated_by:1 };
   var AUDIT_LABELS = { empresa:'Empresa', contato:'Contato', contato_email:'E-mail', contato_telefone:'Telefone', canal:'Canal', cargo:'Cargo', cidade:'Cidade', uf:'UF', segmento:'Segmento', erp:'ERP atual',
     produto:'Produto', timeline:'Prazo', concorrencia:'Avaliando outra solução', faturamento_faixa:'Faturamento', num_usuarios:'Nº de usuários', sazonalidade:'Sazonalidade', stack_atual:'Sistemas complementares',
-    obs:'Observações', obs_sucessao:'Risco de sucessão', status:'Status', proxima_contato:'Próximo contato', proxima_tipo:'Tipo do próximo contato', proxima_hora:'Horário', fluxo:'Inbound/Outbound', tentativas:'Tentativas', motivo_perda:'Motivo da perda', etapa:'Etapa',
+    obs:'Observações', obs_sucessao:'Risco de sucessão', status:'Status', proxima_contato:'Próximo contato', proxima_tipo:'Tipo do próximo contato', proxima_hora:'Horário', fluxo:'Inbound/Outbound', gatilho:'Gatilho de compra', tentativas:'Tentativas', motivo_perda:'Motivo da perda', etapa:'Etapa',
     proximo_passo:'Próximo passo', risco_motivo:'Risco', pendencia_interna:'Pendência interna', valor_oportunidade:'Valor da oportunidade', concorrente:'Concorrente', cnpj:'CNPJ', links:'Links', tags:'Tags',
     total:'Pontuação', classificacao:'Classificação', classificacao_label:'Classificação (texto)', deleted_at:'Exclusão', vendedor:'Vendedor', perfil_contato:'Perfil do contato',
     flag_financeiro:'Corte financeiro', flag_aderencia:'Corte de aderência', apresentacao_enviada_em:'Apresentação enviada', proposta_enviada_em:'Proposta enviada' };
@@ -579,14 +579,14 @@
     'f-faturamento':'faturamento_faixa', 'f-num-usuarios':'num_usuarios', 'f-sazonalidade':'sazonalidade',
     'f-stack':'stack_atual', 'f-obs':'obs', 'f-obs-sucessao':'obs_sucessao', 'f-status':'status',
     'f-proxima-contato':'proxima_contato', 'f-tentativas':'tentativas', 'f-motivo-perda':'motivo_perda',
-    'f-etapa':'etapa', 'f-proximo-passo':'proximo_passo', 'f-risco-motivo':'risco_motivo', 'f-pendencia-interna':'pendencia_interna', 'f-valor':'valor_oportunidade', 'f-concorrente':'concorrente', 'f-cnpj':'cnpj', 'f-links':'links', 'f-tags':'tags', 'f-cep':'cep', 'f-endereco':'endereco', 'f-proxima-tipo':'proxima_tipo', 'f-proxima-hora':'proxima_hora', 'f-fluxo':'fluxo'
+    'f-etapa':'etapa', 'f-proximo-passo':'proximo_passo', 'f-risco-motivo':'risco_motivo', 'f-pendencia-interna':'pendencia_interna', 'f-valor':'valor_oportunidade', 'f-concorrente':'concorrente', 'f-cnpj':'cnpj', 'f-links':'links', 'f-tags':'tags', 'f-cep':'cep', 'f-endereco':'endereco', 'f-proxima-tipo':'proxima_tipo', 'f-proxima-hora':'proxima_hora', 'f-fluxo':'fluxo', 'f-gatilho':'gatilho'
   };
 
   // Porte estimado: por faturamento anual (faixa) e, na falta, pelo nº de usuários previstos.
   function classifyPorte(faturamentoFaixa, numUsuarios){
     if (faturamentoFaixa === 'Até R$5 milhões') return 'Pequeno';
     if (faturamentoFaixa === 'R$5-20 milhões' || faturamentoFaixa === 'R$20-50 milhões') return 'Médio';
-    if (faturamentoFaixa === 'Acima de R$50 milhões') return 'Grande';
+    if (faturamentoFaixa === 'Acima de R$50 milhões' || faturamentoFaixa === 'R$50-80 milhões' || faturamentoFaixa === 'R$80-150 milhões' || faturamentoFaixa === 'R$150-250 milhões' || faturamentoFaixa === 'Acima de R$250 milhões') return 'Grande';
     var n = parseInt(numUsuarios, 10);
     if (!isNaN(n)) {
       if (n < 10) return 'Pequeno';
@@ -681,6 +681,8 @@
       if (id === 'f-status') { $(id).value = row.status || 'Rascunho'; return; }
       $(id).value = (col && row[col] != null) ? row[col] : '';
     });
+    var fz = $('f-faturamento'); Array.prototype.slice.call(fz.options).forEach(function(o){ if (o.dataset.dyn) fz.removeChild(o); });
+    if (!fz.value && row.faturamento_faixa) { var of = new Option(row.faturamento_faixa + ' (faixa antiga: revalide)', row.faturamento_faixa); of.dataset.dyn = '1'; fz.add(of); fz.value = row.faturamento_faixa; }
     $('f-cnpj').value = mascaraCnpj($('f-cnpj').value);
     // segmento antigo fora da lista (ex.: texto livre): mantém visível até ser reclassificado
     var sg = $('f-segmento'); Array.prototype.slice.call(sg.options).forEach(function(o){ if (o.dataset.dyn) sg.removeChild(o); });
@@ -2169,7 +2171,8 @@
       var p = 0, m = [], n = r.proxima_contato ? atras(r) : null;
       if (n != null && n > 0) { p += 30 + Math.min(n, 10); m.push('atrasado ' + n + ' d'); } else if (n === 0) { p += 25; m.push('contato hoje'); }
       if (r.classificacao === 'A') { p += 20; m.push('classe A'); } else if (r.classificacao === 'B') p += 8;
-      var ic = icpPontos(r); if (ic >= 3) { p += 12; m.push('perfil ideal'); } else p += ic * 3;
+      var ic = icpPontos(r); if (ic >= icpTotal()) { p += 12; m.push('perfil ideal'); } else p += ic * 3;
+      if (r.gatilho && r.gatilho !== 'Nenhum por enquanto') { p += 6; m.push(r.gatilho); }
       var v = Number(r.valor_oportunidade) || 0; if (v > 0) { p += Math.min(15, Math.round(v / 10000)); m.push(brl(v)); }
       var e = ETP.indexOf(r.etapa); if (e >= 0) { p += e * 3; if (e >= 3) m.push(r.etapa); }
       if (!r.proxima_contato) { p += 5; m.push('sem próximo contato'); }
@@ -2627,7 +2630,7 @@
       if (cepNum || currentEditId) record.cep = cepNum || null;
       var endTxt = (d['f-endereco'] || '').trim();
       if (endTxt || currentEditId) record.endereco = endTxt || null;
-      [['f-proxima-tipo','proxima_tipo'],['f-proxima-hora','proxima_hora'],['f-fluxo','fluxo']].forEach(function(p){
+      [['f-proxima-tipo','proxima_tipo'],['f-proxima-hora','proxima_hora'],['f-fluxo','fluxo'],['f-gatilho','gatilho']].forEach(function(p){
         var val = d[p[0]] || null;
         if (val || (currentRow && currentRow[p[1]])) record[p[1]] = val;
       });
@@ -3730,7 +3733,7 @@
   function montaCriterios(){
     var cfg = icpCfg(), sel = $('eq-icp-fat');
     sel.innerHTML = faixasFat().map(function(f, i){ return '<option value="' + i + '">' + (i === 0 ? 'Qualquer faixa' : 'A partir de ' + escapeHtml(f)) + '</option>'; }).join('');
-    sel.value = String(cfg.fatMin); $('eq-icp-us').value = cfg.usuarios;
+    sel.value = String(cfg.fatMin); $('eq-icp-us').value = cfg.usuarios; $('eq-icp-ufs').value = cfg.ufs.join(', '); $('eq-icp-gat').checked = !!cfg.gatilho;
     var off = (CRIT_CFG && CRIT_CFG.qld_off) || [];
     $('eqQldRegras').innerHTML = QLD_REGRAS.map(function(g){
       return '<label class="chk"><input type="checkbox" data-id="' + g.id + '"' + (off.indexOf(g.id) < 0 ? ' checked' : '') + '> ' + escapeHtml(g.nome) + ' <small>(' + QLD_SEV[g.sev] + ')</small></label>';
@@ -3739,7 +3742,7 @@
   $('eqCritBtn').addEventListener('click', async function(){
     var msg = $('eqCritMsg'), off = [];
     $('eqQldRegras').querySelectorAll('input').forEach(function(c){ if (!c.checked) off.push(c.dataset.id); });
-    var valor = { icp: { fatMin: Number($('eq-icp-fat').value) || 0, usuarios: Math.max(0, Number($('eq-icp-us').value) || 0) }, qld_off: off };
+    var valor = { icp: { fatMin: Number($('eq-icp-fat').value) || 0, usuarios: Math.max(0, Number($('eq-icp-us').value) || 0), ufs: $('eq-icp-ufs').value.toUpperCase().split(/[^A-Z]+/).filter(function(u){ return u.length === 2; }), gatilho: $('eq-icp-gat').checked }, qld_off: off };
     msg.textContent = 'Salvando…';
     var r = await sb.from('config_comercial').upsert({ key: 'criterios', value: valor, updated_at: new Date().toISOString() });
     if (r.error) { msg.textContent = 'Não foi possível salvar: ' + r.error.message; return; }
@@ -3748,28 +3751,40 @@
   // ---------- PERFIL IDEAL (ICP) ----------
   // Critérios de referência (rascunho para validação): segmento do núcleo, faturamento e porte de usuários.
   var CRIT_CFG; // critérios da empresa (config_comercial, chave 'criterios'): { icp:{fatMin,usuarios}, qld_off:[ids] }
-  function faixasFat(){ return ['Até R$5 milhões', 'R$5-20 milhões', 'R$20-50 milhões', 'Acima de R$50 milhões']; }
-  function icpCfg(){ var c = (CRIT_CFG && CRIT_CFG.icp) || {}; return { fatMin: c.fatMin != null ? Number(c.fatMin) : 2, usuarios: c.usuarios != null ? Number(c.usuarios) : 10 }; }
+  function faixasFat(){ return ['Até R$5 milhões', 'R$5-20 milhões', 'R$20-50 milhões', 'R$50-80 milhões', 'R$80-150 milhões', 'R$150-250 milhões', 'Acima de R$250 milhões']; }
+  function fatIdx(f){ if (f === 'Acima de R$50 milhões') return 3; return faixasFat().indexOf(f); } // faixa antiga conta como "a partir de R$50 mi"
+  function ehSystextil(){ return !!(EMP && /syst[êe]xtil/i.test(EMP.nome || '')); }
+  var GATILHO_NENHUM = 'Nenhum por enquanto';
+  // Padrão Systêxtil: R$80 mi+, SC/PR/RS e gatilho de compra; demais empresas: R$20 mi+, sem UF/gatilho. Tudo editável em Equipe.
+  function icpCfg(){
+    var c = (CRIT_CFG && CRIT_CFG.icp) || {}, sys = ehSystextil();
+    return { fatMin: c.fatMin != null ? Number(c.fatMin) : (sys ? 4 : 2), usuarios: c.usuarios != null ? Number(c.usuarios) : 10,
+      ufs: Array.isArray(c.ufs) ? c.ufs : (sys ? ['SC', 'PR', 'RS'] : []), gatilho: c.gatilho != null ? !!c.gatilho : sys };
+  }
+  function icpTotal(){ var cfg = icpCfg(); return 3 + (cfg.ufs.length ? 1 : 0) + (cfg.gatilho ? 1 : 0); }
   async function carregaCriterios(){
     try { var r = await sb.from('config_comercial').select('value').eq('key', 'criterios').maybeSingle(); CRIT_CFG = (r.data && r.data.value) || {}; } catch (e) { CRIT_CFG = {}; }
     computeAndRender();
   }
-  function icpAvalia(){
-    var cfg = icpCfg();
-    var seg = $('f-segmento').value, fat = $('f-faturamento').value, us = parseInt($('f-num-usuarios').value, 10);
+  // d: { seg, fat, us, uf, gat, compl }. Faturamento fora da faixa conta se a complexidade operacional é alta (até 2 faixas abaixo).
+  function icpItens(d){
+    var cfg = icpCfg(), idx = fatIdx(d.fat), us = parseInt(d.us, 10);
+    var fatOk = d.fat !== '' && idx >= 0 && (idx >= cfg.fatMin || (cfg.fatMin >= 3 && idx >= cfg.fatMin - 2 && Number(d.compl) === 2));
     var itens = [
-      { nome: 'Segmento do núcleo', ok: !!seg && seg !== 'Outro', vazio: !seg },
-      { nome: cfg.fatMin === 0 ? 'Faturamento informado' : 'Faturamento a partir de ' + faixasFat()[cfg.fatMin], ok: faixasFat().indexOf(fat) >= cfg.fatMin && fat !== '', vazio: !fat },
-      { nome: cfg.usuarios + '+ usuários previstos', ok: us >= cfg.usuarios, vazio: isNaN(us) }
+      { k:'seg', nome: 'Segmento do núcleo', ok: !!d.seg && d.seg !== 'Outro', vazio: !d.seg },
+      { k:'fat', nome: cfg.fatMin === 0 ? 'Faturamento informado' : 'Faturamento a partir de ' + faixasFat()[cfg.fatMin] + (cfg.fatMin >= 3 ? ' (ou complexidade alta)' : ''), ok: fatOk, vazio: !d.fat },
+      { k:'us', nome: cfg.usuarios + '+ usuários previstos', ok: us >= cfg.usuarios, vazio: isNaN(us) }
     ];
+    if (cfg.ufs.length) itens.push({ k:'uf', nome: 'UF: ' + cfg.ufs.join(', '), ok: cfg.ufs.indexOf(d.uf) >= 0, vazio: !d.uf });
+    if (cfg.gatilho) itens.push({ k:'gat', nome: 'Gatilho de compra', ok: !!d.gat && d.gat !== GATILHO_NENHUM, vazio: !d.gat });
+    return itens;
+  }
+  function icpAvalia(){
+    var itens = icpItens({ seg: $('f-segmento').value, fat: $('f-faturamento').value, us: $('f-num-usuarios').value, uf: $('f-uf').value, gat: $('f-gatilho').value, compl: critValue('complexidade') });
     return { itens: itens, ok: itens.filter(function(i){ return i.ok; }).length, vazios: itens.filter(function(i){ return i.vazio; }).length };
   }
   function icpPontos(r){
-    var ok = 0; if (r.segmento && r.segmento !== 'Outro') ok++;
-    var cfg = icpCfg();
-    if (r.faturamento_faixa && faixasFat().indexOf(r.faturamento_faixa) >= cfg.fatMin) ok++;
-    if (Number(r.num_usuarios) >= cfg.usuarios) ok++;
-    return ok;
+    return icpItens({ seg: r.segmento, fat: r.faturamento_faixa || '', us: r.num_usuarios, uf: r.uf, gat: r.gatilho, compl: r.crit_complexidade }).filter(function(i){ return i.ok; }).length;
   }
   function renderIcp(r){
     var box = $('icpBox'); if (!box) return;
@@ -3778,13 +3793,14 @@
     var ideal = a.ok === n, msg = '';
     if (ideal && r.cls === 'A') msg = 'Perfil ideal e qualificado: prioridade máxima.';
     else if (ideal && r.cls !== 'I') msg = 'Perfil ideal com pontuação baixa: revise a qualificação, pode valer mais esforço.';
+    else if (a.ok === n - 1 && a.itens.some(function(i){ return i.k === 'gat' && !i.ok && !i.vazio; })) msg = 'Perfil ideal, mas sem motivo para conversar agora: mantenha em nutrição e monitore expansão, troca de ERP ou sucessão.';
     else if (r.cls === 'A' && a.vazios === 0) msg = 'Qualificado, mas fora do perfil ideal: confirme o potencial antes de investir tempo.';
     box.className = 'icp-box ' + (ideal ? 'ok' : 'no');
     box.innerHTML = '<strong>Perfil ideal: ' + a.ok + '/' + n + '</strong> ' + a.itens.map(function(i){
       return '<span class="icp-it ' + (i.ok ? 'y' : (i.vazio ? 'v' : 'n')) + '">' + (i.ok ? '✓ ' : (i.vazio ? '… ' : '✗ ')) + escapeHtml(i.nome) + '</span>';
     }).join('') + (msg ? '<div class="icp-msg">' + escapeHtml(msg) + '</div>' : '');
   }
-  ['f-segmento', 'f-faturamento', 'f-num-usuarios'].forEach(function(id){
+  ['f-segmento', 'f-faturamento', 'f-num-usuarios', 'f-uf', 'f-gatilho'].forEach(function(id){
     var e = $(id); if (e) { e.addEventListener('change', computeAndRender); e.addEventListener('input', computeAndRender); }
   });
   // ---------- RELATÓRIO DE QUALIDADE DOS DADOS ----------
@@ -3808,6 +3824,8 @@
     { id:'prazo', sev:2, nome:'Prazo de decisão não informado', abertas:true, lead:true, acao:'Pergunte até quando pretende decidir e o que o motiva.', falha:function(r){ return qldVazio(r.timeline); } },
     { id:'incompleta', sev:2, nome:'Qualificação incompleta (critérios sem nota)', abertas:true, lead:true, acao:'Complete os critérios de pontuação na aba Qualificação.', falha:function(r){ return r.classificacao === 'I'; } },
     { id:'dores', sev:2, nome:'Dores do lead não registradas', abertas:true, lead:true, acao:'Pergunte quais dores o lead tem, o impacto e a prioridade (campo Dores na ficha).', falha:function(r){ return ['Diagnóstico','Demonstração','Negociação','Proposta enviada','Aguardando assinatura'].indexOf(r.etapa) >= 0 && !(Array.isArray(r.dores) && r.dores.length); } },
+    { id:'fatlegado', sev:3, nome:'Faixa de faturamento antiga (Acima de R$50 milhões)', abertas:true, lead:true, acao:'Revalide o faturamento do lead nas novas faixas (R$50-80, 80-150, 150-250 ou acima de R$250 milhões).', falha:function(r){ return r.faturamento_faixa === 'Acima de R$50 milhões'; } },
+    { id:'gatilho', sev:3, nome:'Gatilho de compra não informado', abertas:true, lead:true, acao:'Descubra o motivo concreto para conversar agora: expansão, troca de ERP, sucessão, dificuldade operacional ou fim de contrato.', falha:function(r){ return qldVazio(r.gatilho); } },
     { id:'visitadata', sev:1, nome:'Visita/qualificação sem data agendada', abertas:true, lead:false, acao:'Defina a data do compromisso na ficha (campo Próximo contato) ou limpe o tipo.', falha:function(r){ return !qldVazio(r.proxima_tipo) && qldVazio(r.proxima_contato); } },
     { id:'visitahora', sev:2, nome:'Visita/demonstração/reunião sem horário', abertas:true, lead:false, acao:'Informe o horário combinado com o lead no campo Horário da ficha.', falha:function(r){ return ['Visita','Demonstração','Reunião online'].indexOf(r.proxima_tipo) >= 0 && !qldVazio(r.proxima_contato) && qldVazio(r.proxima_hora); } },
     { id:'passo', sev:2, nome:'Sem próximo passo definido', abertas:true, lead:false, acao:'Descreva o próximo passo combinado com o lead.', falha:function(r){ return qldVazio(r.proximo_passo); } },
