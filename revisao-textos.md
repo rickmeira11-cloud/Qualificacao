@@ -39,6 +39,57 @@ Marque o que está certo, e escreva ao lado o que mudar. Pode responder só com 
 
 ## 3. Roteiros por vertical
 
+### Indústria têxtil
+**Posicionamento:** A indústria têxtil possui particularidades que exigem muito mais do que um sistema de gestão genérico. A Systêxtil entende essa realidade e desenvolve tecnologia especializada para conectar os processos da indústria.
+
+**ERPs:** TOTVS Moda, Senior, Sankhya, SAP, Oracle, ERP próprio, Planilhas, Nenhum
+
+**Roteiro geral** — Abertura: A indústria têxtil possui particularidades que exigem muito mais do que um sistema de gestão genérico. A Systêxtil entende essa realidade e desenvolve tecnologia especializada para conectar os processos da indústria. Como funciona a gestão dos processos industriais hoje na {empresa}?
+- Qual problema ou dificuldade a empresa enfrenta hoje na gestão?
+- Como isso afeta produtividade, custos, prazos ou rentabilidade?
+- Esse problema é relevante o suficiente para justificar avaliar uma solução?
+- Gancho: Hoje vocês estão plenamente satisfeitos com a capacidade do sistema em atender às necessidades da operação e da gestão?
+
+**Confecção** — Produtividade, PCP e rentabilidade por produto
+- Dores: Planejamento e controle da produção (PCP); Baixa produtividade por operador, célula ou setor; Gargalos e custo real por produto; Desperdício de tecidos/aviamentos e controle de facções; Atrasos nas entregas e falta de informação confiável
+- Abertura: Trabalhamos com tecnologia especializada para a indústria têxtil e de moda, sobretudo confecção. Tenho percebido que o desafio está em conectar planejamento, produção, custos e resultado financeiro. Como funciona essa gestão hoje na {empresa}?
+- Pergunta: Como é feito o planejamento e acompanhamento da produção?
+- Pergunta: Conseguem identificar quais produtos/linhas dão mais rentabilidade?
+- Pergunta: Qual é o maior desafio hoje: produtividade, custos, planejamento ou prazos?
+- Gancho: Você sabe exatamente quais produtos estão contribuindo mais para a margem da sua confecção e quais estão consumindo mais recursos do que deveriam?
+
+**Tecelagem plana** — Eficiência dos teares e custo por metro
+- Dores: Eficiência dos teares e programação da produção; Paradas e motivos de improdutividade; Consumo e desperdício de fios; Rendimento por artigo, máquina e ordem de produção; Custo real por metro e qualidade do tecido
+- Abertura: Atuamos com tecnologia especializada para a indústria têxtil. Um dos grandes desafios do setor é transformar os dados da produção em informações que melhorem a eficiência dos teares e a rentabilidade industrial. Como vocês trabalham essa gestão hoje na {empresa}?
+- Pergunta: Como vocês acompanham a eficiência e produtividade dos teares?
+- Pergunta: Identificam quais máquinas ou artigos têm maior perda de produtividade?
+- Pergunta: Têm informações integradas entre programação, produção, qualidade e custos?
+- Gancho: Vocês conseguem identificar, de forma rápida, quanto cada tear está deixando de produzir em função das paradas e das perdas de eficiência?
+
+**Tecelagem circular** — Rendimento, eficiência e custo por quilo
+- Dores: Eficiência e disponibilidade dos teares circulares; Paradas e motivos de interrupção; Consumo de fios e rendimento por artigo; Planejamento e troca de artigos; Custo por quilo e comparação entre máquinas/turnos
+- Abertura: Trabalhamos com soluções de gestão especializadas na indústria têxtil. Um ponto importante nesse segmento é acompanhar o desempenho dos teares, controlar custos e identificar oportunidades de ganho de eficiência. Como vocês fazem esse acompanhamento hoje na {empresa}?
+- Pergunta: Como acompanham a produtividade e eficiência dos teares circulares?
+- Pergunta: Identificam quais máquinas/artigos têm maior índice de perdas?
+- Pergunta: Como controlam o consumo de fios e o custo por quilo produzido?
+- Gancho: Hoje, vocês conseguem enxergar quais teares e artigos realmente entregam o melhor resultado, considerando produtividade, consumo de fios, perdas e custo de produção?
+
+**Beneficiamento** — Consumo de recursos, receitas e custo por quilo
+- Dores: Padronização de receitas e reprodutibilidade de cores; Controle de lotes e rastreabilidade; Consumo de água, energia e produtos químicos; Retrabalho, refugos e perdas; Custo por quilo beneficiado e qualidade/conformidade
+- Abertura: Trabalhamos com tecnologia especializada para a indústria têxtil, incluindo empresas de beneficiamento. Esse segmento exige controle detalhado de receitas, insumos, custos, qualidade e rastreabilidade dos lotes. Como vocês estruturam essa gestão hoje na {empresa}?
+- Pergunta: Como controlam receitas e rastreabilidade dos processos?
+- Pergunta: Apuram o custo por quilo beneficiado (químicos, água, energia)?
+- Pergunta: Como acompanham retrabalho, perdas e não conformidades?
+- Gancho: Vocês conseguem identificar com precisão o custo real de cada processo de beneficiamento, considerando consumo de produtos químicos, água, energia e eventuais retrabalhos?
+
+**Fiação** — Rendimento da matéria-prima e custo por quilo
+- Dores: Rendimento da matéria-prima e perdas no processo; Eficiência dos equipamentos; Consumo energético por quilo produzido; Qualidade e uniformidade dos fios; Custo real por título/tipo de fio e gestão de lotes
+- Abertura: Trabalhamos com tecnologia especializada para a indústria têxtil, com foco em fiação. É uma operação onde rendimento da matéria-prima, eficiência dos equipamentos, consumo energético e custo por quilo têm impacto direto na competitividade. Como vocês trabalham essas informações hoje na {empresa}?
+- Pergunta: Como acompanham o rendimento da matéria-prima no processo?
+- Pergunta: Identificam quais máquinas/etapas têm maior perda ou menor eficiência?
+- Pergunta: Conseguem visualizar o custo real por tipo/título de fio?
+- Gancho: Vocês conseguem identificar quanto as perdas de matéria-prima, as variações de eficiência e o consumo energético representam no custo final de cada quilo de fio produzido?
+
 ### Distribuição e comércio
 **Posicionamento:** Empresas de distribuição e comércio precisam de controle fino de estoque, margem e entrega. Ajudamos a conectar essas áreas em uma única gestão.
 
