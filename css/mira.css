@@ -67,3 +67,4 @@ td.clk{text-decoration:underline;cursor:pointer}
 .dor-row{display:grid;grid-template-columns:1.4fr 1.4fr 110px 36px;gap:8px;margin:6px 0;align-items:center}
 @media (max-width:700px){.dor-row{grid-template-columns:1fr 1fr}}
 .dor-del{border:0;background:#f2f2f8;border-radius:8px;height:36px;font-size:20px;cursor:pointer}
+#eqTabela td.eq-on::before{content:"● ";color:#1fae7a}

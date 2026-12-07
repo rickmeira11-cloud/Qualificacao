@@ -1,13 +1,13 @@
   // ---------- Equipe: o gestor gere os acessos da própria empresa ----------
   function mostraBtnEquipe(){ $('eqBtn').classList.toggle('hidden', !(isGestor && EMP)); }
   $('eqBtn').addEventListener('click', function(){ location.hash = '#/' + ROTAS.eq; });
-  function showEquipeView(){ showView('eq'); loadEquipe(); carregaSegsEq(); }
+  function showEquipeView(){ showView('eq'); loadEquipe(); carregaSegsEq(); loadPlanoAcessos(); }
   async function loadEquipe(){
     var r = await sb.rpc('membros_empresa', { p_empresa: EMP.id });
     var tb = $('eqTabela').querySelector('tbody'); tb.innerHTML = '';
     if (r.error) { $('eqMsg').textContent = 'Não foi possível carregar a equipe.'; return; }
     (r.data || []).forEach(function(m){
-      var tr = document.createElement('tr');
+      var tr = document.createElement('tr'); tr.dataset.uid = m.user_id;
       var td1 = document.createElement('td'); td1.textContent = m.email; tr.appendChild(td1);
       var td2 = document.createElement('td'), sel = document.createElement('select');
       sel.innerHTML = '<option value="vendedor">Vendedor</option><option value="gestor">Gestor</option>'; sel.value = m.papel; td2.appendChild(sel); tr.appendChild(td2);
@@ -28,6 +28,7 @@
       td4.appendChild(rm); tr.appendChild(td4);
       tb.appendChild(tr);
     });
+    marcaOnlineEq();
   }
   $('eqAddBtn').addEventListener('click', async function(){
     var email = $('eq-email').value.trim(), papel = $('eq-papel').value, senha = $('eq-senha').value, msg = $('eqMsg');
@@ -54,3 +55,25 @@
     SEG_EMP = arr.length ? arr : null; aplicaPacote(EMP.vertical);
     msg.textContent = arr.length ? 'Segmentos salvos.' : 'Usando o padrão do tipo de negócio.';
   });
+
+  // Plano e acessos simultâneos
+  var PLANO_NOMES = { person: 'Person (1 acesso)', enterprise: 'Enterprise (até 5)', custom: 'Custom' };
+  var eqOnlineIds = {}, eqTimer = null;
+  async function loadPlanoAcessos(){
+    var r = await sb.rpc('plano_acessos', { p_empresa: EMP.id });
+    var box = $('eqPlano'); box.innerHTML = '';
+    if (r.error || !r.data) { $('eqOnline').textContent = 'Plano indisponível (rode migration_plano_acessos.sql).'; return; }
+    var d = r.data, on = d.online || [], lim = d.limite;
+    eqOnlineIds = {}; on.forEach(function(x){ eqOnlineIds[x.user_id] = 1; });
+    box.appendChild(kpi(PLANO_NOMES[d.plano] || d.plano, 'plano'));
+    box.appendChild(kpi(on.length + (lim == null ? '' : ' / ' + lim), 'acessos em uso agora', null, false, lim == null ? 'Sem limite de acessos simultâneos' : 'Vagas livres: ' + Math.max(0, lim - on.length)));
+    box.appendChild(kpi(d.cadastrados, 'e-mails cadastrados (ativos)'));
+    $('eqOnline').textContent = on.length ? 'Online agora: ' + on.map(function(x){ return x.email; }).join(', ') : 'Ninguém online agora.';
+    if (lim != null && on.length >= lim) $('eqOnline').textContent += ' · Limite atingido: novos acessos serão bloqueados até alguém sair.';
+    marcaOnlineEq();
+    if (!eqTimer) eqTimer = setInterval(function(){ if (currentView === 'eq') loadPlanoAcessos(); }, 30000);
+  }
+  function marcaOnlineEq(){
+    document.querySelectorAll('#eqTabela tbody tr').forEach(function(tr){ var uid = tr.dataset.uid; var td = tr.firstChild; if (!td || !uid) return; td.classList.toggle('eq-on', !!eqOnlineIds[uid]); });
+  }
+  $('eqPlanoBtn').addEventListener('click', loadPlanoAcessos);
