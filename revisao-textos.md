@@ -30,7 +30,7 @@ Marque o que está certo, e escreva ao lado o que mudar. Pode responder só com 
 | 12 | Importante | Nº de usuários previstos não informado | Pergunte quantas pessoas usariam o sistema. | abertas |
 | 13 | Recomendado | Produto de interesse não informado | Confirme o que o lead quer resolver e o produto de interesse. | abertas |
 | 14 | Recomendado | Prazo de decisão não informado | Pergunte até quando pretende decidir e o que o motiva. | abertas |
-| 15 | Importante | Qualificação incompleta (critérios sem nota) | Complete os critérios de pontuação na aba Qualificação. | abertas |
+| 15 | Recomendado | Qualificação incompleta (critérios sem nota) | Complete os critérios de pontuação na aba Qualificação. | abertas |
 | 16 | Importante | Dores do lead não registradas | Pergunte quais dores o lead tem, o impacto e a prioridade (campo Dores na ficha). | abertas |
 | 17 | Recomendado | Faixa de faturamento antiga (Acima de R$50 milhões) | Revalide o faturamento do lead nas novas faixas (R$50-80, 80-150, 150-250 ou acima de R$250 milhões). | abertas |
 | 18 | Recomendado | Gatilho de compra não informado | Descubra o motivo concreto para conversar agora: expansão, troca de ERP, sucessão, dificuldade operacional ou fim de contrato. | abertas |
