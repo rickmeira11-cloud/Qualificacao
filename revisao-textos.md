@@ -28,7 +28,7 @@ Marque o que está certo, e escreva ao lado o que mudar. Pode responder só com 
 | 10 | Importante | ERP atual não informado | Pergunte qual sistema usa hoje e o que falta nele. | abertas |
 | 11 | Importante | Faturamento (faixa) não informado | Valide a faixa de faturamento anual: define porte e prioridade. | abertas |
 | 12 | Importante | Nº de usuários previstos não informado | Pergunte quantas pessoas usariam o sistema. | abertas |
-| 13 | Importante | Produto de interesse não informado | Confirme o que o lead quer resolver e o produto de interesse. | abertas |
+| 13 | Recomendado | Produto de interesse não informado | Confirme o que o lead quer resolver e o produto de interesse. | abertas |
 | 14 | Importante | Prazo de decisão não informado | Pergunte até quando pretende decidir e o que o motiva. | abertas |
 | 15 | Importante | Qualificação incompleta (critérios sem nota) | Complete os critérios de pontuação na aba Qualificação. | abertas |
 | 16 | Importante | Dores do lead não registradas | Pergunte quais dores o lead tem, o impacto e a prioridade (campo Dores na ficha). | abertas |
