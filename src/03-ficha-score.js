@@ -197,6 +197,7 @@
     $('f-proposta-enviada').checked = !!materiaisEnviados.proposta;
     renderMaterialLabel('apresentacaoData', materiaisEnviados.apresentacao);
     renderMaterialLabel('propostaData', materiaisEnviados.proposta);
+    setDores(row.dores);
     roteiroRespostas = (row.roteiro_respostas && typeof row.roteiro_respostas === 'object') ? Object.assign({}, row.roteiro_respostas) : {};
     document.querySelectorAll('.resp-input[data-key]').forEach(function(el){ el.value = roteiroRespostas[el.dataset.key] || ''; });
     document.querySelectorAll('.resp-input[data-sync]').forEach(function(el){ el.value = $(el.dataset.sync).value || ''; });
@@ -250,6 +251,7 @@
     $('f-proposta-enviada').checked = false;
     renderMaterialLabel('apresentacaoData', null);
     renderMaterialLabel('propostaData', null);
+    setDores([]);
     roteiroRespostas = {};
     document.querySelectorAll('.resp-input').forEach(function(el){ el.value = ''; });
     $('timelineCard').classList.add('hidden');

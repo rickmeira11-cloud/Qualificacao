@@ -687,6 +687,7 @@
     $('f-proposta-enviada').checked = !!materiaisEnviados.proposta;
     renderMaterialLabel('apresentacaoData', materiaisEnviados.apresentacao);
     renderMaterialLabel('propostaData', materiaisEnviados.proposta);
+    setDores(row.dores);
     roteiroRespostas = (row.roteiro_respostas && typeof row.roteiro_respostas === 'object') ? Object.assign({}, row.roteiro_respostas) : {};
     document.querySelectorAll('.resp-input[data-key]').forEach(function(el){ el.value = roteiroRespostas[el.dataset.key] || ''; });
     document.querySelectorAll('.resp-input[data-sync]').forEach(function(el){ el.value = $(el.dataset.sync).value || ''; });
@@ -740,6 +741,7 @@
     $('f-proposta-enviada').checked = false;
     renderMaterialLabel('apresentacaoData', null);
     renderMaterialLabel('propostaData', null);
+    setDores([]);
     roteiroRespostas = {};
     document.querySelectorAll('.resp-input').forEach(function(el){ el.value = ''; });
     $('timelineCard').classList.add('hidden');
@@ -2520,6 +2522,8 @@
       var concNome = (d['f-concorrente'] || '').trim();
       if (currentEditId) record.updated_at = new Date().toISOString();
       if (concNome || currentEditId) record.concorrente = concNome || null;
+      var doresArr = getDores();
+      if (doresArr.length || (currentRow && currentRow.dores && currentRow.dores.length)) record.dores = doresArr;
       var tagsTxt = normTags(d['f-tags']);
       if (tagsTxt || currentEditId) record.tags = tagsTxt || null;
       var linksTxt = (d['f-links'] || '').trim();
@@ -3500,6 +3504,7 @@
     { id:'produto', sev:2, nome:'Produto de interesse não informado', abertas:true, lead:true, acao:'Confirme o que o lead quer resolver e o produto de interesse.', falha:function(r){ return qldVazio(r.produto); } },
     { id:'prazo', sev:2, nome:'Prazo de decisão não informado', abertas:true, lead:true, acao:'Pergunte até quando pretende decidir e o que o motiva.', falha:function(r){ return qldVazio(r.timeline); } },
     { id:'incompleta', sev:2, nome:'Qualificação incompleta (critérios sem nota)', abertas:true, lead:true, acao:'Complete os critérios de pontuação na aba Qualificação.', falha:function(r){ return r.classificacao === 'I'; } },
+    { id:'dores', sev:2, nome:'Dores do lead não registradas', abertas:true, lead:true, acao:'Pergunte quais dores o lead tem, o impacto e a prioridade (campo Dores na ficha).', falha:function(r){ return ['Diagnóstico','Demonstração','Negociação','Proposta enviada','Aguardando assinatura'].indexOf(r.etapa) >= 0 && !(Array.isArray(r.dores) && r.dores.length); } },
     { id:'passo', sev:2, nome:'Sem próximo passo definido', abertas:true, lead:false, acao:'Descreva o próximo passo combinado com o lead.', falha:function(r){ return qldVazio(r.proximo_passo); } },
     { id:'valor', sev:2, nome:'Oportunidade avançada sem valor estimado', abertas:true, lead:true, acao:'Estime o valor da oportunidade: alimenta pipeline e previsão.', falha:function(r){ return ['Demonstração','Negociação','Proposta enviada','Aguardando assinatura'].indexOf(r.etapa) >= 0 && !(Number(r.valor_oportunidade) > 0); } },
     { id:'ganhavalor', sev:2, nome:'Ganha sem valor registrado', ganhas:true, lead:false, acao:'Registre o valor fechado para o ticket médio e as metas.', falha:function(r){ return r.status === 'Ganha' && !(Number(r.valor_oportunidade) > 0); } },
@@ -3574,4 +3579,27 @@
   $('qld-filtro').addEventListener('change', loadQualidade);
   $('qld-vendedor').addEventListener('change', loadQualidade);
   function showQldView(){ showView('qld'); $('qld-vendedor').parentNode.classList.toggle('hidden', !isGestor); loadQualidade(); }
+  // ---------- DOR → IMPACTO → PRIORIDADE ----------
+  var DORES; // lista de { dor, impacto, prioridade }
+  function setDores(arr){ DORES = Array.isArray(arr) ? arr.map(function(x){ return { dor: x.dor || '', impacto: x.impacto || '', prioridade: x.prioridade || '' }; }) : []; renderDores(); }
+  function getDores(){ return (DORES || []).filter(function(x){ return (x.dor || '').trim() || (x.impacto || '').trim(); }).map(function(x){ return { dor: x.dor.trim(), impacto: x.impacto.trim(), prioridade: x.prioridade || 'Média' }; }); }
+  function renderDores(){
+    var box = $('doresLista'); if (!box) return;
+    if (!DORES) DORES = [];
+    box.innerHTML = '';
+    DORES.forEach(function(x, i){
+      var row = document.createElement('div'); row.className = 'dor-row';
+      row.innerHTML = '<input type="text" class="dor-dor" maxlength="200" placeholder="Dor: o que dói hoje? Ex: fechamento do mês demora 5 dias" aria-label="Dor">' +
+        '<input type="text" class="dor-imp" maxlength="200" placeholder="Impacto: Ex: atraso na entrega, retrabalho, R$ 20 mil/mês" aria-label="Impacto">' +
+        '<select class="dor-pri" aria-label="Prioridade"><option>Alta</option><option>Média</option><option>Baixa</option></select>' +
+        '<button type="button" class="dor-del" aria-label="Remover dor">&times;</button>';
+      var a = row.querySelector('.dor-dor'), b = row.querySelector('.dor-imp'), c = row.querySelector('.dor-pri');
+      a.value = x.dor; b.value = x.impacto; c.value = x.prioridade || 'Média';
+      a.addEventListener('input', function(){ x.dor = a.value; }); b.addEventListener('input', function(){ x.impacto = b.value; });
+      c.addEventListener('change', function(){ x.prioridade = c.value; });
+      row.querySelector('.dor-del').addEventListener('click', function(){ DORES.splice(i, 1); renderDores(); });
+      box.appendChild(row);
+    });
+  }
+  $('doreAddBtn').addEventListener('click', function(){ if (!DORES) DORES = []; DORES.push({ dor: '', impacto: '', prioridade: 'Alta' }); renderDores(); var l = $('doresLista').querySelectorAll('.dor-dor'); if (l.length) l[l.length - 1].focus(); });
 })();

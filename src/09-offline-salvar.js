@@ -124,6 +124,8 @@
       var concNome = (d['f-concorrente'] || '').trim();
       if (currentEditId) record.updated_at = new Date().toISOString();
       if (concNome || currentEditId) record.concorrente = concNome || null;
+      var doresArr = getDores();
+      if (doresArr.length || (currentRow && currentRow.dores && currentRow.dores.length)) record.dores = doresArr;
       var tagsTxt = normTags(d['f-tags']);
       if (tagsTxt || currentEditId) record.tags = tagsTxt || null;
       var linksTxt = (d['f-links'] || '').trim();
