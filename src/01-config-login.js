@@ -102,7 +102,7 @@
     var meta = sess.data && sess.data.session && sess.data.session.user && sess.data.session.user.app_metadata;
     isGestor = EMP ? EMP.papel === 'gestor' : (!!meta && meta.role === 'gestor');
     renderEmpresa(); mostraBtnEquipe(); detectaAdminPlataforma().then(function(){ if (location.hash === '#/' + ROTAS.adm) { currentView = null; route(); } });
-    $('hfDelWrap').classList.toggle('hidden', !isGestor); atualizaApelidos();
+    $('hfDelWrap').classList.toggle('hidden', !isGestor); atualizaApelidos(); carregaCriterios();
     refreshAuditBtn();
     atualizaBtnAvisos(); iniciarAvisos(); atualizaOffline(); enviaFila(); ativaPush();
     computeAndRender();

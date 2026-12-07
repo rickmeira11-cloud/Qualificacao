@@ -53,7 +53,9 @@
         }
       }
     });
+    var gv = rows.filter(function(r){ return r.status === 'Ganha'; }).reduce(function(t, r){ return t + (Number(r.valor_oportunidade) || 0); }, 0);
     return {
+      ganhoValor: gv,
       n: rows.length,
       pctA: rows.length ? A / rows.length * 100 : null,
       winRate: fechadas ? ganhas / fechadas * 100 : null,
@@ -80,7 +82,7 @@
       var diasNum = parseInt(dias, 10);
       var inicioAnterior = new Date(Date.now() - diasNum * 2 * 86400000).toISOString();
       var fimAnterior = new Date(Date.now() - diasNum * 86400000).toISOString();
-      anteriorPromise = sb.from('leads').select('classificacao,status,created_at,updated_at').is('deleted_at', null)
+      anteriorPromise = sb.from('leads').select('classificacao,status,created_at,updated_at,valor_oportunidade').is('deleted_at', null)
         .gte('created_at', inicioAnterior).lt('created_at', fimAnterior).limit(5000);
     }
     var res = await buildQ(colsBase + ',concorrente,tags');
@@ -180,7 +182,7 @@
     if (!concOrd.length) $('dashConcorrentes').textContent = 'Sem concorrente registrado no período.';
     var porteOrdem = ['Pequeno','Médio','Grande','Não informado'];
     renderBars($('dashPorte'), porteOrdem.filter(function(k){ return porte[k]; }).map(function(k){ return { label:k, titulo:'Porte: ' + k, value:porte[k], pred:function(r){ return (classifyPorte(r.faturamento_faixa, r.num_usuarios) || 'Não informado') === k; } }; }));
-    try { renderDashGestor(rows, {}); } catch (e) { console.error(e); }
+    try { renderDashGestor(rows, { anterior: anterior }); renderResumoSemana(); } catch (e) { console.error(e); }
     if (isGestor) {
       renderBars($('dashVend'), Object.keys(vend).sort(function(a, b){ return vend[b] - vend[a]; })
         .map(function(k){ return { label:vn(k), titulo:'Vendedor: ' + vn(k), value:vend[k], pred:function(r){ return (r.vendedor || '—') === k; } }; }));
@@ -322,6 +324,11 @@
     var txt = u.restantes ? 'Faltam ' + escapeHtml(brl(falta)) + ' em ' + u.restantes + ' dia(s) útil(eis) (' + escapeHtml(brl(falta / u.restantes)) + '/dia).' : 'Faltaram ' + escapeHtml(brl(falta)) + ' no mês.';
     return '<div class="side-note" style="margin:0 0 6px; display:flex; gap:8px; align-items:center; flex-wrap:wrap;">' + chip + '<span>' + txt + ' ' + (ok ? '+' : '−') + escapeHtml(brl(dif)) + ' vs. ritmo esperado.</span></div>';
   }
+  function projecaoMeta(g, m){
+    var u = diasUteisMes(); if (!u.passados || !g) return '';
+    var proj = g / u.passados * u.total;
+    return '<div class="side-note" style="margin:0 0 6px;">Projeção no ritmo atual: ' + escapeHtml(brl(proj)) + (m ? ' (' + Math.round(proj / m * 100) + '% da meta)' : '') + '.</div>';
+  }
   async function renderMeta(allRaw){
     var box = $('comMeta'); box.innerHTML = '';
     var d = new Date(); var mesIni = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-01';
@@ -336,12 +343,18 @@
     Object.keys(metas).forEach(function(k){ nomes[k] = 1; });
     var lista = isGestor ? Object.keys(nomes).sort() : [firstNameFromEmail(currentLoginEmail)];
     if (!lista.length) { box.innerHTML = '<p class="side-note">Sem vendedores no período.</p>'; return; }
+    if (isGestor && lista.length > 1) {
+      var tg = lista.reduce(function(t, n){ return t + (ganho[n] || 0); }, 0), tm = lista.reduce(function(t, n){ return t + (metas[n] || 0); }, 0), tp = tm ? Math.min(100, Math.round(tg / tm * 100)) : 0;
+      var tot = document.createElement('div'); tot.style.cssText = 'margin:6px 0 14px; padding-bottom:10px; border-bottom:1px solid var(--border,#e2e2ee);';
+      tot.innerHTML = '<div style="display:flex; justify-content:space-between; gap:10px; flex-wrap:wrap; font-size:0.92rem;"><b>Equipe</b><span>' + escapeHtml(brl(tg)) + ' de ' + (tm ? escapeHtml(brl(tm)) + ' (' + tp + '%)' : 'sem meta definida') + '</span></div><div class="bar-track" style="margin:6px 0;"><div class="bar-fill A" style="width:' + tp + '%"></div></div>' + ritmoMeta(tg, tm) + projecaoMeta(tg, tm);
+      box.appendChild(tot);
+    }
     lista.forEach(function(nome){
       var g = ganho[nome] || 0, m = metas[nome] || 0, pct = m ? Math.min(100, Math.round(g / m * 100)) : 0;
       var row = document.createElement('div'); row.style.cssText = 'margin:10px 0;';
-      row.innerHTML = '<div style="display:flex; justify-content:space-between; gap:10px; flex-wrap:wrap; font-size:0.88rem;"><b>' + escapeHtml(nome) + '</b><span>' +
+      row.innerHTML = '<div style="display:flex; justify-content:space-between; gap:10px; flex-wrap:wrap; font-size:0.88rem;"><b>' + escapeHtml(vn(nome)) + '</b><span>' +
         escapeHtml(brl(g)) + ' de ' + (m ? escapeHtml(brl(m)) + ' (' + pct + '%)' : 'sem meta definida') + '</span></div>' +
-        '<div class="bar-track" style="margin:6px 0;"><div class="bar-fill A" style="width:' + pct + '%"></div></div>' + ritmoMeta(g, m);
+        '<div class="bar-track" style="margin:6px 0;"><div class="bar-fill A" style="width:' + pct + '%"></div></div>' + ritmoMeta(g, m) + projecaoMeta(g, m);
       if (isGestor) {
         var inp = document.createElement('input'); inp.type = 'number'; inp.min = '0'; inp.step = '1000'; inp.value = m || ''; inp.placeholder = 'Meta (R$)';
         inp.style.cssText = 'width:150px; margin:0; padding:5px 6px;'; inp.setAttribute('aria-label', 'Meta do mês de ' + nome);

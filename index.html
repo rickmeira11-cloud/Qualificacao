@@ -568,11 +568,17 @@
           </select>
         </div></div>
     <p class="side-note" id="dashStatus" aria-live="polite"></p>
+    <div class="card"><h2>Resumo da semana</h2><p class="side-note">Últimos 7 dias contra os 7 anteriores. Copie e envie à equipe.</p><div id="resumoSemana"></div>
+      <div class="seg-btns" style="margin-top:8px;"><button type="button" class="copy-btn" id="resumoCopiaBtn">Copiar resumo</button></div><p class="side-note" id="resumoMsg" aria-live="polite"></p></div>
     <div class="card"><h2>Pontos de atenção</h2><p class="side-note">Gerados automaticamente a partir das fichas do período.</p><div id="dashInsights"></div></div>
     <div class="kpi-grid" id="dashKpis"></div>
     <div class="grid2">
       <div class="card"><h2>Funil de oportunidades abertas</h2><p class="side-note">Fichas em aberto por etapa, com o valor das oportunidades.</p><div id="dashFunil"></div></div>
       <div class="card"><h2>Evolução semanal</h2><p class="side-note">Fichas criadas por semana (12 semanas) e ganhas no mesmo período.</p><div id="dashSemana"></div></div>
+    </div>
+    <div class="grid2">
+      <div class="card"><h2>Idade do pipeline aberto</h2><p class="side-note">Fichas em aberto por tempo desde a criação, com o valor de cada faixa.</p><div id="dashAging"></div></div>
+      <div class="card"><h2>Perdas por segmento</h2><p class="side-note">Perdidas e descartadas no período.</p><div id="dashPerdaSeg"></div></div>
     </div>
     <div class="card hidden" id="dashDiscCard"><h2>Disciplina por vendedor</h2><p class="side-note">Fichas abertas, sem próximo contato, com follow-up atrasado e sem atualização há mais de 14 dias.</p>
       <div style="overflow-x:auto;"><table class="tbl" id="dashDisc"><thead><tr><th>Vendedor</th><th>Abertas</th><th>Sem próx. contato</th><th>Atrasadas</th><th>Paradas +14d</th><th>Valor aberto</th></tr></thead><tbody></tbody></table></div></div>
@@ -601,6 +607,7 @@
       <div class="card hidden" id="dashVendCard"><h2>Por vendedor</h2><div id="dashVend"></div></div>
     </div>
     <div class="grid2">
+      <div class="card hidden" id="dashPerdaVendCard"><h2>Perdas por vendedor</h2><p class="side-note">Perdidas e descartadas no período, com o valor perdido.</p><div id="dashPerdaVend"></div></div>
       <div class="card hidden" id="dashVendWinCard"><h2>Taxa de ganho por vendedor</h2><p class="side-note">Entre fichas fechadas (Ganha/Perdida) de cada vendedor.</p><div id="dashVendWin"></div></div>
     </div>
   </div>
@@ -640,6 +647,18 @@
       </div>
       <div class="seg-btns" style="margin-top:10px;"><button type="button" class="login-submit" id="eqAddBtn" style="width:auto; padding:9px 18px;">Adicionar acesso</button></div>
       <p class="side-note" id="eqMsg" aria-live="polite"></p>
+    </div>
+    <div class="card">
+      <h2>Critérios da empresa</h2>
+      <p class="side-note">Perfil ideal (alerta na ficha e prioridades do dia) e quais verificações a aba Qualidade usa.</p>
+      <div class="row2">
+        <div><label for="eq-icp-fat">Faturamento mínimo do perfil ideal</label><select id="eq-icp-fat"></select></div>
+        <div><label for="eq-icp-us">Nº mínimo de usuários</label><input type="number" min="0" id="eq-icp-us"></div>
+      </div>
+      <label>Verificações da aba Qualidade (desmarque as que não fazem sentido)</label>
+      <div id="eqQldRegras" class="eq-regras"></div>
+      <div class="seg-btns" style="margin-top:10px;"><button type="button" class="login-submit" id="eqCritBtn" style="width:auto; padding:9px 18px;">Salvar critérios</button></div>
+      <p class="side-note" id="eqCritMsg" aria-live="polite"></p>
     </div>
     <div class="card">
       <h2>Segmentos da empresa</h2>

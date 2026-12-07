@@ -1,7 +1,7 @@
   // ---------- Equipe: o gestor gere os acessos da própria empresa ----------
   function mostraBtnEquipe(){ $('eqBtn').classList.toggle('hidden', !(isGestor && EMP)); }
   $('eqBtn').addEventListener('click', function(){ location.hash = '#/' + ROTAS.eq; });
-  function showEquipeView(){ showView('eq'); loadEquipe(); carregaSegsEq(); loadPlanoAcessos(); }
+  function showEquipeView(){ showView('eq'); loadEquipe(); carregaSegsEq(); loadPlanoAcessos(); montaCriterios(); }
   async function loadEquipe(){
     var r = await sb.rpc('membros_empresa', { p_empresa: EMP.id });
     var tb = $('eqTabela').querySelector('tbody'); tb.innerHTML = '';
@@ -77,3 +77,23 @@
     document.querySelectorAll('#eqTabela tbody tr').forEach(function(tr){ var uid = tr.dataset.uid; var td = tr.firstChild; if (!td || !uid) return; td.classList.toggle('eq-on', !!eqOnlineIds[uid]); });
   }
   $('eqPlanoBtn').addEventListener('click', loadPlanoAcessos);
+
+  // Critérios da empresa (perfil ideal e verificações de Qualidade)
+  function montaCriterios(){
+    var cfg = icpCfg(), sel = $('eq-icp-fat');
+    sel.innerHTML = faixasFat().map(function(f, i){ return '<option value="' + i + '">' + (i === 0 ? 'Qualquer faixa' : 'A partir de ' + escapeHtml(f)) + '</option>'; }).join('');
+    sel.value = String(cfg.fatMin); $('eq-icp-us').value = cfg.usuarios;
+    var off = (CRIT_CFG && CRIT_CFG.qld_off) || [];
+    $('eqQldRegras').innerHTML = QLD_REGRAS.map(function(g){
+      return '<label class="chk"><input type="checkbox" data-id="' + g.id + '"' + (off.indexOf(g.id) < 0 ? ' checked' : '') + '> ' + escapeHtml(g.nome) + ' <small>(' + QLD_SEV[g.sev] + ')</small></label>';
+    }).join('');
+  }
+  $('eqCritBtn').addEventListener('click', async function(){
+    var msg = $('eqCritMsg'), off = [];
+    $('eqQldRegras').querySelectorAll('input').forEach(function(c){ if (!c.checked) off.push(c.dataset.id); });
+    var valor = { icp: { fatMin: Number($('eq-icp-fat').value) || 0, usuarios: Math.max(0, Number($('eq-icp-us').value) || 0) }, qld_off: off };
+    msg.textContent = 'Salvando…';
+    var r = await sb.from('config_comercial').upsert({ key: 'criterios', value: valor, updated_at: new Date().toISOString() });
+    if (r.error) { msg.textContent = 'Não foi possível salvar: ' + r.error.message; return; }
+    CRIT_CFG = valor; computeAndRender(); msg.textContent = 'Critérios salvos.';
+  });

@@ -39,7 +39,7 @@
     var comValor = ganhas.filter(function(r){ return dgVal(r) > 0; });
     var kp = $('dashKpis');
     kp.appendChild(kpi(brl(soma(abertas)), 'pipeline aberto', null, false, 'Soma do valor das oportunidades em aberto', dgAberta));
-    kp.appendChild(kpi(brl(soma(ganhas)), 'ganho no período', null, false, null, function(r){ return r.status === 'Ganha'; }));
+    kp.appendChild(kpi(brl(soma(ganhas)), 'ganho no período', ctx && ctx.anterior ? pctDelta(soma(ganhas), ctx.anterior.ganhoValor) : null, false, null, function(r){ return r.status === 'Ganha'; }));
     kp.appendChild(kpi(comValor.length ? brl(soma(comValor) / comValor.length) : '—', 'ticket médio', null, false, 'Valor médio das oportunidades ganhas', function(r){ return r.status === 'Ganha' && dgVal(r) > 0; }));
 
     // Alertas
@@ -91,6 +91,23 @@
     var fmt = function(t){ var d = new Date(t); return String(d.getDate()).padStart(2, '0') + '/' + String(d.getMonth() + 1).padStart(2, '0'); };
     renderBars($('dashSemana'), sem.map(function(s){ return { label:fmt(s.t) + ' · ' + s.ganhas + ' ganha(s)', titulo:'Fichas criadas na semana de ' + fmt(s.t), value:s.novas, pred:function(r){ return dgSemana(r.created_at).getTime() === s.t; } }; }));
 
+    // Idade do pipeline aberto
+    var faixas = [['0 a 7 dias', 0, 7], ['8 a 14 dias', 8, 14], ['15 a 30 dias', 15, 30], ['31 a 60 dias', 31, 60], ['Mais de 60 dias', 61, 99999]];
+    var idade = function(r){ return Math.floor((Date.now() - new Date(r.created_at)) / 86400000); };
+    renderBars($('dashAging'), faixas.map(function(f){
+      var l = abertas.filter(function(r){ var d = idade(r); return d >= f[1] && d <= f[2]; });
+      return { label: f[0] + ' — ' + brl(soma(l)), titulo: 'Abertas: ' + f[0], value: l.length, cls: f[1] > 30 ? 'C' : '', pred: function(r){ var d = idade(r); return dgAberta(r) && d >= f[1] && d <= f[2]; } };
+    }).filter(function(x){ return x.value; }));
+    // Perdas por segmento e por vendedor
+    var perd2 = rows.filter(function(r){ return r.status === 'Perdida' || r.status === 'Descartada'; });
+    var agrupa = function(chave, nome){
+      var m = {}; perd2.forEach(function(r){ var k = r[chave] || 'Não informado'; (m[k] = m[k] || []).push(r); });
+      return Object.keys(m).sort(function(a, b){ return m[b].length - m[a].length; }).map(function(k){
+        return { label: nome(k) + ' — ' + brl(soma(m[k])), titulo: 'Perdas · ' + nome(k), value: m[k].length, cls: 'C', pred: function(r){ return (r.status === 'Perdida' || r.status === 'Descartada') && (r[chave] || 'Não informado') === k; } };
+      });
+    };
+    renderBars($('dashPerdaSeg'), agrupa('segmento', function(k){ return k; }));
+    var pv = $('dashPerdaVendCard'); if (pv) { pv.classList.toggle('hidden', !isGestor); if (isGestor) renderBars($('dashPerdaVend'), agrupa('vendedor', vn)); }
     // Disciplina por vendedor (gestor)
     var card = $('dashDiscCard');
     if (card) {

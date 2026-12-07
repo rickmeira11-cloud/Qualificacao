@@ -1,19 +1,27 @@
   // ---------- PERFIL IDEAL (ICP) ----------
   // Critérios de referência (rascunho para validação): segmento do núcleo, faturamento e porte de usuários.
+  var CRIT_CFG; // critérios da empresa (config_comercial, chave 'criterios'): { icp:{fatMin,usuarios}, qld_off:[ids] }
+  function faixasFat(){ return ['Até R$5 milhões', 'R$5-20 milhões', 'R$20-50 milhões', 'Acima de R$50 milhões']; }
+  function icpCfg(){ var c = (CRIT_CFG && CRIT_CFG.icp) || {}; return { fatMin: c.fatMin != null ? Number(c.fatMin) : 2, usuarios: c.usuarios != null ? Number(c.usuarios) : 10 }; }
+  async function carregaCriterios(){
+    try { var r = await sb.from('config_comercial').select('value').eq('key', 'criterios').maybeSingle(); CRIT_CFG = (r.data && r.data.value) || {}; } catch (e) { CRIT_CFG = {}; }
+    computeAndRender();
+  }
   function icpAvalia(){
-    var ICP = { fat: ['R$20-50 milhões', 'Acima de R$50 milhões'], usuarios: 10 };
+    var cfg = icpCfg();
     var seg = $('f-segmento').value, fat = $('f-faturamento').value, us = parseInt($('f-num-usuarios').value, 10);
     var itens = [
       { nome: 'Segmento do núcleo', ok: !!seg && seg !== 'Outro', vazio: !seg },
-      { nome: 'Faturamento a partir de R$20 mi', ok: ICP.fat.indexOf(fat) >= 0, vazio: !fat },
-      { nome: ICP.usuarios + '+ usuários previstos', ok: us >= ICP.usuarios, vazio: isNaN(us) }
+      { nome: cfg.fatMin === 0 ? 'Faturamento informado' : 'Faturamento a partir de ' + faixasFat()[cfg.fatMin], ok: faixasFat().indexOf(fat) >= cfg.fatMin && fat !== '', vazio: !fat },
+      { nome: cfg.usuarios + '+ usuários previstos', ok: us >= cfg.usuarios, vazio: isNaN(us) }
     ];
     return { itens: itens, ok: itens.filter(function(i){ return i.ok; }).length, vazios: itens.filter(function(i){ return i.vazio; }).length };
   }
   function icpPontos(r){
     var ok = 0; if (r.segmento && r.segmento !== 'Outro') ok++;
-    if (['R$20-50 milhões', 'Acima de R$50 milhões'].indexOf(r.faturamento_faixa) >= 0) ok++;
-    if (Number(r.num_usuarios) >= 10) ok++;
+    var cfg = icpCfg();
+    if (r.faturamento_faixa && faixasFat().indexOf(r.faturamento_faixa) >= cfg.fatMin) ok++;
+    if (Number(r.num_usuarios) >= cfg.usuarios) ok++;
     return ok;
   }
   function renderIcp(r){

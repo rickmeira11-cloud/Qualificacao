@@ -27,6 +27,7 @@
     { id:'rascunho', sev:3, nome:'Rascunho parado há mais de 7 dias', abertas:true, lead:false, acao:'Avance a ficha ou descarte com motivo.', falha:function(r){ return r.status === 'Rascunho' && (Date.now() - new Date(r.created_at)) / 86400000 > 7; } }
   ];
   function qldAplica(g, r){
+    if (CRIT_CFG && CRIT_CFG.qld_off && CRIT_CFG.qld_off.indexOf(g.id) >= 0) return false;
     var st = r.status || 'Rascunho', aberta = st !== 'Ganha' && st !== 'Perdida' && st !== 'Descartada';
     return (g.abertas && aberta) || (g.fechadas && (st === 'Perdida' || st === 'Descartada')) || (g.ganhas && st === 'Ganha');
   }
