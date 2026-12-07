@@ -159,7 +159,7 @@
     r.data.forEach(function(row){
       var it = document.createElement('div'); it.className = 'hist-item'; it.setAttribute('role', 'button'); it.tabIndex = 0;
       it.innerHTML = '<div class="hist-main"><div class="hist-empresa">' + escapeHtml(row.empresa || 'Sem nome') + '</div><div class="hist-meta">' +
-        escapeHtml([row.vendedor, row.status, row.cnpj ? formataCnpj(row.cnpj) : ''].filter(Boolean).join(' · ')) + '</div></div><div class="hist-right"><span class="hist-pill" style="background:var(--bad); color:#fff;">Mesclar</span></div>';
+        escapeHtml([vn(row.vendedor), row.status, row.cnpj ? formataCnpj(row.cnpj) : ''].filter(Boolean).join(' · ')) + '</div></div><div class="hist-right"><span class="hist-pill" style="background:var(--bad); color:#fff;">Mesclar</span></div>';
       var go = function(){ mesclar(row); };
       it.addEventListener('click', go); it.addEventListener('keydown', function(e){ if (e.key === 'Enter') go(); });
       box.appendChild(it);
@@ -301,7 +301,7 @@
     r.data.forEach(function(row){
       var it = document.createElement('div'); it.className = 'hist-item'; it.setAttribute('role', 'option'); it.tabIndex = 0;
       it.innerHTML = '<div class="hist-main"><div class="hist-empresa">' + escapeHtml(row.empresa || 'Sem nome') + '</div><div class="hist-meta">' +
-        escapeHtml([row.contato, row.vendedor, row.cnpj ? formataCnpj(row.cnpj) : ''].filter(Boolean).join(' · ')) + '</div></div>' +
+        escapeHtml([row.contato, vn(row.vendedor), row.cnpj ? formataCnpj(row.cnpj) : ''].filter(Boolean).join(' · ')) + '</div></div>' +
         '<div class="hist-right"><span class="hist-pill" style="background:var(--surface-2); color:var(--text-dim);">' + escapeHtml(row.etapa || row.status || 'Rascunho') + '</span></div>';
       var go = function(){ gsFecha(); $('gsearchInput').value = ''; openLead(row); };
       it.addEventListener('click', go); it.addEventListener('keydown', function(e){ if (e.key === 'Enter') go(); });
@@ -356,7 +356,7 @@
       item.setAttribute('role', 'button');
       item.tabIndex = 0;
       var cls = ['A','B','C','I'].indexOf(row.classificacao) !== -1 ? row.classificacao : 'C';
-      var vendedorTxt = row.vendedor ? (' · ' + row.vendedor) : '';
+      var vendedorTxt = row.vendedor ? (' · ' + vn(row.vendedor)) : '';
       var proximoTxt = row.proxima_contato ? (' · próx. contato: ' + fmtDay(row.proxima_contato)) : '';
       item.innerHTML =
         '<div class="hist-main">' +

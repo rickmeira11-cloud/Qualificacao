@@ -64,13 +64,13 @@
     if (!lista.length) { wrap.innerHTML = '<p class="side-note">Sem fichas no período.</p>'; return; }
     var t = '<table class="tbl"><thead><tr><th>#</th><th>Vendedor</th><th>Fichas</th><th>Em aberto</th><th>Valor em aberto</th><th>Ganhas</th><th>Valor ganho</th><th>Taxa de ganho</th><th>Ciclo médio</th></tr></thead><tbody>';
     lista.forEach(function(o, i){
-      t += '<tr><td data-l="#">' + (i + 1) + '</td><td data-l="Vendedor"><b>' + escapeHtml(o.nome) + '</b></td><td data-l="Fichas">' + o.n + '</td><td data-l="Em aberto">' + o.abertas +
+      t += '<tr><td data-l="#">' + (i + 1) + '</td><td data-l="Vendedor"><b>' + escapeHtml(vn(o.nome)) + '</b></td><td data-l="Fichas">' + o.n + '</td><td data-l="Em aberto">' + o.abertas +
         '</td><td data-l="Valor em aberto">' + escapeHtml(brl(o.valorAberto)) + '</td><td data-l="Ganhas">' + o.ganhas + '</td><td data-l="Valor ganho">' + escapeHtml(brl(o.valorGanho)) +
         '</td><td data-l="Taxa de ganho">' + (o.taxa == null ? '—' : o.taxa + '%') + '</td><td data-l="Ciclo médio">' + (o.ciclo == null ? '—' : o.ciclo + ' d') + '</td></tr>';
     });
     wrap.innerHTML = t + '</tbody></table>';
     comRankRows = rows;
-    wrap.querySelectorAll('tbody tr').forEach(function(tr, i){ var o = lista[i]; tr.classList.add('clk'); tr.title = 'Ver as fichas de ' + o.nome; tr.addEventListener('click', function(){ dashDrill('Fichas de ' + o.nome, function(l){ return (l.vendedor || '—') === o.nome; }, comRankRows); }); });
+    wrap.querySelectorAll('tbody tr').forEach(function(tr, i){ var o = lista[i]; tr.classList.add('clk'); tr.title = 'Ver as fichas de ' + vn(o.nome); tr.addEventListener('click', function(){ dashDrill('Fichas de ' + vn(o.nome), function(l){ return (l.vendedor || '—') === o.nome; }, comRankRows); }); });
   }
   async function loadCom(){
     var st = $('comStatus'); st.textContent = 'Carregando...';
@@ -84,7 +84,7 @@
       var vs = $('com-vendedor'), cur = vs.value;
       var nomes = Array.from(new Set(all.map(function(r){ return r.vendedor; }).filter(Boolean))).sort();
       vs.innerHTML = '<option value="">Todos</option>';
-      nomes.forEach(function(n){ var o = document.createElement('option'); o.value = n; o.textContent = n; vs.appendChild(o); });
+      nomes.forEach(function(n){ var o = document.createElement('option'); o.value = n; o.textContent = vn(n); vs.appendChild(o); });
       vs.value = nomes.indexOf(cur) >= 0 ? cur : '';
     }
     $('comVendWrap').classList.toggle('hidden', !isGestor);
@@ -142,7 +142,7 @@
       tb.appendChild(g);
       items.forEach(function(r){
         var tr = document.createElement('tr'); tr.className = 'row-click'; tr.tabIndex = 0;
-        tr.innerHTML = '<td data-l="Empresa">' + escapeHtml(r.empresa || 'Sem nome') + '</td><td data-l="Vendedor">' + escapeHtml(r.vendedor || '—') + '</td><td data-l="Próximo passo">' +
+        tr.innerHTML = '<td data-l="Empresa">' + escapeHtml(r.empresa || 'Sem nome') + '</td><td data-l="Vendedor">' + escapeHtml(vn(r.vendedor) || '—') + '</td><td data-l="Próximo passo">' +
           escapeHtml(r.proximo_passo || '—') + '</td><td data-l="Próx. contato">' + escapeHtml(r.proxima_contato ? fmtDay(r.proxima_contato) : '—') + '</td><td data-l="Valor">' + escapeHtml(r.valor_oportunidade ? brl(r.valor_oportunidade) : '—') + '</td><td data-l="Na etapa">' + (r.etapa ? escapeHtml((diasEtapa(r) >= 14 ? '⚠ ' : '') + diasEtapa(r) + ' d') : '—') + '</td>';
         tr.addEventListener('click', function(){ openLead(r); });
         tr.addEventListener('keydown', function(e){ if (e.key === 'Enter') openLead(r); });
@@ -210,7 +210,7 @@
         card.innerHTML =
           '<div class="kc-empresa">' + escapeHtml(row.empresa || 'Sem nome') + '</div>' +
           '<div class="kc-meta' + (atrasado ? ' atrasado' : '') + '">' +
-          escapeHtml(row.proxima_contato ? (atrasado ? 'Atrasado: ' : 'Contato: ') + fmtDay(row.proxima_contato) : (row.vendedor || '')) +
+          escapeHtml(row.proxima_contato ? (atrasado ? 'Atrasado: ' : 'Contato: ') + fmtDay(row.proxima_contato) : (vn(row.vendedor) || '')) +
           '</div>';
         card.addEventListener('click', function(){ openLead(row); });
         colEl.appendChild(card);

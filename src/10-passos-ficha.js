@@ -75,7 +75,7 @@
     (r.data || []).forEach(function(row){
       var it = document.createElement('div'); it.className = 'hist-item'; it.setAttribute('role', 'option'); it.tabIndex = 0;
       it.innerHTML = '<div class="hist-main"><div class="hist-empresa">' + escapeHtml(row.empresa || 'Sem nome') + '</div><div class="hist-meta">' +
-        escapeHtml([row.cnpj ? formataCnpj(row.cnpj) : 'sem CNPJ', row.contato, row.vendedor].filter(Boolean).join(' · ')) + '</div></div>' +
+        escapeHtml([row.cnpj ? formataCnpj(row.cnpj) : 'sem CNPJ', row.contato, vn(row.vendedor)].filter(Boolean).join(' · ')) + '</div></div>' +
         '<div class="hist-right"><span class="hist-pill" style="background:var(--surface-2); color:var(--text-dim);">' + escapeHtml(row.etapa || row.status || 'Rascunho') + '</span></div>';
       var go = function(){ cbFecha(); $('cbInput').value = ''; openLead(row); };
       it.addEventListener('click', go); it.addEventListener('keydown', function(e){ if (e.key === 'Enter') go(); });

@@ -9,7 +9,7 @@
     if (!lista.length) box.textContent = 'Nenhuma ficha.';
     lista.slice(0, 200).forEach(function(r){
       var d = document.createElement('div'); d.className = 'qld-it'; d.tabIndex = 0;
-      d.innerHTML = '<div class="qld-h"><b>' + escapeHtml(r.empresa || 'Sem nome') + '</b><span>' + escapeHtml(r.vendedor || '') + ' · ' + escapeHtml(r.status || 'Rascunho') + (r.etapa ? ' · ' + escapeHtml(r.etapa) : '') + (r.classificacao ? ' · ' + escapeHtml(r.classificacao) : '') + '</span></div>' +
+      d.innerHTML = '<div class="qld-h"><b>' + escapeHtml(r.empresa || 'Sem nome') + '</b><span>' + escapeHtml(vn(r.vendedor) || '') + ' · ' + escapeHtml(r.status || 'Rascunho') + (r.etapa ? ' · ' + escapeHtml(r.etapa) : '') + (r.classificacao ? ' · ' + escapeHtml(r.classificacao) : '') + '</span></div>' +
         '<div class="qld-ac">' + (r.contato ? escapeHtml(r.contato) + ' · ' : '') + (r.proxima_contato ? 'próx. contato ' + escapeHtml(r.proxima_contato) : 'sem próximo contato') + (dgVal(r) ? ' · ' + brl(dgVal(r)) : '') + '</div>';
       var abre = async function(){
         var f = await sb.from('leads').select('*').eq('id', r.id).maybeSingle();
@@ -106,9 +106,9 @@
             function(r){ return dgAberta(r) && (r.vendedor || '—') === v && r.proxima_contato && new Date(r.proxima_contato + 'T00:00:00') < hoje; },
             function(r){ return dgAberta(r) && (r.vendedor || '—') === v && (Date.now() - new Date(r.updated_at || r.created_at)) / 86400000 > 14; }];
           var nomes = ['', 'abertas', 'sem próximo contato', 'follow-up atrasado', 'paradas há +14 dias'];
-          [v, o.n, o.sem, o.atr, o.par, brl(o.val)].forEach(function(c, idx){
+          [vn(v), o.n, o.sem, o.atr, o.par, brl(o.val)].forEach(function(c, idx){
             var td = document.createElement('td'); td.textContent = c; if ((idx === 2 || idx === 3 || idx === 4) && c > 0) td.style.color = 'var(--bad)';
-            if (preds[idx] && c > 0) { td.classList.add('clk'); td.title = 'Ver as fichas'; td.addEventListener('click', function(){ dashDrill(v + ' · ' + nomes[idx], preds[idx]); }); }
+            if (preds[idx] && c > 0) { td.classList.add('clk'); td.title = 'Ver as fichas'; td.addEventListener('click', function(){ dashDrill(vn(v) + ' · ' + nomes[idx], preds[idx]); }); }
             tr.appendChild(td);
           });
           tb.appendChild(tr);

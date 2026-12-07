@@ -133,5 +133,5 @@
     novo = novo.replace(/\s+/g, ' ').trim().slice(0, 40);
     var r = await sb.auth.updateUser({ data: { apelido: novo } });
     if (r.error) { window.alert('Não foi possível salvar o nome agora.'); return; }
-    apelido = novo; mostraNomeApp();
+    apelido = novo; mostraNomeApp(); atualizaApelidos();
   });

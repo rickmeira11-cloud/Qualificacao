@@ -26,7 +26,7 @@
     var v = await carregaVendedores();
     if (!v) { sel.innerHTML = '<option value="">—</option>'; $('reatribMsg').textContent = 'Não foi possível listar os vendedores. Rode migration_reatribuicao.sql no Supabase.'; return; }
     sel.innerHTML = '<option value="">Escolha o vendedor…</option>';
-    v.forEach(function(u){ var o = document.createElement('option'); o.value = u.id; o.textContent = (u.nome || u.email) + ' · ' + u.email; sel.appendChild(o); });
+    v.forEach(function(u){ var o = document.createElement('option'); o.value = u.id; o.textContent = (u.apelido || u.nome || u.email) + ' · ' + u.email; sel.appendChild(o); });
   }
   $('reatribClose').addEventListener('click', function(){ hideModal($('reatribModal')); });
   $('reatribCancel').addEventListener('click', function(){ hideModal($('reatribModal')); });

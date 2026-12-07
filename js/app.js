@@ -47,6 +47,13 @@
 
   // Apelido (nome exibido no app); o login continua sendo o e-mail. Fica em user_metadata do Supabase Auth.
   var apelido = '';
+  // Apelidos (só exibição): nome interno do vendedor -> apelido. O dado gravado continua o mesmo.
+  var VEND_APEL = {};
+  function vn(v){ return (v && VEND_APEL[v]) || v; }
+  function atualizaApelidos(){
+    var meu = firstNameFromEmail(currentLoginEmail); if (apelido) VEND_APEL[meu] = apelido; else delete VEND_APEL[meu];
+    if (isGestor) sb.rpc('listar_vendedores').then(function(r){ if (r.error) return; (r.data || []).forEach(function(x){ if (x.apelido && x.nome) VEND_APEL[x.nome] = x.apelido; }); });
+  }
   function nomeApp(){ return apelido || firstNameFromEmail(currentLoginEmail); }
   function mostraNomeApp(){
     $('userMenuBtn').querySelector('span').textContent = (apelido || currentUserEmail || 'Usuário') + ' ▾';
@@ -96,7 +103,7 @@
     var meta = sess.data && sess.data.session && sess.data.session.user && sess.data.session.user.app_metadata;
     isGestor = EMP ? EMP.papel === 'gestor' : (!!meta && meta.role === 'gestor');
     renderEmpresa(); mostraBtnEquipe(); detectaAdminPlataforma().then(function(){ if (location.hash === '#/' + ROTAS.adm) { currentView = null; route(); } });
-    $('hfDelWrap').classList.toggle('hidden', !isGestor);
+    $('hfDelWrap').classList.toggle('hidden', !isGestor); atualizaApelidos();
     refreshAuditBtn();
     atualizaBtnAvisos(); iniciarAvisos(); atualizaOffline(); enviaFila(); ativaPush();
     computeAndRender();
@@ -943,7 +950,7 @@
     r.data.forEach(function(row){
       var it = document.createElement('div'); it.className = 'hist-item'; it.setAttribute('role', 'button'); it.tabIndex = 0;
       it.innerHTML = '<div class="hist-main"><div class="hist-empresa">' + escapeHtml(row.empresa || 'Sem nome') + '</div><div class="hist-meta">' +
-        escapeHtml([row.vendedor, row.status, row.cnpj ? formataCnpj(row.cnpj) : ''].filter(Boolean).join(' · ')) + '</div></div><div class="hist-right"><span class="hist-pill" style="background:var(--bad); color:#fff;">Mesclar</span></div>';
+        escapeHtml([vn(row.vendedor), row.status, row.cnpj ? formataCnpj(row.cnpj) : ''].filter(Boolean).join(' · ')) + '</div></div><div class="hist-right"><span class="hist-pill" style="background:var(--bad); color:#fff;">Mesclar</span></div>';
       var go = function(){ mesclar(row); };
       it.addEventListener('click', go); it.addEventListener('keydown', function(e){ if (e.key === 'Enter') go(); });
       box.appendChild(it);
@@ -1085,7 +1092,7 @@
     r.data.forEach(function(row){
       var it = document.createElement('div'); it.className = 'hist-item'; it.setAttribute('role', 'option'); it.tabIndex = 0;
       it.innerHTML = '<div class="hist-main"><div class="hist-empresa">' + escapeHtml(row.empresa || 'Sem nome') + '</div><div class="hist-meta">' +
-        escapeHtml([row.contato, row.vendedor, row.cnpj ? formataCnpj(row.cnpj) : ''].filter(Boolean).join(' · ')) + '</div></div>' +
+        escapeHtml([row.contato, vn(row.vendedor), row.cnpj ? formataCnpj(row.cnpj) : ''].filter(Boolean).join(' · ')) + '</div></div>' +
         '<div class="hist-right"><span class="hist-pill" style="background:var(--surface-2); color:var(--text-dim);">' + escapeHtml(row.etapa || row.status || 'Rascunho') + '</span></div>';
       var go = function(){ gsFecha(); $('gsearchInput').value = ''; openLead(row); };
       it.addEventListener('click', go); it.addEventListener('keydown', function(e){ if (e.key === 'Enter') go(); });
@@ -1140,7 +1147,7 @@
       item.setAttribute('role', 'button');
       item.tabIndex = 0;
       var cls = ['A','B','C','I'].indexOf(row.classificacao) !== -1 ? row.classificacao : 'C';
-      var vendedorTxt = row.vendedor ? (' · ' + row.vendedor) : '';
+      var vendedorTxt = row.vendedor ? (' · ' + vn(row.vendedor)) : '';
       var proximoTxt = row.proxima_contato ? (' · próx. contato: ' + fmtDay(row.proxima_contato)) : '';
       item.innerHTML =
         '<div class="hist-main">' +
@@ -1534,11 +1541,11 @@
     try { renderDashGestor(rows, {}); } catch (e) { console.error(e); }
     if (isGestor) {
       renderBars($('dashVend'), Object.keys(vend).sort(function(a, b){ return vend[b] - vend[a]; })
-        .map(function(k){ return { label:k, titulo:'Vendedor: ' + k, value:vend[k], pred:function(r){ return (r.vendedor || '—') === k; } }; }));
+        .map(function(k){ return { label:vn(k), titulo:'Vendedor: ' + vn(k), value:vend[k], pred:function(r){ return (r.vendedor || '—') === k; } }; }));
       var vendWin = Object.keys(vendFechadas).filter(function(v){ return vendFechadas[v].total > 0; })
         .map(function(v){ return { v:v, pct:Math.round(vendFechadas[v].ganhas / vendFechadas[v].total * 100), n:vendFechadas[v].total }; })
         .sort(function(a, b){ return b.pct - a.pct; });
-      renderBars($('dashVendWin'), vendWin.map(function(x){ return { label:x.v + ' (' + x.n + ' fechadas)', titulo:'Fechadas · ' + x.v, value:x.pct, cls:'A', pred:function(r){ return dgFech(r) && (r.vendedor || '—') === x.v; } }; }));
+      renderBars($('dashVendWin'), vendWin.map(function(x){ return { label:vn(x.v) + ' (' + x.n + ' fechadas)', titulo:'Fechadas · ' + vn(x.v), value:x.pct, cls:'A', pred:function(r){ return dgFech(r) && (r.vendedor || '—') === x.v; } }; }));
       if (!vendWin.length) $('dashVendWin').textContent = 'Sem fichas fechadas no período.';
     }
   }
@@ -1570,7 +1577,7 @@
       var item = document.createElement('div'); item.className = 'hist-item'; item.style.cursor = 'pointer';
       item.innerHTML = '<div class="hist-main"><div class="hist-empresa">' + escapeHtml(row.empresa || 'Sem nome') + '</div>' +
         '<div class="hist-meta atrasado">' + x.diasParado + ' dias sem atualização (limite ' + x.limiteDias + 'd' + (x.porte ? ', porte ' + x.porte : '') + ') · ' + escapeHtml(row.status || 'Rascunho') +
-        (row.vendedor ? ' · ' + escapeHtml(row.vendedor) : '') + escapeHtml(sugestao) + '</div></div>';
+        (row.vendedor ? ' · ' + escapeHtml(vn(row.vendedor)) : '') + escapeHtml(sugestao) + '</div></div>';
       item.addEventListener('click', function(){ openLead(row); });
       cont.appendChild(item);
     });
@@ -1720,7 +1727,7 @@
     if (!lista.length) box.textContent = 'Nenhuma ficha.';
     lista.slice(0, 200).forEach(function(r){
       var d = document.createElement('div'); d.className = 'qld-it'; d.tabIndex = 0;
-      d.innerHTML = '<div class="qld-h"><b>' + escapeHtml(r.empresa || 'Sem nome') + '</b><span>' + escapeHtml(r.vendedor || '') + ' · ' + escapeHtml(r.status || 'Rascunho') + (r.etapa ? ' · ' + escapeHtml(r.etapa) : '') + (r.classificacao ? ' · ' + escapeHtml(r.classificacao) : '') + '</span></div>' +
+      d.innerHTML = '<div class="qld-h"><b>' + escapeHtml(r.empresa || 'Sem nome') + '</b><span>' + escapeHtml(vn(r.vendedor) || '') + ' · ' + escapeHtml(r.status || 'Rascunho') + (r.etapa ? ' · ' + escapeHtml(r.etapa) : '') + (r.classificacao ? ' · ' + escapeHtml(r.classificacao) : '') + '</span></div>' +
         '<div class="qld-ac">' + (r.contato ? escapeHtml(r.contato) + ' · ' : '') + (r.proxima_contato ? 'próx. contato ' + escapeHtml(r.proxima_contato) : 'sem próximo contato') + (dgVal(r) ? ' · ' + brl(dgVal(r)) : '') + '</div>';
       var abre = async function(){
         var f = await sb.from('leads').select('*').eq('id', r.id).maybeSingle();
@@ -1817,9 +1824,9 @@
             function(r){ return dgAberta(r) && (r.vendedor || '—') === v && r.proxima_contato && new Date(r.proxima_contato + 'T00:00:00') < hoje; },
             function(r){ return dgAberta(r) && (r.vendedor || '—') === v && (Date.now() - new Date(r.updated_at || r.created_at)) / 86400000 > 14; }];
           var nomes = ['', 'abertas', 'sem próximo contato', 'follow-up atrasado', 'paradas há +14 dias'];
-          [v, o.n, o.sem, o.atr, o.par, brl(o.val)].forEach(function(c, idx){
+          [vn(v), o.n, o.sem, o.atr, o.par, brl(o.val)].forEach(function(c, idx){
             var td = document.createElement('td'); td.textContent = c; if ((idx === 2 || idx === 3 || idx === 4) && c > 0) td.style.color = 'var(--bad)';
-            if (preds[idx] && c > 0) { td.classList.add('clk'); td.title = 'Ver as fichas'; td.addEventListener('click', function(){ dashDrill(v + ' · ' + nomes[idx], preds[idx]); }); }
+            if (preds[idx] && c > 0) { td.classList.add('clk'); td.title = 'Ver as fichas'; td.addEventListener('click', function(){ dashDrill(vn(v) + ' · ' + nomes[idx], preds[idx]); }); }
             tr.appendChild(td);
           });
           tb.appendChild(tr);
@@ -2231,13 +2238,13 @@
     if (!lista.length) { wrap.innerHTML = '<p class="side-note">Sem fichas no período.</p>'; return; }
     var t = '<table class="tbl"><thead><tr><th>#</th><th>Vendedor</th><th>Fichas</th><th>Em aberto</th><th>Valor em aberto</th><th>Ganhas</th><th>Valor ganho</th><th>Taxa de ganho</th><th>Ciclo médio</th></tr></thead><tbody>';
     lista.forEach(function(o, i){
-      t += '<tr><td data-l="#">' + (i + 1) + '</td><td data-l="Vendedor"><b>' + escapeHtml(o.nome) + '</b></td><td data-l="Fichas">' + o.n + '</td><td data-l="Em aberto">' + o.abertas +
+      t += '<tr><td data-l="#">' + (i + 1) + '</td><td data-l="Vendedor"><b>' + escapeHtml(vn(o.nome)) + '</b></td><td data-l="Fichas">' + o.n + '</td><td data-l="Em aberto">' + o.abertas +
         '</td><td data-l="Valor em aberto">' + escapeHtml(brl(o.valorAberto)) + '</td><td data-l="Ganhas">' + o.ganhas + '</td><td data-l="Valor ganho">' + escapeHtml(brl(o.valorGanho)) +
         '</td><td data-l="Taxa de ganho">' + (o.taxa == null ? '—' : o.taxa + '%') + '</td><td data-l="Ciclo médio">' + (o.ciclo == null ? '—' : o.ciclo + ' d') + '</td></tr>';
     });
     wrap.innerHTML = t + '</tbody></table>';
     comRankRows = rows;
-    wrap.querySelectorAll('tbody tr').forEach(function(tr, i){ var o = lista[i]; tr.classList.add('clk'); tr.title = 'Ver as fichas de ' + o.nome; tr.addEventListener('click', function(){ dashDrill('Fichas de ' + o.nome, function(l){ return (l.vendedor || '—') === o.nome; }, comRankRows); }); });
+    wrap.querySelectorAll('tbody tr').forEach(function(tr, i){ var o = lista[i]; tr.classList.add('clk'); tr.title = 'Ver as fichas de ' + vn(o.nome); tr.addEventListener('click', function(){ dashDrill('Fichas de ' + vn(o.nome), function(l){ return (l.vendedor || '—') === o.nome; }, comRankRows); }); });
   }
   async function loadCom(){
     var st = $('comStatus'); st.textContent = 'Carregando...';
@@ -2251,7 +2258,7 @@
       var vs = $('com-vendedor'), cur = vs.value;
       var nomes = Array.from(new Set(all.map(function(r){ return r.vendedor; }).filter(Boolean))).sort();
       vs.innerHTML = '<option value="">Todos</option>';
-      nomes.forEach(function(n){ var o = document.createElement('option'); o.value = n; o.textContent = n; vs.appendChild(o); });
+      nomes.forEach(function(n){ var o = document.createElement('option'); o.value = n; o.textContent = vn(n); vs.appendChild(o); });
       vs.value = nomes.indexOf(cur) >= 0 ? cur : '';
     }
     $('comVendWrap').classList.toggle('hidden', !isGestor);
@@ -2309,7 +2316,7 @@
       tb.appendChild(g);
       items.forEach(function(r){
         var tr = document.createElement('tr'); tr.className = 'row-click'; tr.tabIndex = 0;
-        tr.innerHTML = '<td data-l="Empresa">' + escapeHtml(r.empresa || 'Sem nome') + '</td><td data-l="Vendedor">' + escapeHtml(r.vendedor || '—') + '</td><td data-l="Próximo passo">' +
+        tr.innerHTML = '<td data-l="Empresa">' + escapeHtml(r.empresa || 'Sem nome') + '</td><td data-l="Vendedor">' + escapeHtml(vn(r.vendedor) || '—') + '</td><td data-l="Próximo passo">' +
           escapeHtml(r.proximo_passo || '—') + '</td><td data-l="Próx. contato">' + escapeHtml(r.proxima_contato ? fmtDay(r.proxima_contato) : '—') + '</td><td data-l="Valor">' + escapeHtml(r.valor_oportunidade ? brl(r.valor_oportunidade) : '—') + '</td><td data-l="Na etapa">' + (r.etapa ? escapeHtml((diasEtapa(r) >= 14 ? '⚠ ' : '') + diasEtapa(r) + ' d') : '—') + '</td>';
         tr.addEventListener('click', function(){ openLead(r); });
         tr.addEventListener('keydown', function(e){ if (e.key === 'Enter') openLead(r); });
@@ -2377,7 +2384,7 @@
         card.innerHTML =
           '<div class="kc-empresa">' + escapeHtml(row.empresa || 'Sem nome') + '</div>' +
           '<div class="kc-meta' + (atrasado ? ' atrasado' : '') + '">' +
-          escapeHtml(row.proxima_contato ? (atrasado ? 'Atrasado: ' : 'Contato: ') + fmtDay(row.proxima_contato) : (row.vendedor || '')) +
+          escapeHtml(row.proxima_contato ? (atrasado ? 'Atrasado: ' : 'Contato: ') + fmtDay(row.proxima_contato) : (vn(row.vendedor) || '')) +
           '</div>';
         card.addEventListener('click', function(){ openLead(row); });
         colEl.appendChild(card);
@@ -2702,7 +2709,7 @@
     (r.data || []).forEach(function(row){
       var it = document.createElement('div'); it.className = 'hist-item'; it.setAttribute('role', 'option'); it.tabIndex = 0;
       it.innerHTML = '<div class="hist-main"><div class="hist-empresa">' + escapeHtml(row.empresa || 'Sem nome') + '</div><div class="hist-meta">' +
-        escapeHtml([row.cnpj ? formataCnpj(row.cnpj) : 'sem CNPJ', row.contato, row.vendedor].filter(Boolean).join(' · ')) + '</div></div>' +
+        escapeHtml([row.cnpj ? formataCnpj(row.cnpj) : 'sem CNPJ', row.contato, vn(row.vendedor)].filter(Boolean).join(' · ')) + '</div></div>' +
         '<div class="hist-right"><span class="hist-pill" style="background:var(--surface-2); color:var(--text-dim);">' + escapeHtml(row.etapa || row.status || 'Rascunho') + '</span></div>';
       var go = function(){ cbFecha(); $('cbInput').value = ''; openLead(row); };
       it.addEventListener('click', go); it.addEventListener('keydown', function(e){ if (e.key === 'Enter') go(); });
@@ -2747,7 +2754,7 @@
     var v = await carregaVendedores();
     if (!v) { sel.innerHTML = '<option value="">—</option>'; $('reatribMsg').textContent = 'Não foi possível listar os vendedores. Rode migration_reatribuicao.sql no Supabase.'; return; }
     sel.innerHTML = '<option value="">Escolha o vendedor…</option>';
-    v.forEach(function(u){ var o = document.createElement('option'); o.value = u.id; o.textContent = (u.nome || u.email) + ' · ' + u.email; sel.appendChild(o); });
+    v.forEach(function(u){ var o = document.createElement('option'); o.value = u.id; o.textContent = (u.apelido || u.nome || u.email) + ' · ' + u.email; sel.appendChild(o); });
   }
   $('reatribClose').addEventListener('click', function(){ hideModal($('reatribModal')); });
   $('reatribCancel').addEventListener('click', function(){ hideModal($('reatribModal')); });
@@ -3118,7 +3125,7 @@
     novo = novo.replace(/\s+/g, ' ').trim().slice(0, 40);
     var r = await sb.auth.updateUser({ data: { apelido: novo } });
     if (r.error) { window.alert('Não foi possível salvar o nome agora.'); return; }
-    apelido = novo; mostraNomeApp();
+    apelido = novo; mostraNomeApp(); atualizaApelidos();
   });
   // ---------- Painel de administração da plataforma (empresas, planos, contrato, acessos) ----------
   var isPlataformaAdmin = false, admEmpresaId = null, admLista = [];
@@ -3668,7 +3675,7 @@
     var rows = res.data || [], filtro = $('qld-filtro').value, vendF = $('qld-vendedor').value;
     var vends = {}; rows.forEach(function(r){ vends[r.vendedor || '—'] = 1; });
     var selV = $('qld-vendedor'); if (selV.options.length <= 1 || selV.dataset.n !== String(Object.keys(vends).length)) {
-      selV.innerHTML = '<option value="">Todos os vendedores</option>' + Object.keys(vends).sort().map(function(v){ return '<option>' + escapeHtml(v) + '</option>'; }).join('');
+      selV.innerHTML = '<option value="">Todos os vendedores</option>' + Object.keys(vends).sort().map(function(v){ return '<option value="' + escapeHtml(v) + '">' + escapeHtml(vn(v)) + '</option>'; }).join('');
       selV.value = vendF; selV.dataset.n = String(Object.keys(vends).length);
     }
     if (vendF) rows = rows.filter(function(r){ return (r.vendedor || '—') === vendF; });
@@ -3700,7 +3707,7 @@
     itens.slice(0, 150).forEach(function(i){
       var d = document.createElement('div'); d.className = 'qld-it'; d.tabIndex = 0; d.dataset.id = i.r.id;
       var prim = i.falhas[0];
-      d.innerHTML = '<div class="qld-h"><b>' + escapeHtml(i.r.empresa || 'Sem nome') + '</b><span>' + escapeHtml(i.r.vendedor || '') + ' · ' + escapeHtml(i.r.status || 'Rascunho') + ' · completude ' + i.comp + '%</span></div>' +
+      d.innerHTML = '<div class="qld-h"><b>' + escapeHtml(i.r.empresa || 'Sem nome') + '</b><span>' + escapeHtml(vn(i.r.vendedor) || '') + ' · ' + escapeHtml(i.r.status || 'Rascunho') + ' · completude ' + i.comp + '%</span></div>' +
         '<div class="qld-ch">' + i.falhas.map(function(g){ return '<span class="qld-c s' + g.sev + '" title="' + escapeHtml(g.acao) + '">' + escapeHtml(g.nome) + (g.lead ? ' · validar com o lead' : '') + '</span>'; }).join('') + '</div>' +
         '<div class="qld-ac">O que fazer: ' + escapeHtml(prim.acao) + '</div>';
       box.appendChild(d);

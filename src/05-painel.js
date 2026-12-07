@@ -182,11 +182,11 @@
     try { renderDashGestor(rows, {}); } catch (e) { console.error(e); }
     if (isGestor) {
       renderBars($('dashVend'), Object.keys(vend).sort(function(a, b){ return vend[b] - vend[a]; })
-        .map(function(k){ return { label:k, titulo:'Vendedor: ' + k, value:vend[k], pred:function(r){ return (r.vendedor || '—') === k; } }; }));
+        .map(function(k){ return { label:vn(k), titulo:'Vendedor: ' + vn(k), value:vend[k], pred:function(r){ return (r.vendedor || '—') === k; } }; }));
       var vendWin = Object.keys(vendFechadas).filter(function(v){ return vendFechadas[v].total > 0; })
         .map(function(v){ return { v:v, pct:Math.round(vendFechadas[v].ganhas / vendFechadas[v].total * 100), n:vendFechadas[v].total }; })
         .sort(function(a, b){ return b.pct - a.pct; });
-      renderBars($('dashVendWin'), vendWin.map(function(x){ return { label:x.v + ' (' + x.n + ' fechadas)', titulo:'Fechadas · ' + x.v, value:x.pct, cls:'A', pred:function(r){ return dgFech(r) && (r.vendedor || '—') === x.v; } }; }));
+      renderBars($('dashVendWin'), vendWin.map(function(x){ return { label:vn(x.v) + ' (' + x.n + ' fechadas)', titulo:'Fechadas · ' + vn(x.v), value:x.pct, cls:'A', pred:function(r){ return dgFech(r) && (r.vendedor || '—') === x.v; } }; }));
       if (!vendWin.length) $('dashVendWin').textContent = 'Sem fichas fechadas no período.';
     }
   }
@@ -218,7 +218,7 @@
       var item = document.createElement('div'); item.className = 'hist-item'; item.style.cursor = 'pointer';
       item.innerHTML = '<div class="hist-main"><div class="hist-empresa">' + escapeHtml(row.empresa || 'Sem nome') + '</div>' +
         '<div class="hist-meta atrasado">' + x.diasParado + ' dias sem atualização (limite ' + x.limiteDias + 'd' + (x.porte ? ', porte ' + x.porte : '') + ') · ' + escapeHtml(row.status || 'Rascunho') +
-        (row.vendedor ? ' · ' + escapeHtml(row.vendedor) : '') + escapeHtml(sugestao) + '</div></div>';
+        (row.vendedor ? ' · ' + escapeHtml(vn(row.vendedor)) : '') + escapeHtml(sugestao) + '</div></div>';
       item.addEventListener('click', function(){ openLead(row); });
       cont.appendChild(item);
     });

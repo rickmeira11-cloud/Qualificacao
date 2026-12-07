@@ -43,7 +43,7 @@
     var rows = res.data || [], filtro = $('qld-filtro').value, vendF = $('qld-vendedor').value;
     var vends = {}; rows.forEach(function(r){ vends[r.vendedor || '—'] = 1; });
     var selV = $('qld-vendedor'); if (selV.options.length <= 1 || selV.dataset.n !== String(Object.keys(vends).length)) {
-      selV.innerHTML = '<option value="">Todos os vendedores</option>' + Object.keys(vends).sort().map(function(v){ return '<option>' + escapeHtml(v) + '</option>'; }).join('');
+      selV.innerHTML = '<option value="">Todos os vendedores</option>' + Object.keys(vends).sort().map(function(v){ return '<option value="' + escapeHtml(v) + '">' + escapeHtml(vn(v)) + '</option>'; }).join('');
       selV.value = vendF; selV.dataset.n = String(Object.keys(vends).length);
     }
     if (vendF) rows = rows.filter(function(r){ return (r.vendedor || '—') === vendF; });
@@ -75,7 +75,7 @@
     itens.slice(0, 150).forEach(function(i){
       var d = document.createElement('div'); d.className = 'qld-it'; d.tabIndex = 0; d.dataset.id = i.r.id;
       var prim = i.falhas[0];
-      d.innerHTML = '<div class="qld-h"><b>' + escapeHtml(i.r.empresa || 'Sem nome') + '</b><span>' + escapeHtml(i.r.vendedor || '') + ' · ' + escapeHtml(i.r.status || 'Rascunho') + ' · completude ' + i.comp + '%</span></div>' +
+      d.innerHTML = '<div class="qld-h"><b>' + escapeHtml(i.r.empresa || 'Sem nome') + '</b><span>' + escapeHtml(vn(i.r.vendedor) || '') + ' · ' + escapeHtml(i.r.status || 'Rascunho') + ' · completude ' + i.comp + '%</span></div>' +
         '<div class="qld-ch">' + i.falhas.map(function(g){ return '<span class="qld-c s' + g.sev + '" title="' + escapeHtml(g.acao) + '">' + escapeHtml(g.nome) + (g.lead ? ' · validar com o lead' : '') + '</span>'; }).join('') + '</div>' +
         '<div class="qld-ac">O que fazer: ' + escapeHtml(prim.acao) + '</div>';
       box.appendChild(d);

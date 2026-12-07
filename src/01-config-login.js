@@ -46,6 +46,13 @@
 
   // Apelido (nome exibido no app); o login continua sendo o e-mail. Fica em user_metadata do Supabase Auth.
   var apelido = '';
+  // Apelidos (só exibição): nome interno do vendedor -> apelido. O dado gravado continua o mesmo.
+  var VEND_APEL = {};
+  function vn(v){ return (v && VEND_APEL[v]) || v; }
+  function atualizaApelidos(){
+    var meu = firstNameFromEmail(currentLoginEmail); if (apelido) VEND_APEL[meu] = apelido; else delete VEND_APEL[meu];
+    if (isGestor) sb.rpc('listar_vendedores').then(function(r){ if (r.error) return; (r.data || []).forEach(function(x){ if (x.apelido && x.nome) VEND_APEL[x.nome] = x.apelido; }); });
+  }
   function nomeApp(){ return apelido || firstNameFromEmail(currentLoginEmail); }
   function mostraNomeApp(){
     $('userMenuBtn').querySelector('span').textContent = (apelido || currentUserEmail || 'Usuário') + ' ▾';
@@ -95,7 +102,7 @@
     var meta = sess.data && sess.data.session && sess.data.session.user && sess.data.session.user.app_metadata;
     isGestor = EMP ? EMP.papel === 'gestor' : (!!meta && meta.role === 'gestor');
     renderEmpresa(); mostraBtnEquipe(); detectaAdminPlataforma().then(function(){ if (location.hash === '#/' + ROTAS.adm) { currentView = null; route(); } });
-    $('hfDelWrap').classList.toggle('hidden', !isGestor);
+    $('hfDelWrap').classList.toggle('hidden', !isGestor); atualizaApelidos();
     refreshAuditBtn();
     atualizaBtnAvisos(); iniciarAvisos(); atualizaOffline(); enviaFila(); ativaPush();
     computeAndRender();
