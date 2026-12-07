@@ -35,7 +35,7 @@
     QLD_REGRAS.forEach(function(g){ if (qldAplica(g, r) && g.falha(r)) lista.push(g); });
     return lista;
   }
-  var qldLinhas = {};
+  var qldLinhas = {}, qldCsv = [];
   async function loadQualidade(){
     var st = $('qldStatus'); st.textContent = 'Analisando fichas…';
     var res = await sb.from('leads').select('*').is('deleted_at', null).order('updated_at', { ascending: false }).limit(2000);
@@ -62,6 +62,7 @@
     if (filtro === 'crit') itens = itens.filter(function(i){ return i.falhas.some(function(g){ return g.sev === 1; }); });
     if (filtro === 'lead') itens = itens.filter(function(i){ return i.falhas.some(function(g){ return g.lead; }); });
     itens.sort(function(a, b){ return b.score - a.score; });
+    qldCsv = itens;
     st.textContent = '';
     var kp = $('qldKpis'); kp.innerHTML = '';
     kp.appendChild(kpi(analisadas, 'fichas analisadas'));
@@ -90,6 +91,26 @@
   $('qldLista').addEventListener('click', function(e){
     var it = e.target.closest('.qld-it'); if (it && qldLinhas[it.dataset.id]) openLead(qldLinhas[it.dataset.id]);
   });
+  $('qldCsvBtn').addEventListener('click', function(){
+    var l = [['Empresa', 'Vendedor', 'Status', 'Completude (%)', 'Pendências', 'Validar com o lead', 'O que fazer']];
+    qldCsv.forEach(function(i){ l.push([i.r.empresa, vn(i.r.vendedor), i.r.status, i.comp, i.falhas.map(function(g){ return QLD_SEV[g.sev] + ': ' + g.nome; }).join(' | '), i.falhas.filter(function(g){ return g.lead; }).map(function(g){ return g.nome; }).join(' | '), i.falhas[0].acao]); });
+    baixaCsv('qualidade-dados', l);
+  });
   $('qld-filtro').addEventListener('change', loadQualidade);
   $('qld-vendedor').addEventListener('change', loadQualidade);
   function showQldView(){ showView('qld'); $('qld-vendedor').parentNode.classList.toggle('hidden', !isGestor); loadQualidade(); }
+
+  // Completude da ficha em edição (mesmos critérios da aba Qualidade)
+  function renderCompletude(r){
+    var chip = $('qldChip'); if (!chip || !QLD_REGRAS) return;
+    var row = { status: $('f-status').value || 'Rascunho', classificacao: r.cls, dores: getDores(), created_at: new Date().toISOString() };
+    Object.keys(fieldToColumn).forEach(function(id){ var e = $(id); if (e) row[fieldToColumn[id]] = e.value; });
+    var aplic = QLD_REGRAS.filter(function(g){ return qldAplica(g, row); });
+    if (!aplic.length) { chip.textContent = ''; return; }
+    var falhas = aplic.filter(function(g){ return g.falha(row); });
+    var peso = function(a){ return a.reduce(function(t, g){ return t + (4 - g.sev); }, 0); };
+    var pct = Math.round((1 - peso(falhas) / peso(aplic)) * 100);
+    var crit = falhas.filter(function(g){ return g.sev === 1; });
+    chip.textContent = 'Completude da ficha: ' + pct + '%' + (falhas.length ? ' · falta: ' + falhas.slice(0, 4).map(function(g){ return g.nome.toLowerCase(); }).join('; ') + (falhas.length > 4 ? ' (+' + (falhas.length - 4) + ')' : '') : ' · ficha completa');
+    chip.style.color = crit.length ? 'var(--bad, #b3361f)' : '';
+  }

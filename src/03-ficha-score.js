@@ -41,6 +41,7 @@
     var chip = $('stepScore');
     if (chip) { chip.textContent = total + '/40 · ' + (r.cls === 'I' ? 'incompleta' : r.cls); chip.className = 'step-score ' + r.cls; }
     if (typeof renderIcp === 'function') renderIcp(r);
+    if (typeof renderCompletude === 'function') renderCompletude(r);
     return r;
   }
 

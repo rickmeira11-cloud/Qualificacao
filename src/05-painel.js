@@ -62,6 +62,7 @@
   }
 
   var dashRows = [];
+  $('dashPrintBtn').addEventListener('click', function(){ window.print(); });
   async function loadDash(){
     var seq = ++dashSeq;
     var dias = $('dash-periodo').value;

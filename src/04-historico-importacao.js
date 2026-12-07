@@ -435,6 +435,11 @@
 
   function onLeadsChanged(){ scheduleHistoryReload(); loadAgenda(); if (currentView === 'hoje') loadHoje(); else if (currentView === 'com') loadCom(); }
 
+  function baixaCsv(nome, linhas){
+    var blob = new Blob(['﻿' + linhas.map(function(l){ return l.map(csvCell).join(';'); }).join('\r\n')], { type:'text/csv;charset=utf-8' });
+    var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = nome + '-' + new Date().toISOString().slice(0,10) + '.csv';
+    document.body.appendChild(a); a.click(); a.remove(); setTimeout(function(){ URL.revokeObjectURL(a.href); }, 1000);
+  }
   function csvCell(v){
     if (typeof v === 'number') return String(v);
     var t = String(v == null ? '' : v);
@@ -461,8 +466,9 @@
       var colunas = [
         ['Criada em', function(r){ return fmtDateTime(r.created_at); }],
         ['Canal de origem', function(r){ return r.canal; }],
-        ['Vendedor', function(r){ return r.vendedor; }],
+        ['Vendedor', function(r){ return vn(r.vendedor); }],
         ['Empresa', function(r){ return r.empresa; }],
+        ['CNPJ', function(r){ return r.cnpj ? formataCnpj(r.cnpj) : ''; }],
         ['Contato', function(r){ return r.contato; }],
         ['E-mail do contato', function(r){ return r.contato_email; }],
         ['Telefone do contato', function(r){ return r.contato_telefone; }],
@@ -498,6 +504,9 @@
         ['Concorrente', function(r){ return r.concorrente; }],
         ['Observações comerciais', function(r){ return r.obs; }],
         ['Risco de sucessão/família', function(r){ return r.obs_sucessao; }],
+        ['Dores (dor / impacto / prioridade)', function(r){ return Array.isArray(r.dores) ? r.dores.map(function(x){ return x.dor + ' / ' + (x.impacto || '-') + ' / ' + (x.prioridade || '-'); }).join(' | ') : ''; }],
+        ['Tags', function(r){ return r.tags; }],
+        ['Links', function(r){ return r.links; }],
         ['Respostas do roteiro', function(r){ return flattenRoteiro(r.roteiro_respostas); }]
       ];
       var nomesCrit = { perfil:'Perfil', complexidade:'Complexidade', dor:'Dor', momento:'Momento', decisor:'Decisor', investimento:'Investimento', maturidade:'Maturidade', porte:'Porte' };

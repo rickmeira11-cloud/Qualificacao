@@ -91,7 +91,7 @@
     location.reload();
   });
 
-  async function showApp(){
+  async function showApp(opts){
     if (!(await resolveEmpresa())) return;
     $('loginScreen').classList.add('hidden'); carregaListas();
     $('appScreen').classList.remove('hidden');
@@ -107,7 +107,9 @@
     atualizaBtnAvisos(); iniciarAvisos(); atualizaOffline(); enviaFila(); ativaPush();
     computeAndRender();
     // Início do sistema = Dashboard (ao entrar e ao atualizar a página).
-    try { history.replaceState(null, '', '#/' + ROTAS.hoje); } catch (e) { location.hash = '#/' + ROTAS.hoje; }
+    var alvoHash = (location.hash || '').replace(/^#\/?/, '');
+    var manter = opts && opts.manter && ['hoje','painel','comercial','qualidade','historico','equipe'].indexOf(alvoHash) >= 0;
+    if (!manter) { try { history.replaceState(null, '', '#/' + ROTAS.hoje); } catch (e) { location.hash = '#/' + ROTAS.hoje; } }
     route();
     subscribeHistory();
   }

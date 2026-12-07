@@ -148,6 +148,18 @@
       var d = document.createElement('div'); d.className = 'kpi';
       d.innerHTML = '<b>' + escapeHtml(String(k[0])) + '</b><span>' + escapeHtml(k[1]) + '</span>'; kEl.appendChild(d);
     });
+    var ETP = ['Primeiro contato','Diagnóstico','Demonstração','Negociação','Proposta enviada','Aguardando assinatura'];
+    var plano = abertas.map(function(r){
+      var p = 0, m = [], n = r.proxima_contato ? atras(r) : null;
+      if (n != null && n > 0) { p += 30 + Math.min(n, 10); m.push('atrasado ' + n + ' d'); } else if (n === 0) { p += 25; m.push('contato hoje'); }
+      if (r.classificacao === 'A') { p += 20; m.push('classe A'); } else if (r.classificacao === 'B') p += 8;
+      var ic = icpPontos(r); if (ic >= 3) { p += 12; m.push('perfil ideal'); } else p += ic * 3;
+      var v = Number(r.valor_oportunidade) || 0; if (v > 0) { p += Math.min(15, Math.round(v / 10000)); m.push(brl(v)); }
+      var e = ETP.indexOf(r.etapa); if (e >= 0) { p += e * 3; if (e >= 3) m.push(r.etapa); }
+      if (!r.proxima_contato) { p += 5; m.push('sem próximo contato'); }
+      r.__p = p; r.__m = m; return r;
+    }).sort(function(a, b){ return b.__p - a.__p; }).slice(0, 5);
+    comList($('hojePlano'), plano, function(r){ return { alerta: r.__m.some(function(x){ return /atrasado/.test(x); }), meta: r.__m.join(' · ') + (r.vendedor ? ' · ' + vn(r.vendedor) : ''), tag: r.etapa || r.status || 'Rascunho' }; }, 'Nenhuma ficha aberta.', true);
     comList($('hojeAgora'), agora, function(r){
       var n = atras(r);
       return { alerta: n > 0, meta: (n > 0 ? '⚠ Atrasado há ' + n + ' dia(s)' : 'Hoje') + (r.proximo_passo ? ' · ' + r.proximo_passo : '') + (r.vendedor ? ' · ' + r.vendedor : ''), tag: r.etapa || r.status || 'Rascunho' };

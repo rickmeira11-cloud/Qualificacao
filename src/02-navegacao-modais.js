@@ -375,7 +375,7 @@
       var email = data.session.user.email || '';
       currentUserEmail = email.split('@')[0];
       currentLoginEmail = email;
-      try { await showApp(); } finally { document.documentElement.classList.remove('boot'); }
+      try { await showApp({ manter: true }); } finally { document.documentElement.classList.remove('boot'); }
     } else document.documentElement.classList.remove('boot');
   }
   setTimeout(function(){ document.documentElement.classList.remove('boot'); }, 8000);

@@ -10,6 +10,12 @@
     ];
     return { itens: itens, ok: itens.filter(function(i){ return i.ok; }).length, vazios: itens.filter(function(i){ return i.vazio; }).length };
   }
+  function icpPontos(r){
+    var ok = 0; if (r.segmento && r.segmento !== 'Outro') ok++;
+    if (['R$20-50 milhões', 'Acima de R$50 milhões'].indexOf(r.faturamento_faixa) >= 0) ok++;
+    if (Number(r.num_usuarios) >= 10) ok++;
+    return ok;
+  }
   function renderIcp(r){
     var box = $('icpBox'); if (!box) return;
     var a = icpAvalia(), n = a.itens.length;

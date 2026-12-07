@@ -313,6 +313,7 @@
           <div class="action" id="actionText">Preencha a pontuação acima para ver a classificação e a próxima ação.</div>
         </div>
         <div id="icpBox" class="icp-box hidden" aria-live="polite"></div>
+        <p class="side-note" id="qldChip" aria-live="polite" style="margin-top:8px;"></p>
         <p class="side-note" id="cutNote" style="margin-top:8px;"></p>
       </div>
 
@@ -545,11 +546,14 @@
 </div>
 
   <div class="wrap hidden" id="dashTabsWrap">
+    <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;" class="dash-tabs-bar">
     <div class="dash-tabs" role="tablist" aria-label="Dashboard">
       <button type="button" class="dash-tab" role="tab" data-tab="hoje" id="tabHoje">Hoje</button>
       <button type="button" class="dash-tab" role="tab" data-tab="dash" id="tabDash">Visão Geral</button>
       <button type="button" class="dash-tab" role="tab" data-tab="com" id="tabCom">Comercial</button>
       <button type="button" class="dash-tab" role="tab" data-tab="qld" id="tabQld">Qualidade</button>
+    </div>
+    <button type="button" class="copy-btn" id="dashPrintBtn" title="Imprimir ou salvar esta tela em PDF">Imprimir / PDF</button>
     </div>
   </div>
 
@@ -605,6 +609,7 @@
     <p class="side-note" id="hojeStatus" aria-live="polite"></p>
     <div class="kpi-grid" id="hojeKpis"></div>
     <div class="card hidden" id="hojeSlaCard"><h2>SLA vencido por vendedor</h2><p class="side-note">Leads em aberto sem primeiro contato dentro do prazo ou com contato atrasado. Reatribua para quem pode agir.</p><div class="tbl-wrap" id="hojeSla"></div></div>
+    <div class="card"><h2>Prioridades do dia</h2><p class="side-note">As 5 fichas que mais merecem atenção agora: atraso, qualificação, perfil ideal, valor e etapa.</p><div id="hojePlano"></div></div>
     <div class="card"><h2>Contatos de hoje e atrasados</h2><p class="side-note">Registre o contato para anotar a conversa e agendar o próximo.</p><div id="hojeAgora"></div></div>
     <div class="card"><h2>Paradas na etapa</h2><p class="side-note">Fichas há mais tempo na etapa do que a média das que avançaram (sem histórico suficiente, usa 14 dias).</p><div id="hojeParadas"></div></div>
     <div class="grid2">
@@ -730,7 +735,7 @@
     <p class="side-note" id="qldStatus" aria-live="polite"></p>
     <div class="kpi-grid" id="qldKpis"></div>
     <div class="card"><h2>Pendências mais comuns</h2><p class="side-note">Quantas fichas têm cada inconsistência. Crítico = trava o processo; Importante = validar com o lead; Recomendado = melhora a análise.</p><div id="qldTop"></div></div>
-    <div class="card"><h2>Fichas com pendências</h2><p class="side-note">Ordenadas pela gravidade. Clique para abrir a ficha e corrigir.</p><div id="qldLista"></div></div>
+    <div class="card"><h2>Fichas com pendências</h2><div class="seg-btns"><button type="button" class="copy-btn" id="qldCsvBtn">Exportar CSV</button></div><p class="side-note">Ordenadas pela gravidade. Clique para abrir a ficha e corrigir.</p><div id="qldLista"></div></div>
     <div class="card"><h2>Critérios de validação</h2><details><summary>Ver regras, quando se aplicam e o que fazer</summary><div style="overflow-x:auto;margin-top:10px;" id="qldCriterios"></div></details></div>
   </div>
 
@@ -894,6 +899,7 @@
       <button class="modal-close" id="closeDrillBtn" type="button" aria-label="Fechar">&times;</button>
     </div>
     <p class="side-note" id="drillCount"></p>
+    <div class="seg-btns"><button type="button" class="copy-btn" id="drillCsvBtn">Exportar CSV</button></div>
     <div id="drillList" style="max-height:60vh; overflow:auto;"></div>
   </div>
 </div>

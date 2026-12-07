@@ -153,7 +153,8 @@
       refreshAuditBtn();
       isDirty = false;
       loadAgenda();
-      setSaveStatus('Ficha de "' + d['f-empresa'] + '" salva no histórico.');
+      var avisoQ = ($('qldChip') && /falta:/.test($('qldChip').textContent)) ? ' ' + $('qldChip').textContent : '';
+      setSaveStatus('Ficha de "' + d['f-empresa'] + '" salva no histórico.' + avisoQ);
       ok = true;
     }catch(e){
       console.error(e);

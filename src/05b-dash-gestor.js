@@ -2,8 +2,9 @@
   function dgAberta(r){ return r.status !== 'Ganha' && r.status !== 'Perdida' && r.status !== 'Descartada'; }
   function dgFech(r){ return r.status === 'Ganha' || r.status === 'Perdida'; }
   // Detalhamento: lista as fichas que compõem um número do dashboard.
+  var drillAtual = { titulo: '', lista: [] };
   function dashDrill(titulo, pred, fonte){
-    var lista = (fonte || dashRows).filter(pred);
+    var lista = (fonte || dashRows).filter(pred); drillAtual = { titulo: titulo, lista: lista };
     $('drillTitle').textContent = titulo; $('drillCount').textContent = lista.length + ' ficha(s)';
     var box = $('drillList'); box.innerHTML = '';
     if (!lista.length) box.textContent = 'Nenhuma ficha.';
@@ -21,6 +22,11 @@
     if (lista.length > 200) { var m = document.createElement('p'); m.className = 'side-note'; m.textContent = 'Mostrando 200 de ' + lista.length + '.'; box.appendChild(m); }
     showModal($('drillModal'));
   }
+  $('drillCsvBtn').addEventListener('click', function(){
+    var l = [['Empresa', 'Contato', 'Vendedor', 'Status', 'Etapa', 'Classificação', 'Próximo contato', 'Valor (R$)']];
+    drillAtual.lista.forEach(function(r){ l.push([r.empresa, r.contato, vn(r.vendedor), r.status, r.etapa, r.classificacao, r.proxima_contato, dgVal(r) || '']); });
+    baixaCsv('fichas', l);
+  });
   $('closeDrillBtn').addEventListener('click', function(){ hideModal($('drillModal')); });
   function dgVal(r){ return Number(r.valor_oportunidade) || 0; }
   function dgSemana(d){ var x = new Date(d); x.setHours(0,0,0,0); x.setDate(x.getDate() - ((x.getDay() + 6) % 7)); return x; }

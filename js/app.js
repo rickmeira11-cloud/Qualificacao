@@ -92,7 +92,7 @@
     location.reload();
   });
 
-  async function showApp(){
+  async function showApp(opts){
     if (!(await resolveEmpresa())) return;
     $('loginScreen').classList.add('hidden'); carregaListas();
     $('appScreen').classList.remove('hidden');
@@ -108,7 +108,9 @@
     atualizaBtnAvisos(); iniciarAvisos(); atualizaOffline(); enviaFila(); ativaPush();
     computeAndRender();
     // Início do sistema = Dashboard (ao entrar e ao atualizar a página).
-    try { history.replaceState(null, '', '#/' + ROTAS.hoje); } catch (e) { location.hash = '#/' + ROTAS.hoje; }
+    var alvoHash = (location.hash || '').replace(/^#\/?/, '');
+    var manter = opts && opts.manter && ['hoje','painel','comercial','qualidade','historico','equipe'].indexOf(alvoHash) >= 0;
+    if (!manter) { try { history.replaceState(null, '', '#/' + ROTAS.hoje); } catch (e) { location.hash = '#/' + ROTAS.hoje; } }
     route();
     subscribeHistory();
   }
@@ -490,7 +492,7 @@
       var email = data.session.user.email || '';
       currentUserEmail = email.split('@')[0];
       currentLoginEmail = email;
-      try { await showApp(); } finally { document.documentElement.classList.remove('boot'); }
+      try { await showApp({ manter: true }); } finally { document.documentElement.classList.remove('boot'); }
     } else document.documentElement.classList.remove('boot');
   }
   setTimeout(function(){ document.documentElement.classList.remove('boot'); }, 8000);
@@ -538,6 +540,7 @@
     var chip = $('stepScore');
     if (chip) { chip.textContent = total + '/40 · ' + (r.cls === 'I' ? 'incompleta' : r.cls); chip.className = 'step-score ' + r.cls; }
     if (typeof renderIcp === 'function') renderIcp(r);
+    if (typeof renderCompletude === 'function') renderCompletude(r);
     return r;
   }
 
@@ -1226,6 +1229,11 @@
 
   function onLeadsChanged(){ scheduleHistoryReload(); loadAgenda(); if (currentView === 'hoje') loadHoje(); else if (currentView === 'com') loadCom(); }
 
+  function baixaCsv(nome, linhas){
+    var blob = new Blob(['﻿' + linhas.map(function(l){ return l.map(csvCell).join(';'); }).join('\r\n')], { type:'text/csv;charset=utf-8' });
+    var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = nome + '-' + new Date().toISOString().slice(0,10) + '.csv';
+    document.body.appendChild(a); a.click(); a.remove(); setTimeout(function(){ URL.revokeObjectURL(a.href); }, 1000);
+  }
   function csvCell(v){
     if (typeof v === 'number') return String(v);
     var t = String(v == null ? '' : v);
@@ -1252,8 +1260,9 @@
       var colunas = [
         ['Criada em', function(r){ return fmtDateTime(r.created_at); }],
         ['Canal de origem', function(r){ return r.canal; }],
-        ['Vendedor', function(r){ return r.vendedor; }],
+        ['Vendedor', function(r){ return vn(r.vendedor); }],
         ['Empresa', function(r){ return r.empresa; }],
+        ['CNPJ', function(r){ return r.cnpj ? formataCnpj(r.cnpj) : ''; }],
         ['Contato', function(r){ return r.contato; }],
         ['E-mail do contato', function(r){ return r.contato_email; }],
         ['Telefone do contato', function(r){ return r.contato_telefone; }],
@@ -1289,6 +1298,9 @@
         ['Concorrente', function(r){ return r.concorrente; }],
         ['Observações comerciais', function(r){ return r.obs; }],
         ['Risco de sucessão/família', function(r){ return r.obs_sucessao; }],
+        ['Dores (dor / impacto / prioridade)', function(r){ return Array.isArray(r.dores) ? r.dores.map(function(x){ return x.dor + ' / ' + (x.impacto || '-') + ' / ' + (x.prioridade || '-'); }).join(' | ') : ''; }],
+        ['Tags', function(r){ return r.tags; }],
+        ['Links', function(r){ return r.links; }],
         ['Respostas do roteiro', function(r){ return flattenRoteiro(r.roteiro_respostas); }]
       ];
       var nomesCrit = { perfil:'Perfil', complexidade:'Complexidade', dor:'Dor', momento:'Momento', decisor:'Decisor', investimento:'Investimento', maturidade:'Maturidade', porte:'Porte' };
@@ -1421,6 +1433,7 @@
   }
 
   var dashRows = [];
+  $('dashPrintBtn').addEventListener('click', function(){ window.print(); });
   async function loadDash(){
     var seq = ++dashSeq;
     var dias = $('dash-periodo').value;
@@ -1720,8 +1733,9 @@
   function dgAberta(r){ return r.status !== 'Ganha' && r.status !== 'Perdida' && r.status !== 'Descartada'; }
   function dgFech(r){ return r.status === 'Ganha' || r.status === 'Perdida'; }
   // Detalhamento: lista as fichas que compõem um número do dashboard.
+  var drillAtual = { titulo: '', lista: [] };
   function dashDrill(titulo, pred, fonte){
-    var lista = (fonte || dashRows).filter(pred);
+    var lista = (fonte || dashRows).filter(pred); drillAtual = { titulo: titulo, lista: lista };
     $('drillTitle').textContent = titulo; $('drillCount').textContent = lista.length + ' ficha(s)';
     var box = $('drillList'); box.innerHTML = '';
     if (!lista.length) box.textContent = 'Nenhuma ficha.';
@@ -1739,6 +1753,11 @@
     if (lista.length > 200) { var m = document.createElement('p'); m.className = 'side-note'; m.textContent = 'Mostrando 200 de ' + lista.length + '.'; box.appendChild(m); }
     showModal($('drillModal'));
   }
+  $('drillCsvBtn').addEventListener('click', function(){
+    var l = [['Empresa', 'Contato', 'Vendedor', 'Status', 'Etapa', 'Classificação', 'Próximo contato', 'Valor (R$)']];
+    drillAtual.lista.forEach(function(r){ l.push([r.empresa, r.contato, vn(r.vendedor), r.status, r.etapa, r.classificacao, r.proxima_contato, dgVal(r) || '']); });
+    baixaCsv('fichas', l);
+  });
   $('closeDrillBtn').addEventListener('click', function(){ hideModal($('drillModal')); });
   function dgVal(r){ return Number(r.valor_oportunidade) || 0; }
   function dgSemana(d){ var x = new Date(d); x.setHours(0,0,0,0); x.setDate(x.getDate() - ((x.getDay() + 6) % 7)); return x; }
@@ -2100,6 +2119,18 @@
       var d = document.createElement('div'); d.className = 'kpi';
       d.innerHTML = '<b>' + escapeHtml(String(k[0])) + '</b><span>' + escapeHtml(k[1]) + '</span>'; kEl.appendChild(d);
     });
+    var ETP = ['Primeiro contato','Diagnóstico','Demonstração','Negociação','Proposta enviada','Aguardando assinatura'];
+    var plano = abertas.map(function(r){
+      var p = 0, m = [], n = r.proxima_contato ? atras(r) : null;
+      if (n != null && n > 0) { p += 30 + Math.min(n, 10); m.push('atrasado ' + n + ' d'); } else if (n === 0) { p += 25; m.push('contato hoje'); }
+      if (r.classificacao === 'A') { p += 20; m.push('classe A'); } else if (r.classificacao === 'B') p += 8;
+      var ic = icpPontos(r); if (ic >= 3) { p += 12; m.push('perfil ideal'); } else p += ic * 3;
+      var v = Number(r.valor_oportunidade) || 0; if (v > 0) { p += Math.min(15, Math.round(v / 10000)); m.push(brl(v)); }
+      var e = ETP.indexOf(r.etapa); if (e >= 0) { p += e * 3; if (e >= 3) m.push(r.etapa); }
+      if (!r.proxima_contato) { p += 5; m.push('sem próximo contato'); }
+      r.__p = p; r.__m = m; return r;
+    }).sort(function(a, b){ return b.__p - a.__p; }).slice(0, 5);
+    comList($('hojePlano'), plano, function(r){ return { alerta: r.__m.some(function(x){ return /atrasado/.test(x); }), meta: r.__m.join(' · ') + (r.vendedor ? ' · ' + vn(r.vendedor) : ''), tag: r.etapa || r.status || 'Rascunho' }; }, 'Nenhuma ficha aberta.', true);
     comList($('hojeAgora'), agora, function(r){
       var n = atras(r);
       return { alerta: n > 0, meta: (n > 0 ? '⚠ Atrasado há ' + n + ' dia(s)' : 'Hoje') + (r.proximo_passo ? ' · ' + r.proximo_passo : '') + (r.vendedor ? ' · ' + r.vendedor : ''), tag: r.etapa || r.status || 'Rascunho' };
@@ -2558,7 +2589,8 @@
       refreshAuditBtn();
       isDirty = false;
       loadAgenda();
-      setSaveStatus('Ficha de "' + d['f-empresa'] + '" salva no histórico.');
+      var avisoQ = ($('qldChip') && /falta:/.test($('qldChip').textContent)) ? ' ' + $('qldChip').textContent : '';
+      setSaveStatus('Ficha de "' + d['f-empresa'] + '" salva no histórico.' + avisoQ);
       ok = true;
     }catch(e){
       console.error(e);
@@ -3637,6 +3669,12 @@
     ];
     return { itens: itens, ok: itens.filter(function(i){ return i.ok; }).length, vazios: itens.filter(function(i){ return i.vazio; }).length };
   }
+  function icpPontos(r){
+    var ok = 0; if (r.segmento && r.segmento !== 'Outro') ok++;
+    if (['R$20-50 milhões', 'Acima de R$50 milhões'].indexOf(r.faturamento_faixa) >= 0) ok++;
+    if (Number(r.num_usuarios) >= 10) ok++;
+    return ok;
+  }
   function renderIcp(r){
     var box = $('icpBox'); if (!box) return;
     var a = icpAvalia(), n = a.itens.length;
@@ -3690,7 +3728,7 @@
     QLD_REGRAS.forEach(function(g){ if (qldAplica(g, r) && g.falha(r)) lista.push(g); });
     return lista;
   }
-  var qldLinhas = {};
+  var qldLinhas = {}, qldCsv = [];
   async function loadQualidade(){
     var st = $('qldStatus'); st.textContent = 'Analisando fichas…';
     var res = await sb.from('leads').select('*').is('deleted_at', null).order('updated_at', { ascending: false }).limit(2000);
@@ -3717,6 +3755,7 @@
     if (filtro === 'crit') itens = itens.filter(function(i){ return i.falhas.some(function(g){ return g.sev === 1; }); });
     if (filtro === 'lead') itens = itens.filter(function(i){ return i.falhas.some(function(g){ return g.lead; }); });
     itens.sort(function(a, b){ return b.score - a.score; });
+    qldCsv = itens;
     st.textContent = '';
     var kp = $('qldKpis'); kp.innerHTML = '';
     kp.appendChild(kpi(analisadas, 'fichas analisadas'));
@@ -3745,9 +3784,29 @@
   $('qldLista').addEventListener('click', function(e){
     var it = e.target.closest('.qld-it'); if (it && qldLinhas[it.dataset.id]) openLead(qldLinhas[it.dataset.id]);
   });
+  $('qldCsvBtn').addEventListener('click', function(){
+    var l = [['Empresa', 'Vendedor', 'Status', 'Completude (%)', 'Pendências', 'Validar com o lead', 'O que fazer']];
+    qldCsv.forEach(function(i){ l.push([i.r.empresa, vn(i.r.vendedor), i.r.status, i.comp, i.falhas.map(function(g){ return QLD_SEV[g.sev] + ': ' + g.nome; }).join(' | '), i.falhas.filter(function(g){ return g.lead; }).map(function(g){ return g.nome; }).join(' | '), i.falhas[0].acao]); });
+    baixaCsv('qualidade-dados', l);
+  });
   $('qld-filtro').addEventListener('change', loadQualidade);
   $('qld-vendedor').addEventListener('change', loadQualidade);
   function showQldView(){ showView('qld'); $('qld-vendedor').parentNode.classList.toggle('hidden', !isGestor); loadQualidade(); }
+
+  // Completude da ficha em edição (mesmos critérios da aba Qualidade)
+  function renderCompletude(r){
+    var chip = $('qldChip'); if (!chip || !QLD_REGRAS) return;
+    var row = { status: $('f-status').value || 'Rascunho', classificacao: r.cls, dores: getDores(), created_at: new Date().toISOString() };
+    Object.keys(fieldToColumn).forEach(function(id){ var e = $(id); if (e) row[fieldToColumn[id]] = e.value; });
+    var aplic = QLD_REGRAS.filter(function(g){ return qldAplica(g, row); });
+    if (!aplic.length) { chip.textContent = ''; return; }
+    var falhas = aplic.filter(function(g){ return g.falha(row); });
+    var peso = function(a){ return a.reduce(function(t, g){ return t + (4 - g.sev); }, 0); };
+    var pct = Math.round((1 - peso(falhas) / peso(aplic)) * 100);
+    var crit = falhas.filter(function(g){ return g.sev === 1; });
+    chip.textContent = 'Completude da ficha: ' + pct + '%' + (falhas.length ? ' · falta: ' + falhas.slice(0, 4).map(function(g){ return g.nome.toLowerCase(); }).join('; ') + (falhas.length > 4 ? ' (+' + (falhas.length - 4) + ')' : '') : ' · ficha completa');
+    chip.style.color = crit.length ? 'var(--bad, #b3361f)' : '';
+  }
   // ---------- DOR → IMPACTO → PRIORIDADE ----------
   var DORES; // lista de { dor, impacto, prioridade }
   function setDores(arr){ DORES = Array.isArray(arr) ? arr.map(function(x){ return { dor: x.dor || '', impacto: x.impacto || '', prioridade: x.prioridade || '' }; }) : []; renderDores(); }
