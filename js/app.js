@@ -271,7 +271,7 @@
   });
   function refreshAuditBtn(){
     $('auditBtn').classList.toggle('hidden', !currentEditId);
-    $('rdSyncBtn').classList.toggle('hidden', true); // RD CRM desativado por enquanto
+    $('rdSyncBtn').classList.toggle('hidden', !(currentEditId && isGestor));
     $('mergeBtn').classList.toggle('hidden', !currentEditId);
     loadAnexos();
   }
