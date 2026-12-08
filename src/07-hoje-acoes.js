@@ -225,7 +225,7 @@
     try { ult = localStorage.getItem(chave) || ''; } catch(e) {}
     if (ult === hoje + ':' + n) return;
     try { localStorage.setItem(chave, hoje + ':' + n); } catch(e) {}
-    new Notification('Follow-ups para hoje', { body: n + ' contato(s) vencido(s) ou para hoje. Abra a tela Hoje.', icon: 'icons/icon-192.png' });
+    new Notification('Follow-ups para hoje', { body: n + ' contato(s) vencido(s) ou para hoje. Abra a tela Hoje.', icon: 'icons/icon-192.png?v=2' });
   }
   function iniciarAvisos(){
     if (avisoTimer) clearInterval(avisoTimer);
