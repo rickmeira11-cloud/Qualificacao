@@ -713,7 +713,7 @@
 
   function renderTimeline(row, contatos){
     var eventos = [];
-    (contatos || []).forEach(function(c){ eventos.push({ ts:c.created_at, texto:'Contato: ' + c.texto }); });
+    (contatos || []).forEach(function(c){ eventos.push({ ts:c.created_at, texto:'Contato: ' + c.texto, contatoId:c.id }); });
     if (row.created_at) eventos.push({ ts:row.created_at, texto:'Ficha criada' });
     if (row.apresentacao_enviada_em) eventos.push({ ts:row.apresentacao_enviada_em, texto:'Apresentação enviada' });
     if (row.proposta_enviada_em) eventos.push({ ts:row.proposta_enviada_em, texto:'Proposta enviada' });
@@ -729,13 +729,24 @@
       var item = document.createElement('div'); item.className = 'hist-item';
       item.innerHTML = '<div class="hist-main"><div class="hist-empresa">' + escapeHtml(ev.texto) + '</div>' +
         '<div class="hist-meta">' + (ev.futuro ? fmtDay(row.proxima_contato) : fmtDate(ev.ts)) + '</div></div>';
+      if (ev.contatoId != null) {
+        var del = document.createElement('button'); del.type = 'button'; del.className = 'copy-btn'; del.textContent = 'Apagar'; del.style.margin = '0 0 0 8px'; del.title = 'Apagar registro feito por engano';
+        del.addEventListener('click', async function(){
+          if (!confirm('Apagar este registro de contato? Não dá para desfazer.')) return;
+          var r = await sb.from('lead_contatos').delete().eq('id', ev.contatoId).select('id');
+          if (r.error || !r.data || !r.data.length) { alert('Não foi possível apagar (só o autor ou o gestor podem apagar).'); return; }
+          loadContatosTimeline(row);
+          if (typeof renderTimeline === 'function') renderTimeline(row, (contatos || []).filter(function(x){ return x.id !== ev.contatoId; }));
+        });
+        item.appendChild(del);
+      }
       list.appendChild(item);
     });
   }
 
   async function loadContatosTimeline(row){
     if (!row || !row.id) return;
-    var res = await sb.from('lead_contatos').select('texto,created_at').eq('lead_id', row.id).order('created_at', { ascending:false }).limit(50);
+    var res = await sb.from('lead_contatos').select('id,texto,created_at').eq('lead_id', row.id).order('created_at', { ascending:false }).limit(50);
     if (res.error || !res.data || !res.data.length || currentEditId !== row.id) return;
     renderTimeline(row, res.data);
   }
