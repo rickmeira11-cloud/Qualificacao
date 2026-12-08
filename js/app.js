@@ -327,13 +327,13 @@
       var res = await sb.functions.invoke('rd-sync', { body: { leadId: currentEditId } });
       if (res.error || !res.data || !res.data.ok) {
         var msg = (res.data && res.data.error) || (res.error && res.error.message) || 'Erro desconhecido.';
-        $('rdSyncStatus').textContent = 'Não foi possível enviar: ' + msg;
+        $('rdSyncStatus').textContent = 'Não foi possível enviar: ' + msg; alert('RD CRM: não foi possível enviar.\n' + msg);
       } else {
-        $('rdSyncStatus').textContent = 'Enviado ao RD CRM com sucesso.';
+        $('rdSyncStatus').textContent = 'Enviado ao RD CRM com sucesso.'; alert('Enviado ao RD CRM com sucesso.');
       }
     }catch(e){
       console.error(e);
-      $('rdSyncStatus').textContent = 'Não foi possível enviar ao RD CRM agora.';
+      $('rdSyncStatus').textContent = 'Não foi possível enviar ao RD CRM agora.'; alert('RD CRM: não foi possível enviar agora.');
     }finally{
       $('rdSyncBtn').disabled = false;
     }
