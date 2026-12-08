@@ -1,5 +1,5 @@
 // Service worker: cache do app shell para abrir sem sinal. Dados do Supabase nunca são cacheados.
-var CACHE = 'leads-shell-v53';
+var CACHE = 'leads-shell-v54';
 var SHELL = ['./', 'index.html', 'css/style.css', 'css/mira.css', 'mira/logo-claro.svg', 'mira/logo-escuro.svg', 'js/app.js',  'manifest.webmanifest', 'logo-systextil.png', 'icons/icon-192.png', 'icons/icon-512.png'];
 self.addEventListener('install', function(e){
   e.waitUntil(caches.open(CACHE).then(function(c){ return c.addAll(SHELL); }).then(function(){ return self.skipWaiting(); }));
@@ -26,7 +26,7 @@ self.addEventListener('fetch', function(e){
 // Web Push: aviso de follow-ups enviado pelo servidor (função push-diario).
 self.addEventListener('push', function(e){
   var d = {}; try { d = e.data ? e.data.json() : {}; } catch(err) {}
-  e.waitUntil(self.registration.showNotification(d.title || 'Qualificação de Leads', { body: d.body || '', icon: 'icons/icon-192.png', badge: 'icons/icon-192.png', data: { url: d.url || '/#/hoje' } }));
+  e.waitUntil(self.registration.showNotification(d.title || 'Mira', { body: d.body || '', icon: 'icons/icon-192.png?v=2', badge: 'icons/icon-192.png?v=2', data: { url: d.url || '/#/hoje' } }));
 });
 self.addEventListener('notificationclick', function(e){
   e.notification.close();
