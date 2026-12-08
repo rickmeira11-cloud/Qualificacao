@@ -56,7 +56,6 @@ Deno.serve(async (req) => {
         rating: lead.classificacao === 'A' ? 5 : lead.classificacao === 'B' ? 3 : 1,
         // Valor da oportunidade (não a pontuação). Sem valor, o campo não é enviado (não zera o valor já existente no RD).
         amount_total: Number(lead.valor_oportunidade) > 0 ? Number(lead.valor_oportunidade) : undefined,
-        organization: lead.empresa || undefined,
         deal_custom_fields: [],
       },
       contacts: [contato],
