@@ -106,9 +106,9 @@
     refreshAuditBtn();
     atualizaBtnAvisos(); iniciarAvisos(); atualizaOffline(); enviaFila(); ativaPush();
     computeAndRender();
-    // Início do sistema = Dashboard (ao entrar e ao atualizar a página).
+    // Ao entrar: início (Dashboard). Ao atualizar a página (F5): mantém a tela atual.
     var alvoHash = (location.hash || '').replace(/^#\/?/, '');
-    var manter = opts && opts.manter && ['hoje','painel','comercial','qualidade','historico','equipe'].indexOf(alvoHash) >= 0;
+    var manter = opts && opts.manter && Object.keys(ROTAS).some(function(k){ return ROTAS[k] === alvoHash; });
     if (!manter) { try { history.replaceState(null, '', '#/' + ROTAS.hoje); } catch (e) { location.hash = '#/' + ROTAS.hoje; } }
     route();
     subscribeHistory();
