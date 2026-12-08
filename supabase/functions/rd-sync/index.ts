@@ -15,6 +15,7 @@ import { createClient } from 'npm:@supabase/supabase-js@2.45.4';
 const RD_API_TOKEN = Deno.env.get('RD_API_TOKEN');
 const SUPABASE_URL = Deno.env.get('SUPABASE_URL');
 const SERVICE_ROLE_KEY = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
+const ANON_KEY = Deno.env.get('SUPABASE_ANON_KEY');
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -26,16 +27,22 @@ Deno.serve(async (req) => {
 
   try {
     if (!RD_API_TOKEN) throw new Error('RD_API_TOKEN não configurado (defina em Edge Functions > Secrets).');
-    if (!SUPABASE_URL || !SERVICE_ROLE_KEY) throw new Error('Configuração do Supabase ausente no Edge Function.');
+    if (!SUPABASE_URL || !SERVICE_ROLE_KEY || !ANON_KEY) throw new Error('Configuração do Supabase ausente no Edge Function.');
+
+    // Autorização: a ficha é lida COM O LOGIN DE QUEM CHAMOU, então o RLS (empresa, dono/gestor, sessão ativa) decide se ela pode ser enviada.
+    var authHeader = req.headers.get('Authorization');
+    if (!authHeader) throw new Error('Não autenticado.');
 
     var body = await req.json();
     var leadId = body && body.leadId;
     if (!leadId) throw new Error('leadId é obrigatório.');
 
-    var sbAdmin = createClient(SUPABASE_URL, SERVICE_ROLE_KEY);
-    var leadRes = await sbAdmin.from('leads').select('*').eq('id', leadId).single();
+    var sbUser = createClient(SUPABASE_URL, ANON_KEY, { global: { headers: { Authorization: authHeader } }, auth: { persistSession: false } });
+    var leadRes = await sbUser.from('leads').select('*').eq('id', leadId).is('deleted_at', null).single();
     if (leadRes.error || !leadRes.data) throw new Error('Ficha não encontrada: ' + (leadRes.error ? leadRes.error.message : leadId));
     var lead = leadRes.data;
+
+    var sbAdmin = createClient(SUPABASE_URL, SERVICE_ROLE_KEY);   // só para gravar rd_deal_id depois da checagem acima
 
     var contato = {
       name: lead.contato || lead.empresa || 'Contato sem nome',
@@ -47,7 +54,8 @@ Deno.serve(async (req) => {
       deal: {
         name: lead.empresa || ('Lead ' + lead.id),
         rating: lead.classificacao === 'A' ? 5 : lead.classificacao === 'B' ? 3 : 1,
-        amount_total: lead.total || 0,
+        // Valor da oportunidade (não a pontuação). Sem valor, o campo não é enviado (não zera o valor já existente no RD).
+        amount_total: Number(lead.valor_oportunidade) > 0 ? Number(lead.valor_oportunidade) : undefined,
         organization: lead.empresa || undefined,
         deal_custom_fields: [],
       },
