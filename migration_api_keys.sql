@@ -86,6 +86,7 @@ declare v_id text; v_secret text;
 begin
   if auth.uid() is not null and not public.is_gestor_em(p_empresa) then raise exception 'apenas gestor' using errcode = '42501'; end if;
   if coalesce(trim(p_nome), '') = '' then raise exception 'nome obrigatório'; end if;
+  if p_empresa is null or not exists (select 1 from public.empresas where id = p_empresa) then raise exception 'empresa não encontrada (confira o código em: select id, codigo, nome from public.empresas)'; end if;
   v_id := 'mira_' || substr(replace(gen_random_uuid()::text, '-', ''), 1, 16);
   v_secret := 'mira_sk_' || replace(gen_random_uuid()::text, '-', '') || replace(gen_random_uuid()::text, '-', '');
   insert into public.api_keys (empresa_id, nome, client_id, key_hash, limite_min)
