@@ -327,6 +327,7 @@
       var res = await sb.functions.invoke('rd-sync', { body: { leadId: currentEditId } });
       if (res.error || !res.data || !res.data.ok) {
         var msg = (res.data && res.data.error) || (res.error && res.error.message) || 'Erro desconhecido.';
+        if (res.error && res.error.context && res.error.context.json) { try { var cj = await res.error.context.json(); msg = (cj && (cj.error || cj.message)) || msg; } catch(_){} }
         $('rdSyncStatus').textContent = 'Não foi possível enviar: ' + msg; alert('RD CRM: não foi possível enviar.\n' + msg);
       } else {
         $('rdSyncStatus').textContent = 'Enviado ao RD CRM com sucesso.'; alert('Enviado ao RD CRM com sucesso.');
