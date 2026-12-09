@@ -53,8 +53,12 @@
     msg.textContent = 'Salvando…';
     var r = await sb.from('empresas').update({ segmentos: arr.length ? arr : null }).eq('id', EMP.id);
     if (r.error) { msg.textContent = 'Não foi possível salvar: ' + r.error.message; return; }
+    var segAntes = SEG_EMP && SEG_EMP.length ? SEG_EMP.slice() : [], difS = [];
+    var add = arr.filter(function(x){ return segAntes.indexOf(x) < 0; }), rem = segAntes.filter(function(x){ return arr.indexOf(x) < 0; });
+    if (add.length) difS.push('Adicionados: ' + add.join(', '));
+    if (rem.length) difS.push('Removidos: ' + rem.join(', '));
     SEG_EMP = arr.length ? arr : null; aplicaPacote(EMP.vertical);
-    msg.textContent = arr.length ? 'Segmentos salvos.' : 'Usando o padrão do tipo de negócio.'; logAtividade('segmentos', arr.length ? 'salvou os segmentos (' + arr.length + ')' : 'voltou ao padrão do tipo de negócio');
+    msg.textContent = arr.length ? 'Segmentos salvos.' : 'Usando o padrão do tipo de negócio.'; logAtividade('segmentos', arr.length ? 'alterou os segmentos (' + arr.length + ' no total)' : 'voltou ao padrão do tipo de negócio', difS);
   });
 
   // Plano e acessos simultâneos
@@ -96,7 +100,8 @@
     msg.textContent = 'Salvando…';
     var r = await sb.from('config_comercial').upsert({ key: 'criterios', value: valor, updated_at: new Date().toISOString() });
     if (r.error) { msg.textContent = 'Não foi possível salvar: ' + r.error.message; return; }
-    CRIT_CFG = valor; computeAndRender(); msg.textContent = 'Critérios salvos.'; logAtividade('criterios', 'salvou os critérios da empresa');
+    var difC = critDiff(icpCfg(), (CRIT_CFG && CRIT_CFG.qld_off) || [], valor);
+    CRIT_CFG = valor; computeAndRender(); msg.textContent = 'Critérios salvos.'; logAtividade('criterios', difC.length ? 'alterou os critérios da empresa' : 'salvou os critérios (sem mudanças)', difC);
   });
 
   // ---- Integrações (API): só o gestor da empresa vê client_id/secret ----
@@ -151,3 +156,19 @@
   }
   function eqAbaAtual(){ return eqAbaSel; }
   document.querySelectorAll('[data-eqtab]').forEach(function(b){ b.addEventListener('click', function(){ eqAba(b.getAttribute('data-eqtab')); }); });
+
+  // Diferença (antes → depois) dos critérios da empresa, em linhas legíveis.
+  function critDiff(antes, offAntes, valor){
+    var d = [], novo = valor.icp || {};
+    var fx = function(i){ return faixasFat()[i] || String(i); };
+    if (antes.fatMin !== novo.fatMin) d.push('Faturamento mínimo do perfil ideal: ' + fx(antes.fatMin) + ' → ' + fx(novo.fatMin));
+    if (antes.usuarios !== novo.usuarios) d.push('Nº mínimo de usuários: ' + antes.usuarios + ' → ' + novo.usuarios);
+    var uf = function(a){ return (a && a.length) ? a.join(', ') : 'qualquer'; };
+    if (uf(antes.ufs) !== uf(novo.ufs)) d.push('UFs prioritárias: ' + uf(antes.ufs) + ' → ' + uf(novo.ufs));
+    if (!!antes.gatilho !== !!novo.gatilho) d.push('Exigir gatilho de compra: ' + (antes.gatilho ? 'sim' : 'não') + ' → ' + (novo.gatilho ? 'sim' : 'não'));
+    var off = valor.qld_off || [], nome = function(id){ var r = QLD_REGRAS.filter(function(x){ return x.id === id; })[0]; return r ? r.nome : id; };
+    var desl = off.filter(function(x){ return offAntes.indexOf(x) < 0; }), liga = offAntes.filter(function(x){ return off.indexOf(x) < 0; });
+    if (desl.length) d.push('Verificações desativadas: ' + desl.map(nome).join('; '));
+    if (liga.length) d.push('Verificações reativadas: ' + liga.map(nome).join('; '));
+    return d;
+  }

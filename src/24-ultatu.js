@@ -26,12 +26,19 @@
       var a = await q;
       (a.data || []).forEach(function(x){
         var d = x.new_data || x.old_data || {};
-        itens.push({ ts: x.changed_at, email: x.changed_by_email, texto: (LOG_ACAO_ROTULO[x.action] || x.action) + ' a ficha' + (d.empresa ? ' ' + d.empresa : '') });
+        var linhas = [];
+        if (x.action === 'UPDATE' && x.old_data && x.new_data) {
+          Object.keys(x.new_data).forEach(function(k){
+            if (AUDIT_IGNORE[k] || JSON.stringify(x.old_data[k]) === JSON.stringify(x.new_data[k])) return;
+            linhas.push(auditNome(k) + ': ' + auditVal(x.old_data[k]) + ' → ' + auditVal(x.new_data[k]));
+          });
+        }
+        itens.push({ ts: x.changed_at, email: x.changed_by_email, texto: (LOG_ACAO_ROTULO[x.action] || x.action) + ' a ficha' + (d.empresa ? ' ' + d.empresa : ''), linhas: linhas });
       });
     }
     if (f.telas && f.telas.length) {
-      var l = await sb.from('log_atividade').select('created_at,user_email,acao,tela').in('tela', f.telas).order('created_at', { ascending:false }).limit(limite);
-      (l.data || []).forEach(function(x){ itens.push({ ts: x.created_at, email: x.user_email, texto: (LOG_TELA_ROTULO[x.tela] || x.tela) + ': ' + x.acao }); });
+      var l = await sb.from('log_atividade').select('created_at,user_email,acao,tela,detalhe').in('tela', f.telas).order('created_at', { ascending:false }).limit(limite);
+      (l.data || []).forEach(function(x){ itens.push({ ts: x.created_at, email: x.user_email, texto: (LOG_TELA_ROTULO[x.tela] || x.tela) + ': ' + x.acao, linhas: x.detalhe ? String(x.detalhe).split('\n') : [] }); });
     }
     itens.sort(function(a, b){ return new Date(b.ts) - new Date(a.ts); });
     return itens;
@@ -60,13 +67,17 @@
       var box = document.createElement('div'); box.style.cssText = 'padding:8px 0; border-top:1px solid var(--border);';
       var h = document.createElement('div'); h.style.fontWeight = '600'; h.textContent = ultAtuFmt(x.ts) + ' · ' + ultAtuNome(x.email);
       var m = document.createElement('div'); m.className = 'hist-meta'; m.textContent = x.texto;
-      box.appendChild(h); box.appendChild(m); list.appendChild(box);
+      box.appendChild(h); box.appendChild(m);
+      (x.linhas || []).forEach(function(t){ var ln = document.createElement('div'); ln.className = 'hist-meta'; ln.style.paddingLeft = '10px'; ln.textContent = '• ' + t; box.appendChild(ln); });
+      list.appendChild(box);
     });
   }
 
   // Registro de alteração de configuração (best-effort: nunca bloqueia o salvamento).
-  async function logAtividade(tela, acao){
-    try { await sb.from('log_atividade').insert({ tela: tela, acao: String(acao).slice(0, 200) }); } catch (e) {}
+  async function logAtividade(tela, acao, detalhe){
+    var reg = { tela: tela, acao: String(acao).slice(0, 200) };
+    if (detalhe && detalhe.length) reg.detalhe = (Array.isArray(detalhe) ? detalhe.join('\n') : String(detalhe)).slice(0, 1500);
+    try { var r = await sb.from('log_atividade').insert(reg); if (r && r.error && reg.detalhe) { delete reg.detalhe; await sb.from('log_atividade').insert(reg); } } catch (e) {}
     atualizaUltAtu();
   }
 

@@ -374,7 +374,7 @@
           var v = Math.max(0, Number(inp.value) || 0);
           var r = await sb.from('metas').upsert({ vendedor:nome, mes:mesIni, valor:v, updated_at:new Date().toISOString() });
           $('comMetaMsg').textContent = r.error ? 'Não foi possível salvar (rode migration_metas_previsao.sql).' : 'Meta de ' + nome + ' salva.';
-          if (!r.error) { renderMeta(allRaw); logAtividade('metas', 'definiu a meta de ' + nome + ' para R$ ' + v); }
+          if (!r.error) { renderMeta(allRaw); logAtividade('metas', 'alterou a meta de ' + vn(nome), ['Meta do mês: ' + (m ? brl(m) : 'sem meta') + ' → ' + brl(v)]); }
         });
         row.appendChild(inp); row.appendChild(b);
       }
