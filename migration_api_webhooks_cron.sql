@@ -12,6 +12,7 @@ select cron.schedule(
   $$ select net.http_post(
        url := 'https://<PROJECT_REF>.supabase.co/functions/v1/api-leads/v1/_dispatch',
        headers := jsonb_build_object('x-cron-secret', '<CRON_SECRET>', 'Content-Type', 'application/json'),
-       body := '{}'::jsonb
+       body := '{}'::jsonb,
+       timeout_milliseconds := 30000
      ); $$
 );
