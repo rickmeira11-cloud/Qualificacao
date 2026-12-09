@@ -378,7 +378,7 @@ Marque o que está certo, e escreva ao lado o que mudar. Pode responder só com 
 ### Prestadores de serviços
 **Posicionamento:** Em serviços, margem depende de horas bem alocadas, contratos e faturamento correto. Ajudamos a ligar projeto, tempo e financeiro.
 
-**ERPs:** TOTVS, Senior, Sankhya, SAP, ERP próprio, Planilhas, Nenhum
+**ERPs:** TOTVS, Senior, Sankhya, SAP, Omie, Conta Azul, ERP próprio, Planilhas, Nenhum
 
 **Roteiro geral** — Abertura: Atuamos com gestão para empresas de serviços. Como a {empresa} controla contratos, horas e faturamento hoje?
 - Qual o maior desafio: rentabilidade por contrato, alocação, faturamento ou caixa?
@@ -429,7 +429,7 @@ Marque o que está certo, e escreva ao lado o que mudar. Pode responder só com 
 ### Educacional
 **Posicionamento:** Em educação, o resultado depende de matrícula, retenção e inadimplência sob controle. Ajudamos a unir acadêmico, financeiro e secretaria.
 
-**ERPs:** TOTVS, Senior, SAP, ERP próprio, Planilhas, Nenhum
+**ERPs:** TOTVS, Senior, SAP, Lyceum, Sophia, ERP próprio, Planilhas, Nenhum
 
 **Roteiro geral** — Abertura: Atuamos com gestão para instituições de ensino. Como a {empresa} integra matrícula, financeiro e acadêmico hoje?
 - Qual o maior desafio: captação, retenção, inadimplência ou rotina da secretaria?
@@ -472,7 +472,7 @@ Marque o que está certo, e escreva ao lado o que mudar. Pode responder só com 
 ### Hospitalidade
 **Posicionamento:** Na hospitalidade, receita vem de ocupação, diária média e eficiência da operação. Ajudamos a unir reservas, governança e financeiro.
 
-**ERPs:** TOTVS, Senior, SAP, ERP próprio, Planilhas, Nenhum
+**ERPs:** TOTVS, Senior, SAP, Opera (Oracle), Hits, ERP próprio, Planilhas, Nenhum
 
 **Roteiro geral** — Abertura: Atuamos com gestão para hospedagem. Como a {empresa} integra reservas, hóspedes, consumo e financeiro hoje?
 - Qual o maior desafio: ocupação, canais de venda, custos ou conciliação?
@@ -558,7 +558,7 @@ Marque o que está certo, e escreva ao lado o que mudar. Pode responder só com 
 ### Saúde
 **Posicionamento:** Na saúde, o resultado depende de faturamento sem glosa, ocupação e rastreabilidade. Ajudamos a ligar assistência, faturamento e suprimentos.
 
-**ERPs:** TOTVS, Senior, SAP, Tasy, ERP próprio, Planilhas, Nenhum
+**ERPs:** TOTVS, Senior, SAP, Tasy, MV, ERP próprio, Planilhas, Nenhum
 
 **Roteiro geral** — Abertura: Atuamos com gestão para o setor de saúde. Como a {empresa} integra atendimento, faturamento e suprimentos hoje?
 - Qual o maior desafio: glosas, ocupação, suprimentos ou fechamento financeiro?
@@ -609,7 +609,7 @@ Marque o que está certo, e escreva ao lado o que mudar. Pode responder só com 
 ### Jurídico
 **Posicionamento:** No jurídico, valor está em prazos cumpridos, processos organizados e honorários bem cobrados. Ajudamos a ligar processo, prazo e financeiro.
 
-**ERPs:** TOTVS, Senior, ERP próprio, Planilhas, Nenhum
+**ERPs:** TOTVS, Senior, Projuris, Legal One, Astrea, ADVBOX, ERP próprio, Planilhas, Nenhum
 
 **Roteiro geral** — Abertura: Atuamos com gestão para o setor jurídico. Como a {empresa} controla prazos, processos e honorários hoje?
 - Qual o maior desafio: prazos, volume de processos, honorários ou relatórios?
@@ -691,3 +691,9 @@ Marque o que está certo, e escreva ao lado o que mudar. Pode responder só com 
 - Pergunta: Como analisam risco de cedente e sacado?
 - Pergunta: Como conciliam liquidações?
 - Gancho: Em quanto tempo a {empresa} identifica um título vencido e aciona a cobrança?
+
+---
+## Status da revisão
+- **ICP Systêxtil:** aprovado pelo usuário.
+- **Qualidade (26 regras):** regras 12–15 ajustadas pelo usuário; demais aprovadas por validação técnica e de mercado (gravidades coerentes com o impacto no funil e na previsão).
+- **Roteiros (13 verticais):** aprovados por validação técnica e de mercado. Ajuste feito: listas de sistemas de Educacional, Hospitalidade, Saúde, Jurídico e Prestadores de serviços passaram a incluir soluções conhecidas do setor.

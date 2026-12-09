@@ -66,7 +66,7 @@
       } });
 
     PACOTES.servicos = monta({ nome: 'Prestadores de serviços', para: 'prestadores de serviços', posic: 'Em serviços, margem depende de horas bem alocadas, contratos e faturamento correto. Ajudamos a ligar projeto, tempo e financeiro.',
-      erp: ['TOTVS', 'Senior', 'Sankhya', 'SAP', 'ERP próprio', 'Planilhas', 'Nenhum'], stack: 'Ex: CRM, gestão de projetos, BI...', atuacao: 'Atuação — tipo de serviço e perfil de cliente?',
+      erp: ['TOTVS', 'Senior', 'Sankhya', 'SAP', 'Omie', 'Conta Azul', 'ERP próprio', 'Planilhas', 'Nenhum'], stack: 'Ex: CRM, gestão de projetos, BI...', atuacao: 'Atuação — tipo de serviço e perfil de cliente?',
       geral: G3('Atuamos com gestão para empresas de serviços. Como a {empresa} controla contratos, horas e faturamento hoje?', ['Qual o maior desafio: rentabilidade por contrato, alocação, faturamento ou caixa?', 'Como isso afeta margem?', 'É relevante o bastante para avaliar uma solução?'], 'Você sabe a rentabilidade real de cada contrato ou projeto da {empresa}?'),
       segs: {
         'Consultoria': ['Horas, projetos e rentabilidade', ['Horas lançadas tarde ou incompletas', 'Rentabilidade por projeto desconhecida', 'Propostas e escopo desalinhados', 'Faturamento atrasado'], 'Trabalhamos com gestão para consultorias: horas, projeto e faturamento. Como a {empresa} apura a rentabilidade de cada projeto?', ['Como registram horas e custo por projeto?', 'Como acompanham escopo contra o contratado?', 'Quanto tempo entre entregar e faturar?'], 'Qual projeto deu mais margem na {empresa} no último ano, e qual consumiu mais do que retornou?'],
@@ -77,7 +77,7 @@
       } });
 
     PACOTES.educacional = monta({ nome: 'Educacional', para: 'instituições de ensino', posic: 'Em educação, o resultado depende de matrícula, retenção e inadimplência sob controle. Ajudamos a unir acadêmico, financeiro e secretaria.',
-      erp: ['TOTVS', 'Senior', 'SAP', 'ERP próprio', 'Planilhas', 'Nenhum'], stack: 'Ex: LMS, portal do aluno, CRM...', atuacao: 'Atuação — nível de ensino e porte da instituição?',
+      erp: ['TOTVS', 'Senior', 'SAP', 'Lyceum', 'Sophia', 'ERP próprio', 'Planilhas', 'Nenhum'], stack: 'Ex: LMS, portal do aluno, CRM...', atuacao: 'Atuação — nível de ensino e porte da instituição?',
       geral: G3('Atuamos com gestão para instituições de ensino. Como a {empresa} integra matrícula, financeiro e acadêmico hoje?', ['Qual o maior desafio: captação, retenção, inadimplência ou rotina da secretaria?', 'Como isso afeta receita?', 'É relevante o bastante para avaliar uma solução?'], 'Você sabe quanto a {empresa} perde por evasão e inadimplência a cada período?'),
       segs: {
         'Escola básica': ['Matrícula, mensalidades e comunicação com famílias', ['Mensalidades e inadimplência manuais', 'Rematrícula sem acompanhamento', 'Comunicação com famílias dispersa', 'Documentação acadêmica em papel'], 'Trabalhamos com gestão para escolas: matrícula, mensalidade e acadêmico. Como a {empresa} acompanha rematrícula e inadimplência?', ['Como controlam rematrícula e evasão?', 'Como é a cobrança de mensalidades?', 'Como se comunicam com as famílias?'], 'Quantos alunos a {empresa} perdeu no último ano por falta de acompanhamento?'],
@@ -87,7 +87,7 @@
       } });
 
     PACOTES.hospitalidade = monta({ nome: 'Hospitalidade', para: 'hotelaria e hospitalidade', posic: 'Na hospitalidade, receita vem de ocupação, diária média e eficiência da operação. Ajudamos a unir reservas, governança e financeiro.',
-      erp: ['TOTVS', 'Senior', 'SAP', 'ERP próprio', 'Planilhas', 'Nenhum'], stack: 'Ex: channel manager, PMS, motor de reservas...', atuacao: 'Atuação — tipo de meio de hospedagem e nº de unidades?',
+      erp: ['TOTVS', 'Senior', 'SAP', 'Opera (Oracle)', 'Hits', 'ERP próprio', 'Planilhas', 'Nenhum'], stack: 'Ex: channel manager, PMS, motor de reservas...', atuacao: 'Atuação — tipo de meio de hospedagem e nº de unidades?',
       geral: G3('Atuamos com gestão para hospedagem. Como a {empresa} integra reservas, hóspedes, consumo e financeiro hoje?', ['Qual o maior desafio: ocupação, canais de venda, custos ou conciliação?', 'Como isso afeta receita por quarto?', 'É relevante o bastante para avaliar uma solução?'], 'Você sabe a diária média e a receita por quarto disponível da {empresa} por canal?'),
       segs: {
         'Hotel': ['Reservas, canais e receita por quarto', ['Canais de venda e tarifas desalinhados', 'Overbooking e inconsistência de reservas', 'Consumo de hóspedes lançado manualmente', 'Conciliação com operadoras de cartão e OTAs'], 'Trabalhamos com gestão hoteleira: reservas, consumo e financeiro. Como a {empresa} sincroniza canais e fecha a conta do hóspede?', ['Como sincronizam reservas entre canais?', 'Como lançam e fecham o consumo?', 'Como conciliam recebimentos de OTAs?'], 'Quantas reservas por mês a {empresa} perde por inconsistência entre canais?'],
@@ -107,7 +107,7 @@
       } });
 
     PACOTES.saude = monta({ nome: 'Saúde', para: 'o setor de saúde', posic: 'Na saúde, o resultado depende de faturamento sem glosa, ocupação e rastreabilidade. Ajudamos a ligar assistência, faturamento e suprimentos.',
-      erp: ['TOTVS', 'Senior', 'SAP', 'Tasy', 'ERP próprio', 'Planilhas', 'Nenhum'], stack: 'Ex: prontuário, PACS, faturamento de convênios...', atuacao: 'Atuação — tipo de unidade e convênios atendidos?',
+      erp: ['TOTVS', 'Senior', 'SAP', 'Tasy', 'MV', 'ERP próprio', 'Planilhas', 'Nenhum'], stack: 'Ex: prontuário, PACS, faturamento de convênios...', atuacao: 'Atuação — tipo de unidade e convênios atendidos?',
       geral: G3('Atuamos com gestão para o setor de saúde. Como a {empresa} integra atendimento, faturamento e suprimentos hoje?', ['Qual o maior desafio: glosas, ocupação, suprimentos ou fechamento financeiro?', 'Como isso afeta o resultado?', 'É relevante o bastante para avaliar uma solução?'], 'Quanto a {empresa} perde por mês em glosas e faturamento que poderia ser evitado?'),
       segs: {
         'Hospital': ['Faturamento hospitalar, glosas e suprimentos', ['Glosas e faturamento de contas hospitalares', 'Estoque de materiais e medicamentos', 'Custo por procedimento e por paciente', 'Integração entre áreas assistenciais e financeiro'], 'Trabalhamos com gestão hospitalar: faturamento, suprimentos e custos. Como a {empresa} controla glosas e consumo de materiais?', ['Qual o índice de glosa e como tratam?', 'Como controlam materiais e medicamentos por paciente?', 'Sabem o custo por procedimento?'], 'Quanto do faturamento da {empresa} volta como glosa que se evitaria com processo?'],
@@ -118,7 +118,7 @@
       } });
 
     PACOTES.juridico = monta({ nome: 'Jurídico', para: 'o setor jurídico', posic: 'No jurídico, valor está em prazos cumpridos, processos organizados e honorários bem cobrados. Ajudamos a ligar processo, prazo e financeiro.',
-      erp: ['TOTVS', 'Senior', 'ERP próprio', 'Planilhas', 'Nenhum'], stack: 'Ex: controle de processos, GED, CRM jurídico...', atuacao: 'Atuação — áreas do direito e porte da equipe?',
+      erp: ['TOTVS', 'Senior', 'Projuris', 'Legal One', 'Astrea', 'ADVBOX', 'ERP próprio', 'Planilhas', 'Nenhum'], stack: 'Ex: controle de processos, GED, CRM jurídico...', atuacao: 'Atuação — áreas do direito e porte da equipe?',
       geral: G3('Atuamos com gestão para o setor jurídico. Como a {empresa} controla prazos, processos e honorários hoje?', ['Qual o maior desafio: prazos, volume de processos, honorários ou relatórios?', 'Como isso afeta risco e receita?', 'É relevante o bastante para avaliar uma solução?'], 'Você consegue garantir que nenhum prazo processual da {empresa} dependa de planilha ou da memória de alguém?'),
       segs: {
         'Escritório de advocacia': ['Prazos, honorários e rentabilidade por caso', ['Prazos e audiências em agenda dispersa', 'Honorários e timesheet manuais', 'Rentabilidade por cliente e área desconhecida', 'Documentos e petições sem controle de versão'], 'Trabalhamos com gestão para escritórios de advocacia: prazos, honorários e documentos. Como a {empresa} controla prazos e cobrança?', ['Como garantem o controle de prazos e audiências?', 'Como apuram horas e honorários por cliente?', 'Sabem a rentabilidade por área e por cliente?'], 'Quanto de honorário a {empresa} deixa de cobrar por falta de registro de horas ou êxito?'],
