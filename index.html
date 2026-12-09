@@ -646,6 +646,12 @@
   </div>
 
   <div class="wrap hidden" id="eqView">
+    <div class="dash-tabs" id="eqTabs" role="tablist" aria-label="Configurações da empresa" style="margin-bottom:14px;">
+      <button type="button" class="dash-tab active" id="eqTabEquipe" role="tab" aria-selected="true" data-eqtab="equipe">Equipe e plano</button>
+      <button type="button" class="dash-tab" id="eqTabCrit" role="tab" aria-selected="false" data-eqtab="crit">Critérios e segmentos</button>
+      <button type="button" class="dash-tab" id="eqTabApi" role="tab" aria-selected="false" data-eqtab="api">Integrações (API)</button>
+    </div>
+    <div id="eqPaneEquipe" data-eqpane="equipe">
     <div class="card">
       <h2>Plano e acessos</h2>
       <div class="kpi-grid" id="eqPlano" style="grid-template-columns:repeat(3,minmax(0,1fr));"></div>
@@ -664,6 +670,8 @@
       <div class="seg-btns" style="margin-top:10px;"><button type="button" class="login-submit" id="eqAddBtn" style="width:auto; padding:9px 18px;">Adicionar acesso</button></div>
       <p class="side-note" id="eqMsg" aria-live="polite"></p>
     </div>
+    </div>
+    <div id="eqPaneCrit" data-eqpane="crit" class="hidden">
     <div class="card">
       <h2>Critérios da empresa</h2>
       <p class="side-note">Perfil ideal (alerta na ficha e prioridades do dia) e quais verificações a aba Qualidade usa.</p>
@@ -680,6 +688,15 @@
       <div class="seg-btns" style="margin-top:10px;"><button type="button" class="login-submit" id="eqCritBtn" style="width:auto; padding:9px 18px;">Salvar critérios</button></div>
       <p class="side-note" id="eqCritMsg" aria-live="polite"></p>
     </div>
+    <div class="card">
+      <h2>Segmentos da empresa</h2>
+      <p class="side-note">Um segmento por linha. Aparecem no cadastro do lead e no roteiro. Deixe em branco para usar o padrão do seu tipo de negócio.</p>
+      <textarea id="eq-segs" rows="8" style="width:100%;"></textarea>
+      <div class="seg-btns" style="margin-top:10px;"><button type="button" class="login-submit" id="eqSegBtn" style="width:auto; padding:9px 18px;">Salvar segmentos</button></div>
+      <p class="side-note" id="eqSegMsg" aria-live="polite"></p>
+    </div>
+    </div>
+    <div id="eqPaneApi" data-eqpane="api" class="hidden">
     <div class="card hidden" id="eqApiCard">
       <h2>Integrações (API)</h2>
       <p class="side-note">Credenciais para sistemas externos (CRM, automações) acessarem <b>somente os dados desta empresa</b>. O secret aparece uma única vez, ao gerar. Documentação: <a href="docs/api/" target="_blank" rel="noopener">docs/api</a>.</p>
@@ -693,12 +710,6 @@
       <div class="seg-btns" style="margin-top:10px;"><button type="button" class="login-submit" id="eqApiBtn" style="width:auto; padding:9px 18px;">Gerar credenciais</button></div>
       <p class="side-note" id="eqApiMsg" aria-live="polite"></p>
     </div>
-    <div class="card">
-      <h2>Segmentos da empresa</h2>
-      <p class="side-note">Um segmento por linha. Aparecem no cadastro do lead e no roteiro. Deixe em branco para usar o padrão do seu tipo de negócio.</p>
-      <textarea id="eq-segs" rows="8" style="width:100%;"></textarea>
-      <div class="seg-btns" style="margin-top:10px;"><button type="button" class="login-submit" id="eqSegBtn" style="width:auto; padding:9px 18px;">Salvar segmentos</button></div>
-      <p class="side-note" id="eqSegMsg" aria-live="polite"></p>
     </div>
   </div>
 

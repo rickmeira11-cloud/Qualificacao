@@ -3664,7 +3664,7 @@
   // ---------- Equipe: o gestor gere os acessos da própria empresa ----------
   function mostraBtnEquipe(){ $('eqBtn').classList.toggle('hidden', !(isGestor && EMP)); }
   $('eqBtn').addEventListener('click', function(){ location.hash = '#/' + ROTAS.eq; });
-  function showEquipeView(){ showView('eq'); loadEquipe(); carregaSegsEq(); loadPlanoAcessos(); montaCriterios(); loadApiKeys(); }
+  function showEquipeView(){ showView('eq'); loadEquipe(); carregaSegsEq(); loadPlanoAcessos(); montaCriterios(); loadApiKeys(); var ult = 'equipe'; try { ult = sessionStorage.getItem('eqAba') || 'equipe'; } catch (e) {} eqAba(ult); }
   async function loadEquipe(){
     var r = await sb.rpc('membros_empresa', { p_empresa: EMP.id });
     var tb = $('eqTabela').querySelector('tbody'); tb.innerHTML = '';
@@ -3766,6 +3766,7 @@
   function fmtApiData(v){ return v ? new Date(v).toLocaleString('pt-BR') : '—'; }
   async function loadApiKeys(){
     var card = $('eqApiCard'); if (!card) return;
+    $('eqTabApi').classList.toggle('hidden', !(isGestor && EMP));
     if (!isGestor || !EMP) { card.classList.add('hidden'); return; }
     card.classList.remove('hidden');
     var r = await sb.rpc('listar_api_keys', { p_empresa: EMP.id });
@@ -3798,6 +3799,15 @@
     if (navigator.clipboard) navigator.clipboard.writeText(t).then(function(){ $('eqApiMsg').textContent = 'Copiado.'; }, function(){ $('eqApiSecret').select(); });
   });
   $('eqApiFechar').addEventListener('click', function(){ $('eqApiId').value = ''; $('eqApiSecret').value = ''; $('eqApiNova').classList.add('hidden'); });
+
+  // ---- Abas da tela Equipe ----
+  function eqAba(nome){
+    if (['equipe','crit','api'].indexOf(nome) < 0 || (nome === 'api' && !isGestor)) nome = 'equipe';
+    document.querySelectorAll('[data-eqpane]').forEach(function(el){ el.classList.toggle('hidden', el.getAttribute('data-eqpane') !== nome); });
+    document.querySelectorAll('[data-eqtab]').forEach(function(b){ var on = b.getAttribute('data-eqtab') === nome; b.classList.toggle('active', on); b.setAttribute('aria-selected', String(on)); });
+    try { sessionStorage.setItem('eqAba', nome); } catch (e) {}
+  }
+  document.querySelectorAll('[data-eqtab]').forEach(function(b){ b.addEventListener('click', function(){ eqAba(b.getAttribute('data-eqtab')); }); });
   // ---------- PERFIL IDEAL (ICP) ----------
   // Critérios de referência (rascunho para validação): segmento do núcleo, faturamento e porte de usuários.
   var CRIT_CFG; // critérios da empresa (config_comercial, chave 'criterios'): { icp:{fatMin,usuarios}, qld_off:[ids] }
