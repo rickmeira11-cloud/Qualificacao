@@ -81,6 +81,6 @@ td.clk{text-decoration:underline;cursor:pointer}
 }
 .eq-regras{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:4px 16px;margin-top:6px}.eq-regras .chk{font-size:.85rem;display:flex;gap:6px;align-items:flex-start}
 
-.ult-atu{ font-size:.72rem; color:var(--text-dim); margin-top:2px; cursor:pointer; opacity:.85; }
+.ult-atu{ font-size:.72rem; color:var(--text-dim); text-align:center; padding:18px 16px 26px; cursor:pointer; opacity:.8; }
 .ult-atu:hover{ text-decoration:underline; opacity:1; }
 .ult-atu[hidden]{ display:none; }
