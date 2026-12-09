@@ -1,6 +1,6 @@
   // ---------- Multiempresa: empresa ativa, isolamento no cliente e identidade (nome/logo) ----------
   var EMP = null; // { id, codigo, nome, logo_url, papel } — null = banco ainda sem multiempresa
-  var TENANT_TABELAS = { leads:1, lead_contatos:1, lead_etapa_hist:1, lead_audit:1, lead_arquivos:1, lista_opcoes:1, metas:1, config_comercial:1 };
+  var TENANT_TABELAS = { leads:1, lead_contatos:1, lead_etapa_hist:1, lead_audit:1, lead_arquivos:1, lista_opcoes:1, metas:1, config_comercial:1, log_atividade:1 };
   function lsGet(k){ try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } }
   function lsSet(k, v){ try { localStorage.setItem(k, v); } catch (e) {} }
   var forcaEscolha = false; // true logo após digitar e-mail/senha: com várias empresas, sempre pergunta

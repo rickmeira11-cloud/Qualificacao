@@ -15,7 +15,7 @@
       var salvar = async function(){
         var x = await sb.rpc('set_membro', { p_empresa: EMP.id, p_user: m.user_id, p_papel: sel.value, p_ativo: ck.checked });
         $('eqMsg').textContent = x.error ? (/ultimo_gestor/.test(x.error.message) ? 'A empresa precisa de ao menos um gestor ativo.' : 'Não foi possível alterar: ' + x.error.message) : 'Acesso atualizado.';
-        if (x.error) loadEquipe();
+        if (x.error) loadEquipe(); else logAtividade('equipe', 'alterou o acesso de ' + m.email + ' (' + sel.value + ', ' + (ck.checked ? 'ativo' : 'inativo') + ')');
       };
       sel.addEventListener('change', salvar); ck.addEventListener('change', salvar);
       var td4 = document.createElement('td'), rm = document.createElement('button'); rm.type = 'button'; rm.className = 'copy-btn'; rm.textContent = 'Remover';
@@ -23,6 +23,7 @@
         if (!window.confirm('Remover o acesso de ' + m.email + ' a esta empresa?')) return;
         var x = await sb.rpc('remover_membro', { p_empresa: EMP.id, p_user: m.user_id });
         $('eqMsg').textContent = x.error ? (/ultimo_gestor/.test(x.error.message) ? 'A empresa precisa de ao menos um gestor ativo.' : 'Não foi possível remover: ' + x.error.message) : 'Acesso removido.';
+        if (!x.error) logAtividade('equipe', 'removeu o acesso de ' + m.email);
         loadEquipe();
       });
       td4.appendChild(rm); tr.appendChild(td4);
@@ -40,7 +41,7 @@
       var f = await sb.functions.invoke('admin-usuarios', { body: { empresa_id: EMP.id, email: email, senha: senha, papel: papel } });
       if (f.error) { msg.textContent = 'Não foi possível criar o usuário agora.'; return; }
     } else if (r.error) { msg.textContent = 'Não foi possível adicionar: ' + r.error.message; return; }
-    $('eq-email').value = ''; $('eq-senha').value = ''; msg.textContent = 'Acesso adicionado.';
+    $('eq-email').value = ''; $('eq-senha').value = ''; msg.textContent = 'Acesso adicionado.'; logAtividade('equipe', 'adicionou o acesso de ' + email + ' (' + papel + ')');
     loadEquipe();
   });
 
@@ -53,7 +54,7 @@
     var r = await sb.from('empresas').update({ segmentos: arr.length ? arr : null }).eq('id', EMP.id);
     if (r.error) { msg.textContent = 'Não foi possível salvar: ' + r.error.message; return; }
     SEG_EMP = arr.length ? arr : null; aplicaPacote(EMP.vertical);
-    msg.textContent = arr.length ? 'Segmentos salvos.' : 'Usando o padrão do tipo de negócio.';
+    msg.textContent = arr.length ? 'Segmentos salvos.' : 'Usando o padrão do tipo de negócio.'; logAtividade('segmentos', arr.length ? 'salvou os segmentos (' + arr.length + ')' : 'voltou ao padrão do tipo de negócio');
   });
 
   // Plano e acessos simultâneos
@@ -95,7 +96,7 @@
     msg.textContent = 'Salvando…';
     var r = await sb.from('config_comercial').upsert({ key: 'criterios', value: valor, updated_at: new Date().toISOString() });
     if (r.error) { msg.textContent = 'Não foi possível salvar: ' + r.error.message; return; }
-    CRIT_CFG = valor; computeAndRender(); msg.textContent = 'Critérios salvos.';
+    CRIT_CFG = valor; computeAndRender(); msg.textContent = 'Critérios salvos.'; logAtividade('criterios', 'salvou os critérios da empresa');
   });
 
   // ---- Integrações (API): só o gestor da empresa vê client_id/secret ----
@@ -127,6 +128,7 @@
     var r = eqApiTemAtiva ? await sb.rpc('rotacionar_api_key', { p_empresa: EMP.id }) : await sb.rpc('criar_api_key', { p_empresa: EMP.id, p_nome: 'API' });
     $('eqApiBtn').disabled = false;
     if (r.error || !r.data || !r.data[0]) { $('eqApiMsg').textContent = /rotacionar_api_key/.test((r.error && r.error.message) || '') ? 'Rode migration_api_keys_rotacionar.sql no Supabase.' : 'Não foi possível gerar as credenciais.'; return; }
+    logAtividade('api', eqApiTemAtiva ? 'gerou novas credenciais (a anterior foi revogada)' : 'gerou credenciais da API');
     $('eqApiId').value = r.data[0].client_id; $('eqApiSecret').value = r.data[0].client_secret;
     $('eqApiNova').classList.remove('hidden'); $('eqApiMsg').textContent = '';
     loadApiKeys();
@@ -138,10 +140,14 @@
   $('eqApiFechar').addEventListener('click', function(){ $('eqApiId').value = ''; $('eqApiSecret').value = ''; $('eqApiNova').classList.add('hidden'); });
 
   // ---- Abas da tela Equipe ----
+  var eqAbaSel = 'equipe';
   function eqAba(nome){
     if (['equipe','crit','api'].indexOf(nome) < 0 || (nome === 'api' && !isGestor)) nome = 'equipe';
     document.querySelectorAll('[data-eqpane]').forEach(function(el){ el.classList.toggle('hidden', el.getAttribute('data-eqpane') !== nome); });
     document.querySelectorAll('[data-eqtab]').forEach(function(b){ var on = b.getAttribute('data-eqtab') === nome; b.classList.toggle('active', on); b.setAttribute('aria-selected', String(on)); });
     try { sessionStorage.setItem('eqAba', nome); } catch (e) {}
+    eqAbaSel = nome;
+    atualizaUltAtu();
   }
+  function eqAbaAtual(){ return eqAbaSel; }
   document.querySelectorAll('[data-eqtab]').forEach(function(b){ b.addEventListener('click', function(){ eqAba(b.getAttribute('data-eqtab')); }); });

@@ -185,6 +185,11 @@ ok('sem erro de JS no fluxo', errs.length === 0, errs.join(' | '));
 
 // 2f. Home = Dashboard (F5 e clique no logo)
 {
+  await pg.evaluate(() => { location.hash = '#/historico'; }); await pg.waitForTimeout(500);
+  ok('linha de última atualização aparece nas telas', await pg.isVisible('#ultAtu') && /atualiza/i.test(await pg.textContent('#ultAtu')), await pg.textContent('#ultAtu'));
+  await pg.click('#ultAtu'); await pg.waitForTimeout(300);
+  ok('clicar na linha abre o registro de modificações', await pg.isVisible('#logModal'), '');
+  await pg.click('#closeLogBtn'); await pg.waitForTimeout(200);
   await pg.evaluate(() => { location.hash = '#/historico'; }); await pg.waitForTimeout(300); await pg.reload(); await pg.waitForTimeout(900);
   ok('F5 mantém a tela atual', (await pg.evaluate(() => location.hash)) === '#/historico', await pg.evaluate(() => location.hash));
   await pg.evaluate(() => { location.hash = '#/cadastro'; }); await pg.waitForTimeout(300); await pg.reload(); await pg.waitForTimeout(900);

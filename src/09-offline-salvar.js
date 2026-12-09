@@ -157,7 +157,7 @@
       if (error && !currentEditId && ehErroRede(error)) { enfileira(record); isDirty = false; setSaveStatus('Sem conexão: ficha de "' + d['f-empresa'] + '" guardada no aparelho e será enviada quando o sinal voltar.'); atualizaOffline(); return true; }
       if (error) throw error;
       currentEditId = data.id; if (data && data.id) currentRow = data;
-      refreshAuditBtn();
+      refreshAuditBtn(); atualizaUltAtu();
       isDirty = false;
       loadAgenda();
       var avisoQ = ($('qldChip') && /falta:/.test($('qldChip').textContent)) ? ' ' + $('qldChip').textContent : '';

@@ -160,6 +160,7 @@
     setNavActive(which);
     var h = '#/' + ROTAS[which];
     if (location.hash !== h) location.hash = h;
+    atualizaUltAtu();
   }
   function showHistoryView(){ showView('hist'); loadHistory(true); }
   function showFichaView(){ showView('cad'); }
@@ -1761,7 +1762,7 @@
           var v = Math.max(0, Number(inp.value) || 0);
           var r = await sb.from('metas').upsert({ vendedor:nome, mes:mesIni, valor:v, updated_at:new Date().toISOString() });
           $('comMetaMsg').textContent = r.error ? 'Não foi possível salvar (rode migration_metas_previsao.sql).' : 'Meta de ' + nome + ' salva.';
-          if (!r.error) renderMeta(allRaw);
+          if (!r.error) { renderMeta(allRaw); logAtividade('metas', 'definiu a meta de ' + nome + ' para R$ ' + v); }
         });
         row.appendChild(inp); row.appendChild(b);
       }
@@ -2662,7 +2663,7 @@
       if (error && !currentEditId && ehErroRede(error)) { enfileira(record); isDirty = false; setSaveStatus('Sem conexão: ficha de "' + d['f-empresa'] + '" guardada no aparelho e será enviada quando o sinal voltar.'); atualizaOffline(); return true; }
       if (error) throw error;
       currentEditId = data.id; if (data && data.id) currentRow = data;
-      refreshAuditBtn();
+      refreshAuditBtn(); atualizaUltAtu();
       isDirty = false;
       loadAgenda();
       var avisoQ = ($('qldChip') && /falta:/.test($('qldChip').textContent)) ? ' ' + $('qldChip').textContent : '';
@@ -3100,7 +3101,7 @@
   atalhosCadencia('contatoProx', function(){ return contatoRow && contatoRow.etapa; });
   // ---------- Multiempresa: empresa ativa, isolamento no cliente e identidade (nome/logo) ----------
   var EMP = null; // { id, codigo, nome, logo_url, papel } — null = banco ainda sem multiempresa
-  var TENANT_TABELAS = { leads:1, lead_contatos:1, lead_etapa_hist:1, lead_audit:1, lead_arquivos:1, lista_opcoes:1, metas:1, config_comercial:1 };
+  var TENANT_TABELAS = { leads:1, lead_contatos:1, lead_etapa_hist:1, lead_audit:1, lead_arquivos:1, lista_opcoes:1, metas:1, config_comercial:1, log_atividade:1 };
   function lsGet(k){ try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } }
   function lsSet(k, v){ try { localStorage.setItem(k, v); } catch (e) {} }
   var forcaEscolha = false; // true logo após digitar e-mail/senha: com várias empresas, sempre pergunta
@@ -3678,7 +3679,7 @@
       var salvar = async function(){
         var x = await sb.rpc('set_membro', { p_empresa: EMP.id, p_user: m.user_id, p_papel: sel.value, p_ativo: ck.checked });
         $('eqMsg').textContent = x.error ? (/ultimo_gestor/.test(x.error.message) ? 'A empresa precisa de ao menos um gestor ativo.' : 'Não foi possível alterar: ' + x.error.message) : 'Acesso atualizado.';
-        if (x.error) loadEquipe();
+        if (x.error) loadEquipe(); else logAtividade('equipe', 'alterou o acesso de ' + m.email + ' (' + sel.value + ', ' + (ck.checked ? 'ativo' : 'inativo') + ')');
       };
       sel.addEventListener('change', salvar); ck.addEventListener('change', salvar);
       var td4 = document.createElement('td'), rm = document.createElement('button'); rm.type = 'button'; rm.className = 'copy-btn'; rm.textContent = 'Remover';
@@ -3686,6 +3687,7 @@
         if (!window.confirm('Remover o acesso de ' + m.email + ' a esta empresa?')) return;
         var x = await sb.rpc('remover_membro', { p_empresa: EMP.id, p_user: m.user_id });
         $('eqMsg').textContent = x.error ? (/ultimo_gestor/.test(x.error.message) ? 'A empresa precisa de ao menos um gestor ativo.' : 'Não foi possível remover: ' + x.error.message) : 'Acesso removido.';
+        if (!x.error) logAtividade('equipe', 'removeu o acesso de ' + m.email);
         loadEquipe();
       });
       td4.appendChild(rm); tr.appendChild(td4);
@@ -3703,7 +3705,7 @@
       var f = await sb.functions.invoke('admin-usuarios', { body: { empresa_id: EMP.id, email: email, senha: senha, papel: papel } });
       if (f.error) { msg.textContent = 'Não foi possível criar o usuário agora.'; return; }
     } else if (r.error) { msg.textContent = 'Não foi possível adicionar: ' + r.error.message; return; }
-    $('eq-email').value = ''; $('eq-senha').value = ''; msg.textContent = 'Acesso adicionado.';
+    $('eq-email').value = ''; $('eq-senha').value = ''; msg.textContent = 'Acesso adicionado.'; logAtividade('equipe', 'adicionou o acesso de ' + email + ' (' + papel + ')');
     loadEquipe();
   });
 
@@ -3716,7 +3718,7 @@
     var r = await sb.from('empresas').update({ segmentos: arr.length ? arr : null }).eq('id', EMP.id);
     if (r.error) { msg.textContent = 'Não foi possível salvar: ' + r.error.message; return; }
     SEG_EMP = arr.length ? arr : null; aplicaPacote(EMP.vertical);
-    msg.textContent = arr.length ? 'Segmentos salvos.' : 'Usando o padrão do tipo de negócio.';
+    msg.textContent = arr.length ? 'Segmentos salvos.' : 'Usando o padrão do tipo de negócio.'; logAtividade('segmentos', arr.length ? 'salvou os segmentos (' + arr.length + ')' : 'voltou ao padrão do tipo de negócio');
   });
 
   // Plano e acessos simultâneos
@@ -3758,7 +3760,7 @@
     msg.textContent = 'Salvando…';
     var r = await sb.from('config_comercial').upsert({ key: 'criterios', value: valor, updated_at: new Date().toISOString() });
     if (r.error) { msg.textContent = 'Não foi possível salvar: ' + r.error.message; return; }
-    CRIT_CFG = valor; computeAndRender(); msg.textContent = 'Critérios salvos.';
+    CRIT_CFG = valor; computeAndRender(); msg.textContent = 'Critérios salvos.'; logAtividade('criterios', 'salvou os critérios da empresa');
   });
 
   // ---- Integrações (API): só o gestor da empresa vê client_id/secret ----
@@ -3790,6 +3792,7 @@
     var r = eqApiTemAtiva ? await sb.rpc('rotacionar_api_key', { p_empresa: EMP.id }) : await sb.rpc('criar_api_key', { p_empresa: EMP.id, p_nome: 'API' });
     $('eqApiBtn').disabled = false;
     if (r.error || !r.data || !r.data[0]) { $('eqApiMsg').textContent = /rotacionar_api_key/.test((r.error && r.error.message) || '') ? 'Rode migration_api_keys_rotacionar.sql no Supabase.' : 'Não foi possível gerar as credenciais.'; return; }
+    logAtividade('api', eqApiTemAtiva ? 'gerou novas credenciais (a anterior foi revogada)' : 'gerou credenciais da API');
     $('eqApiId').value = r.data[0].client_id; $('eqApiSecret').value = r.data[0].client_secret;
     $('eqApiNova').classList.remove('hidden'); $('eqApiMsg').textContent = '';
     loadApiKeys();
@@ -3801,12 +3804,16 @@
   $('eqApiFechar').addEventListener('click', function(){ $('eqApiId').value = ''; $('eqApiSecret').value = ''; $('eqApiNova').classList.add('hidden'); });
 
   // ---- Abas da tela Equipe ----
+  var eqAbaSel = 'equipe';
   function eqAba(nome){
     if (['equipe','crit','api'].indexOf(nome) < 0 || (nome === 'api' && !isGestor)) nome = 'equipe';
     document.querySelectorAll('[data-eqpane]').forEach(function(el){ el.classList.toggle('hidden', el.getAttribute('data-eqpane') !== nome); });
     document.querySelectorAll('[data-eqtab]').forEach(function(b){ var on = b.getAttribute('data-eqtab') === nome; b.classList.toggle('active', on); b.setAttribute('aria-selected', String(on)); });
     try { sessionStorage.setItem('eqAba', nome); } catch (e) {}
+    eqAbaSel = nome;
+    atualizaUltAtu();
   }
+  function eqAbaAtual(){ return eqAbaSel; }
   document.querySelectorAll('[data-eqtab]').forEach(function(b){ b.addEventListener('click', function(){ eqAba(b.getAttribute('data-eqtab')); }); });
   // ---------- PERFIL IDEAL (ICP) ----------
   // Critérios de referência (rascunho para validação): segmento do núcleo, faturamento e porte de usuários.
@@ -4102,4 +4109,81 @@
     if (s && (!f.value || f.dataset.auto === '1')) { f.value = s; f.dataset.auto = '1'; }
   });
   $('f-fluxo').addEventListener('change', function(){ $('f-fluxo').dataset.auto = ''; });
+  // ---------- Última atualização (discreta, no topo de cada tela) + registro de modificações ----------
+  var ultAtuSeq = 0;
+  var LOG_ACAO_ROTULO = { INSERT: 'criou', UPDATE: 'alterou', DELETE: 'apagou' };
+  var LOG_TELA_ROTULO = { equipe: 'Equipe', criterios: 'Critérios', segmentos: 'Segmentos', api: 'Integrações', metas: 'Metas' };
+
+  // Quais fontes alimentam a linha de cada tela.
+  function ultAtuFontes(){
+    var v = typeof currentView === 'undefined' ? null : currentView;
+    if (v === 'eq') {
+      var aba = typeof eqAbaAtual === 'function' ? eqAbaAtual() : 'equipe';
+      return { leads: false, telas: aba === 'crit' ? ['criterios', 'segmentos'] : aba === 'api' ? ['api'] : ['equipe'] };
+    }
+    if (v === 'cad' || v === 'qual' || v === 'acom') return { leads: !!currentEditId, leadId: currentEditId || null, telas: [] };
+    if (v === 'com') return { leads: true, telas: ['metas'] };
+    if (v === 'hoje' || v === 'dash' || v === 'hist' || v === 'qld') return { leads: true, telas: [] };
+    return null;   // admin da plataforma: sem registro por empresa
+  }
+  function ultAtuNome(email){ return email ? (typeof firstNameFromEmail === 'function' ? firstNameFromEmail(email) : String(email).split('@')[0]) : 'sistema'; }
+  function ultAtuFmt(ts){ try { return new Date(ts).toLocaleString('pt-BR', { day:'2-digit', month:'2-digit', year:'numeric', hour:'2-digit', minute:'2-digit' }); } catch (e) { return ''; } }
+
+  async function ultAtuBusca(f, limite){
+    var itens = [];
+    if (f.leads) {
+      var q = sb.from('lead_audit').select('changed_at,changed_by_email,action,old_data,new_data,lead_id').order('changed_at', { ascending:false }).limit(limite);
+      if (f.leadId) q = q.eq('lead_id', f.leadId);
+      var a = await q;
+      (a.data || []).forEach(function(x){
+        var d = x.new_data || x.old_data || {};
+        itens.push({ ts: x.changed_at, email: x.changed_by_email, texto: (LOG_ACAO_ROTULO[x.action] || x.action) + ' a ficha' + (d.empresa ? ' ' + d.empresa : '') });
+      });
+    }
+    if (f.telas && f.telas.length) {
+      var l = await sb.from('log_atividade').select('created_at,user_email,acao,tela').in('tela', f.telas).order('created_at', { ascending:false }).limit(limite);
+      (l.data || []).forEach(function(x){ itens.push({ ts: x.created_at, email: x.user_email, texto: (LOG_TELA_ROTULO[x.tela] || x.tela) + ': ' + x.acao }); });
+    }
+    itens.sort(function(a, b){ return new Date(b.ts) - new Date(a.ts); });
+    return itens;
+  }
+
+  async function atualizaUltAtu(){
+    var el = $('ultAtu'); if (!el) return;
+    var f = ultAtuFontes(), seq = ++ultAtuSeq;
+    if (!f || !EMP || (!f.leads && !(f.telas && f.telas.length))) { el.hidden = true; return; }
+    try {
+      var it = await ultAtuBusca(f, 1);
+      if (seq !== ultAtuSeq) return;
+      if (!it.length) { el.hidden = false; el.textContent = 'Sem atualizações registradas'; return; }
+      el.hidden = false; el.textContent = 'Última atualização: ' + ultAtuFmt(it[0].ts) + ' · ' + ultAtuNome(it[0].email);
+    } catch (e) { el.hidden = true; }
+  }
+
+  async function abreLog(){
+    var f = ultAtuFontes(); if (!f) return;
+    showModal($('logModal'));
+    var list = $('logList'); list.textContent = 'Carregando...';
+    var it = await ultAtuBusca(f, 100);
+    if (!it.length) { list.textContent = 'Sem modificações registradas.'; return; }
+    list.innerHTML = '';
+    it.slice(0, 100).forEach(function(x){
+      var box = document.createElement('div'); box.style.cssText = 'padding:8px 0; border-top:1px solid var(--border);';
+      var h = document.createElement('div'); h.style.fontWeight = '600'; h.textContent = ultAtuFmt(x.ts) + ' · ' + ultAtuNome(x.email);
+      var m = document.createElement('div'); m.className = 'hist-meta'; m.textContent = x.texto;
+      box.appendChild(h); box.appendChild(m); list.appendChild(box);
+    });
+  }
+
+  // Registro de alteração de configuração (best-effort: nunca bloqueia o salvamento).
+  async function logAtividade(tela, acao){
+    try { await sb.from('log_atividade').insert({ tela: tela, acao: String(acao).slice(0, 200) }); } catch (e) {}
+    atualizaUltAtu();
+  }
+
+  $('ultAtu').addEventListener('click', abreLog);
+  $('ultAtu').addEventListener('keydown', function(e){ if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); abreLog(); } });
+  $('closeLogBtn').addEventListener('click', function(){ hideModal($('logModal')); });
+  $('logModal').addEventListener('click', function(e){ if (e.target === this) hideModal(this); });
+  setInterval(function(){ if (!document.hidden && !$('appScreen').classList.contains('hidden')) atualizaUltAtu(); }, 60000);
 })();

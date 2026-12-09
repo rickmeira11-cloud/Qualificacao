@@ -43,6 +43,7 @@
     setNavActive(which);
     var h = '#/' + ROTAS[which];
     if (location.hash !== h) location.hash = h;
+    atualizaUltAtu();
   }
   function showHistoryView(){ showView('hist'); loadHistory(true); }
   function showFichaView(){ showView('cad'); }

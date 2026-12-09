@@ -83,6 +83,7 @@
     <div>
       <div class="eyebrow" id="viewEyebrow">Visão geral › Hoje</div>
       <h1 id="viewTitle">Hoje</h1>
+      <div class="ult-atu" id="ultAtu" role="button" tabindex="0" title="Ver todas as modificações" hidden></div>
     </div>
     <div class="gsearch" id="gsearch" role="search">
       <input type="text" id="gsearchInput" placeholder="Buscar ficha (empresa, contato, CNPJ)  ·  /" autocomplete="off" aria-label="Busca global de fichas">
@@ -984,6 +985,15 @@
   </div>
 </div>
 
+<div class="modal-overlay hidden" id="logModal">
+  <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="logTitle">
+    <div class="modal-head">
+      <h2 id="logTitle">Modificações</h2>
+      <button class="modal-close" id="closeLogBtn" type="button" aria-label="Fechar">&times;</button>
+    </div>
+    <div id="logList"></div>
+  </div>
+</div>
 <div class="modal-overlay hidden" id="auditModal">
   <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="auditTitle">
     <div class="modal-head">
