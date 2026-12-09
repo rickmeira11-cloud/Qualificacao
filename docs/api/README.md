@@ -1,5 +1,7 @@
 # Mira API (v1)
 
+> Documentação interativa pública: **https://qualificacaosys.vercel.app/docs/api/**
+
 API REST para integrar o Mira a CRMs e automações. Contrato completo: [`openapi.yaml`](openapi.yaml).
 
 **Cada empresa só acessa os dados da própria empresa.** A credencial (`client_id` + `client_secret`) pertence a uma empresa e o servidor filtra tudo por ela: ler, criar ou alterar um lead de outra empresa devolve `404`.

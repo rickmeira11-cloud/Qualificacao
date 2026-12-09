@@ -9,7 +9,7 @@ info:
 servers:
   - url: https://{projeto}.supabase.co/functions/v1/api-leads
     variables:
-      projeto: { default: SEU_PROJECT_REF, description: Referência do projeto Supabase }
+      projeto: { default: aoyfuceyzjlvjnnhuloy, description: Referência do projeto Supabase }
 security:
   - basicAuth: []
   - clientHeaders: []
