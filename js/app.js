@@ -3771,8 +3771,9 @@
     var box = $('eqApiLista'); box.innerHTML = '';
     if (r.error) { $('eqApiMsg').textContent = /listar_api_keys/.test(r.error.message || '') ? 'Rode migration_api_keys_ui.sql no Supabase.' : 'Não foi possível carregar as chaves.'; return; }
     $('eqApiMsg').textContent = '';
-    if (!(r.data || []).length) { box.textContent = 'Nenhuma chave criada ainda.'; return; }
-    (r.data || []).forEach(function(k){
+        var ativas = (r.data || []).filter(function(k){ return k.ativo; });
+    if (!ativas.length) { box.textContent = 'Nenhuma chave ativa.'; return; }
+    ativas.forEach(function(k){
       var it = document.createElement('div'); it.className = 'hist-item'; it.style.cursor = 'default';
       var st = k.ativo ? 'ativa' : 'revogada em ' + fmtApiData(k.revoked_at);
       it.innerHTML = '<div class="hist-main"><div class="hist-empresa">' + escapeHtml(k.nome) + ' · <code>' + escapeHtml(k.client_id) + '</code></div>' +
