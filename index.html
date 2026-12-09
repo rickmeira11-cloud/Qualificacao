@@ -682,19 +682,16 @@
     </div>
     <div class="card hidden" id="eqApiCard">
       <h2>Integrações (API)</h2>
-      <p class="side-note">Chaves para sistemas externos (CRM, automações) acessarem <b>somente os dados desta empresa</b>. O secret aparece uma única vez, ao criar. Documentação: <a href="docs/api/" target="_blank" rel="noopener">docs/api</a>.</p>
-      <div class="row2">
-        <div><label for="eq-api-nome">Nome da integração</label><input type="text" id="eq-api-nome" maxlength="60" placeholder="Ex: RD Station, Zapier"></div>
-        <div><button type="button" class="login-submit" id="eqApiBtn" style="width:auto; padding:9px 18px; margin-top:26px;">Criar chave</button></div>
-      </div>
+      <p class="side-note">Credenciais para sistemas externos (CRM, automações) acessarem <b>somente os dados desta empresa</b>. O secret aparece uma única vez, ao gerar. Documentação: <a href="docs/api/" target="_blank" rel="noopener">docs/api</a>.</p>
       <div id="eqApiNova" class="hidden" style="margin:10px 0; padding:12px; border:1px solid var(--border); border-radius:10px;">
         <strong>Copie agora — o secret não será mostrado de novo.</strong>
         <div style="margin-top:8px;"><label>client_id</label><input type="text" id="eqApiId" readonly style="width:100%;"></div>
         <div style="margin-top:8px;"><label>client_secret</label><input type="text" id="eqApiSecret" readonly style="width:100%;"></div>
         <div class="seg-btns" style="margin-top:8px;"><button type="button" class="copy-btn" id="eqApiCopiar">Copiar os dois</button> <button type="button" class="copy-btn" id="eqApiFechar">Já copiei</button></div>
       </div>
+      <div id="eqApiAtiva"></div>
+      <div class="seg-btns" style="margin-top:10px;"><button type="button" class="login-submit" id="eqApiBtn" style="width:auto; padding:9px 18px;">Gerar credenciais</button></div>
       <p class="side-note" id="eqApiMsg" aria-live="polite"></p>
-      <div id="eqApiLista"></div>
     </div>
     <div class="card">
       <h2>Segmentos da empresa</h2>

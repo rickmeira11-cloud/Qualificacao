@@ -99,45 +99,35 @@
   });
 
   // ---- Integrações (API): só o gestor da empresa vê client_id/secret ----
+  var eqApiTemAtiva = false;
   function fmtApiData(v){ return v ? new Date(v).toLocaleString('pt-BR') : '—'; }
   async function loadApiKeys(){
     var card = $('eqApiCard'); if (!card) return;
     if (!isGestor || !EMP) { card.classList.add('hidden'); return; }
     card.classList.remove('hidden');
     var r = await sb.rpc('listar_api_keys', { p_empresa: EMP.id });
-    var box = $('eqApiLista'); box.innerHTML = '';
-    if (r.error) { $('eqApiMsg').textContent = /listar_api_keys/.test(r.error.message || '') ? 'Rode migration_api_keys_ui.sql no Supabase.' : 'Não foi possível carregar as chaves.'; return; }
-    $('eqApiMsg').textContent = '';
-        var ativas = (r.data || []).filter(function(k){ return k.ativo; });
-    if (!ativas.length) { box.textContent = 'Nenhuma chave ativa.'; return; }
+    var box = $('eqApiAtiva'); box.innerHTML = '';
+    if (r.error) { $('eqApiMsg').textContent = /listar_api_keys/.test(r.error.message || '') ? 'Rode migration_api_keys_ui.sql no Supabase.' : 'Não foi possível carregar as credenciais.'; return; }
+    var ativas = (r.data || []).filter(function(k){ return k.ativo; });
+    eqApiTemAtiva = ativas.length > 0;
+    $('eqApiBtn').textContent = eqApiTemAtiva ? 'Gerar novas credenciais' : 'Gerar credenciais';
+    if (!eqApiTemAtiva) { box.textContent = 'Nenhuma credencial ativa.'; return; }
     ativas.forEach(function(k){
-      var it = document.createElement('div'); it.className = 'hist-item'; it.style.cursor = 'default';
-      var st = k.ativo ? 'ativa' : 'revogada em ' + fmtApiData(k.revoked_at);
-      it.innerHTML = '<div class="hist-main"><div class="hist-empresa">' + escapeHtml(k.nome) + ' · <code>' + escapeHtml(k.client_id) + '</code></div>' +
-        '<div class="hist-meta">' + st + ' · criada em ' + fmtApiData(k.created_at) + ' · último uso: ' + fmtApiData(k.last_used_at) + ' · limite ' + k.limite_min + '/min</div></div>';
-      if (k.ativo) {
-        var b = document.createElement('button'); b.type = 'button'; b.className = 'copy-btn'; b.textContent = 'Revogar'; b.style.margin = '0';
-        b.addEventListener('click', async function(){
-          if (!confirm('Revogar a chave "' + k.nome + '"? Integrações que a usam deixam de funcionar.')) return;
-          var x = await sb.rpc('revogar_api_key', { p_id: k.id });
-          $('eqApiMsg').textContent = x.error ? 'Não foi possível revogar.' : 'Chave revogada.';
-          loadApiKeys();
-        });
-        it.appendChild(b);
-      }
+      var it = document.createElement('div');
+      it.innerHTML = '<div class="hist-empresa">client_id: <code>' + escapeHtml(k.client_id) + '</code></div>' +
+        '<div class="hist-meta">ativa · criada em ' + fmtApiData(k.created_at) + ' · último uso: ' + fmtApiData(k.last_used_at) + ' · limite ' + k.limite_min + '/min · o secret não é exibido novamente</div>';
       box.appendChild(it);
     });
   }
   $('eqApiBtn').addEventListener('click', async function(){
-    var nome = $('eq-api-nome').value.trim();
-    if (!nome) { $('eqApiMsg').textContent = 'Informe um nome para a integração.'; return; }
     if (!isGestor || !EMP) return;
+    if (eqApiTemAtiva && !confirm('ATENÇÃO: esta ação é IRREVERSÍVEL.\n\nA credencial atual será revogada na hora e qualquer integração que a use deixará de funcionar até você atualizar o novo client_id e client_secret.\n\nDeseja mesmo revogar a credencial atual e gerar uma nova?')) return;
     $('eqApiBtn').disabled = true;
-    var r = await sb.rpc('criar_api_key', { p_empresa: EMP.id, p_nome: nome });
+    var r = eqApiTemAtiva ? await sb.rpc('rotacionar_api_key', { p_empresa: EMP.id }) : await sb.rpc('criar_api_key', { p_empresa: EMP.id, p_nome: 'API' });
     $('eqApiBtn').disabled = false;
-    if (r.error || !r.data || !r.data[0]) { $('eqApiMsg').textContent = 'Não foi possível criar a chave.'; return; }
+    if (r.error || !r.data || !r.data[0]) { $('eqApiMsg').textContent = /rotacionar_api_key/.test((r.error && r.error.message) || '') ? 'Rode migration_api_keys_rotacionar.sql no Supabase.' : 'Não foi possível gerar as credenciais.'; return; }
     $('eqApiId').value = r.data[0].client_id; $('eqApiSecret').value = r.data[0].client_secret;
-    $('eqApiNova').classList.remove('hidden'); $('eq-api-nome').value = ''; $('eqApiMsg').textContent = '';
+    $('eqApiNova').classList.remove('hidden'); $('eqApiMsg').textContent = '';
     loadApiKeys();
   });
   $('eqApiCopiar').addEventListener('click', function(){
