@@ -16,7 +16,7 @@ const RESEND_API_KEY = Deno.env.get('RESEND_API_KEY');
 const CRON_SECRET = Deno.env.get('CRON_SECRET');
 const GESTOR_EMAIL = Deno.env.get('GESTOR_EMAIL');
 const RESEND_FROM = Deno.env.get('RESEND_FROM') || 'Qualificação Systêxtil <onboarding@resend.dev>';
-const APP_URL = Deno.env.get('APP_URL') || 'https://qualificacaosys.vercel.app';
+const APP_URL = Deno.env.get('APP_URL') || 'https://miralead.vercel.app';
 
 const esc = (s: unknown) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]!));
 const fmtDay = (s: string) => { const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(s || ''); return m ? `${m[3]}/${m[2]}/${m[1]}` : ''; };

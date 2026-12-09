@@ -1,6 +1,6 @@
 # Mira API (v1)
 
-> Documentação interativa pública: **https://qualificacaosys.vercel.app/docs/api/**
+> Documentação interativa pública: **https://miralead.vercel.app/docs/api/**
 
 API REST para integrar o Mira a CRMs e automações. Contrato completo: [`openapi.yaml`](openapi.yaml).
 
