@@ -167,3 +167,23 @@ select.crit.hidden-crit{ display:none; }
 .ia-msg{ margin:6px 0 12px; padding:10px 12px; border-left:3px solid var(--accent, #2563eb); background:var(--surface-2); border-radius:6px; white-space:pre-wrap; }
 .ia-lista{ margin:4px 0 12px; padding-left:20px; line-height:1.55; }
 .ia-atencao{ padding:10px 12px; border-left:3px solid #d97706; background:var(--surface-2); border-radius:6px; margin:0 0 12px; }
+
+/* Hoje: linhas de contato em 2 níveis (info + ações) e SLA compacto */
+#hojeAgora .hist-item{ align-items:center; row-gap:8px; }
+#hojeAgora .hist-item:has(> .lote-cb){ display:grid; grid-template-columns:auto minmax(0,1fr) auto; column-gap:12px; }
+#hojeAgora .hist-item > .hist-right:last-child:not(:nth-last-child(2)){ grid-column:auto; }
+#hojeAgora .hist-item:has(> .lote-cb) > .hist-right:last-child{ grid-column:2 / -1; justify-content:flex-start; gap:6px; }
+#hojeAgora .hist-item:not(:has(> .lote-cb)) > .hist-right:last-child{ flex-basis:100%; justify-content:flex-start; }
+#hojeAgora .hist-item .hist-right .copy-btn{ padding:5px 10px; font-size:.8rem; }
+#hojeAgora .hist-item .hist-right input[type=date]{ border-radius:8px; }
+#hojeAgora .hist-empresa{ font-size:1rem; }
+#hojeSla .tbl{ width:100%; }
+#hojeSla .tbl td{ vertical-align:middle; padding:9px 10px; }
+#hojeSla .tbl td:first-child{ font-weight:600; }
+#hojeSla .tbl td:last-child{ text-align:right; white-space:nowrap; }
+#hojeSla .tbl th:nth-child(2), #hojeSla .tbl th:nth-child(3), #hojeSla .tbl td:nth-child(2), #hojeSla .tbl td:nth-child(3){ text-align:center; width:22%; }
+#hojeSla .tbl td:nth-child(2), #hojeSla .tbl td:nth-child(3){ font-weight:700; font-size:1.05rem; }
+@media (max-width:700px){
+  #hojeAgora .hist-item:has(> .lote-cb){ grid-template-columns:auto minmax(0,1fr); }
+  #hojeSla .tbl td:last-child{ text-align:left; }
+}
