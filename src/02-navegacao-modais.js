@@ -6,6 +6,7 @@
       var b = $(k + 'Btn'); b.classList.toggle('active', ativo === k);
       if (ativo === k) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
     });
+    if (typeof atualizaBottomNav === 'function') atualizaBottomNav(ativo, which);
     var emDash = which === 'hoje' || which === 'dash' || which === 'com' || which === 'qld';
     $('dashTabsWrap').classList.toggle('hidden', !emDash);
     [['hoje','tabHoje'],['dash','tabDash'],['com','tabCom'],['qld','tabQld']].forEach(function(t){

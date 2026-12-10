@@ -133,3 +133,17 @@ select.crit.hidden-crit{ display:none; }
 .rs-li b{ margin-right:6px; }
 .rs-li.warn{ border-left-color:#d97706; }
 .rs-li.ok{ border-left-color:#16a34a; }
+
+/* Barra inferior no celular */
+.bottom-nav{ display:none; }
+@media (max-width:900px){
+  .bottom-nav{ display:grid; grid-template-columns:repeat(4,1fr); position:fixed; left:0; right:0; bottom:0; z-index:40; background:var(--surface); border-top:1px solid var(--border); padding:6px 4px calc(6px + env(safe-area-inset-bottom)); box-shadow:0 -2px 10px rgba(0,0,0,.06); }
+  .bottom-nav button{ display:flex; flex-direction:column; align-items:center; gap:2px; background:none; border:0; padding:6px 2px; font:inherit; font-size:.72rem; font-weight:600; color:var(--text-dim); cursor:pointer; min-height:48px; }
+  .bottom-nav button.active{ color:var(--accent, #2563eb); }
+  .bottom-nav .bn-novo svg{ background:var(--accent, #2563eb); color:#fff; border-radius:50%; padding:5px; width:34px; height:34px; margin-top:-14px; box-shadow:0 2px 8px rgba(0,0,0,.2); }
+  .main-col{ padding-bottom:72px; }
+  .to-top{ bottom:84px; }
+  .save-bar{ bottom:76px !important; }
+  .sidebar{ z-index:50; }
+}
+@media print{ .bottom-nav{ display:none !important; } }

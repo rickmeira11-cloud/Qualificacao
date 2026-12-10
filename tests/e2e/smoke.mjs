@@ -83,6 +83,20 @@ await go('cadastro');
 ok('cadastro mostra a busca de cliente por CNPJ ou nome', await pg.isVisible('#cbInput'), '');
 await go('qualificacao');
 ok('ficha em abas: qualificação abre sem bloqueio e cadastro fica a um clique', !(await pg.isVisible('#semCliente')) && await pg.isVisible('.crit-btns') && !(await pg.isVisible('#f-empresa')) && (await pg.click('#fichaTabs [data-ftab="1"]'), await pg.waitForTimeout(200), await pg.isVisible('#f-empresa')), '');
+{
+  const vp = pg.viewportSize();
+  ok('barra inferior oculta no desktop', !(await pg.isVisible('#bottomNav')), '');
+  await pg.setViewportSize({ width: 390, height: 800 }); await pg.waitForTimeout(200);
+  ok('barra inferior aparece no celular com 4 atalhos', await pg.isVisible('#bottomNav') && (await pg.$$('#bottomNav [data-bn]')).length === 4, '');
+  await pg.click('#bottomNav [data-bn="hist"]'); await pg.waitForTimeout(300);
+  ok('atalho Leads abre a lista e fica ativo', (await pg.evaluate(() => location.hash)) === '#/historico' && await pg.$eval('#bottomNav [data-bn="hist"]', e => e.classList.contains('active')), '');
+  await pg.click('#bottomNav [data-bn="menu"]'); await pg.waitForTimeout(200);
+  ok('atalho Menu abre o menu lateral', await pg.evaluate(() => document.body.classList.contains('nav-open')), '');
+  await pg.evaluate(() => document.body.classList.remove('nav-open'));
+  await pg.setViewportSize(vp); await pg.waitForTimeout(200);
+  await pg.evaluate(() => { location.hash = '#/cadastro'; }); await pg.waitForTimeout(300);
+}
+
 await go('cadastro');
 await pg.fill('#f-empresa', 'Rascunho Teste'); await pg.waitForTimeout(1000);
 ok('autosave guarda rascunho local e mostra completude', (await pg.evaluate(() => Object.keys(localStorage).filter(k => /^rascunhoLead:/.test(k) && /Rascunho Teste/.test(localStorage[k])).length)) === 1 && /Essencial 1\/4/.test(await pg.textContent('#cbCompl')), await pg.textContent('#cbCompl'));
