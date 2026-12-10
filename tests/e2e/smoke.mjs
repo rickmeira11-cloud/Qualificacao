@@ -63,7 +63,7 @@ ok('telas abrem sem erro de JS', errs.length === 0, errs.join(' | '));
   ok('menu tem só "Dashboard" (sem Hoje/Comercial soltos)', menu.dash && !menu.hoje && !menu.com);
   for (const [h, tab] of [['hoje', 'tabHoje'], ['painel', 'tabDash'], ['comercial', 'tabCom']]) {
     await pg.evaluate(x => { location.hash = '#/' + x; }, h); await pg.waitForTimeout(300);
-    const r = await pg.evaluate(t => ({ tabs: !document.getElementById('dashTabsWrap').classList.contains('hidden'), on: document.getElementById(t).classList.contains('active'), nav: document.getElementById('dashBtn').classList.contains('active') }), tab);
+    const r = await pg.evaluate(t => ({ tabs: !document.getElementById('dashTabsWrap').classList.contains('hidden'), on: document.getElementById(t).classList.contains('active'), nav: document.getElementById(t === 'tabHoje' ? 'dashBtn' : 'painelBtn').classList.contains('active') }), tab);
     ok('aba ' + tab + ' ativa em #/' + h, r.tabs && r.on && r.nav, JSON.stringify(r));
   }
   await pg.evaluate(() => { location.hash = '#/historico'; }); await pg.waitForTimeout(400);
@@ -144,7 +144,7 @@ ok('selecionar cliente carrega a ficha', /Alfa/.test(await pg.textContent('#cbAt
 // 2e. Menu e fluxo Histórico de Leads
 {
   const mn = await pg.evaluate(() => ({ cad: !!document.getElementById('cadBtn'), novo: !!document.getElementById('novoBtn'), txt: document.getElementById('histBtn').textContent.trim() }));
-  ok('menu: Lista de Leads no lugar de Cadastro, com botão Novo Lead', !mn.cad && mn.novo && /Lista de Leads/.test(mn.txt), JSON.stringify(mn));
+  ok('menu: Leads no lugar de Cadastro, com botão Novo lead', !mn.cad && mn.novo && /^Leads/.test(mn.txt.trim()), JSON.stringify(mn));
   await go('historico'); await pg.click('#histNovoBtn'); await pg.waitForTimeout(300);
   ok('Novo Lead abre cadastro em branco', (await pg.evaluate(() => location.hash)) === '#/cadastro' && (await pg.inputValue('#f-empresa')) === '', '');
   await pg.fill('#f-empresa', 'Gama Ltda'); await pg.fill('#f-cnpj', '11.444.777/0001-61');

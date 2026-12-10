@@ -2,7 +2,7 @@
   var isPlataformaAdmin = false, admEmpresaId = null, admLista = [];
   async function detectaAdminPlataforma(){
     try { var r = await sb.rpc('is_plataforma_admin'); isPlataformaAdmin = r && r.data === true; } catch (e) { isPlataformaAdmin = false; }
-    $('admBtn').classList.toggle('hidden', !isPlataformaAdmin); $('admSec').classList.toggle('hidden', !isPlataformaAdmin);
+    $('admBtn').classList.toggle('hidden', !isPlataformaAdmin); atualizaCfgSec();
   }
   $('admBtn').addEventListener('click', function(){ location.hash = '#/' + ROTAS.adm; });
   function showAdmView(){ showView('adm'); loadAdm(); }
