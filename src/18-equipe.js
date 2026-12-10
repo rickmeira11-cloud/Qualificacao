@@ -1,7 +1,7 @@
   // ---------- Equipe: o gestor gere os acessos da própria empresa ----------
   function mostraBtnEquipe(){ $('eqBtn').classList.toggle('hidden', !(isGestor && EMP)); atualizaCfgSec(); }
   $('eqBtn').addEventListener('click', function(){ location.hash = '#/' + ROTAS.eq; });
-  function showEquipeView(){ showView('eq'); loadEquipe(); carregaSegsEq(); loadPlanoAcessos(); montaCriterios(); loadApiKeys(); var ult = 'equipe'; try { ult = sessionStorage.getItem('eqAba') || 'equipe'; } catch (e) {} eqAba(ult); }
+  function showEquipeView(){ showView('eq'); loadEquipe(); carregaSegsEq(); loadPlanoAcessos(); montaCriterios(); loadApiKeys(); if (typeof loadIaConfig === 'function') loadIaConfig(); var ult = 'equipe'; try { ult = sessionStorage.getItem('eqAba') || 'equipe'; } catch (e) {} eqAba(ult); }
   async function loadEquipe(){
     var r = await sb.rpc('membros_empresa', { p_empresa: EMP.id });
     var tb = $('eqTabela').querySelector('tbody'); tb.innerHTML = '';

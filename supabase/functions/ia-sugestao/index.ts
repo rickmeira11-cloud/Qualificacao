@@ -5,6 +5,8 @@
 //   GROQ_API_KEY      -> Groq (tem plano gratuito com limite de uso)             modelo padrão: llama-3.3-70b-versatile
 //   ANTHROPIC_API_KEY -> Anthropic (pago)                                        modelo padrão: claude-haiku-5-5
 // Opcional: IA_MODELO para trocar o modelo do provedor escolhido.
+// Por empresa: o gestor pode escolher provedor/modelo (e chave própria) em Equipe > Integrações (tabela empresa_ia).
+// 'padrao' usa a configuração da plataforma acima. Requer a migration migration_empresa_ia.sql.
 //
 // Deploy: Dashboard > Edge Functions > Create a new function > "ia-sugestao" > colar este código > Deploy
 // (Verify JWT LIGADO). Depois, em Edge Functions > Secrets, adicionar a chave do provedor escolhido.
@@ -29,8 +31,8 @@ const MODELO = Deno.env.get('IA_MODELO') || MODELOS[PROVEDOR] || '';
 
 // Groq troca/desativa modelos com frequência: sem IA_MODELO definido, escolhe o primeiro disponível da lista preferida
 // (consulta /models da própria conta); se nenhum da lista existir, usa qualquer modelo de chat.
-async function modeloGroq(key: string): Promise<string> {
-  if (Deno.env.get('IA_MODELO')) return MODELO;
+async function modeloGroq(key: string, escolhido: string, fixo: boolean): Promise<string> {
+  if (fixo) return escolhido;
   try {
     const r = await fetch('https://api.groq.com/openai/v1/models', { headers: { Authorization: 'Bearer ' + key } });
     const o = await r.json();
@@ -41,12 +43,13 @@ async function modeloGroq(key: string): Promise<string> {
     const chat = ids.find((i) => !/whisper|guard|tts|orpheus|playai|prompt/i.test(i));
     if (chat) return chat;
   } catch (_) { /* usa o padrão */ }
-  return MODELO;
+  return escolhido;
 }
 
-async function chamaIA(prompt: string): Promise<string> {
-  const key = KEYS[PROVEDOR]!;
-  if (PROVEDOR === 'gemini') {
+type Cfg = { provedor: string; key: string; modelo: string; fixo: boolean };
+async function chamaIA(prompt: string, cfg: Cfg): Promise<string> {
+  const { provedor, key, modelo: MODELO } = cfg;
+  if (provedor === 'gemini') {
     const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(MODELO)}:generateContent`, {
       method: 'POST', headers: { 'x-goog-api-key': key, 'content-type': 'application/json' },
       body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }], generationConfig: { responseMimeType: 'application/json', maxOutputTokens: 700, temperature: 0.4 } }),
@@ -55,8 +58,8 @@ async function chamaIA(prompt: string): Promise<string> {
     if (!r.ok) throw new Error('IA indisponível: ' + corta(o?.error?.message || r.status, 200));
     return (o.candidates?.[0]?.content?.parts || []).map((p: any) => p.text || '').join('');
   }
-  if (PROVEDOR === 'groq') {
-    const modelo = await modeloGroq(key);
+  if (provedor === 'groq') {
+    const modelo = await modeloGroq(key, MODELO, cfg.fixo);
     const r = await fetch('https://api.groq.com/openai/v1/chat/completions', {
       method: 'POST', headers: { Authorization: 'Bearer ' + key, 'content-type': 'application/json' },
       body: JSON.stringify({ model: modelo, max_tokens: 700, temperature: 0.4, response_format: { type: 'json_object' }, messages: [{ role: 'user', content: prompt }] }),
@@ -75,6 +78,7 @@ async function chamaIA(prompt: string): Promise<string> {
 }
 const SUPABASE_URL = Deno.env.get('SUPABASE_URL');
 const ANON_KEY = Deno.env.get('SUPABASE_ANON_KEY');
+const SERVICE_ROLE_KEY = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -86,7 +90,6 @@ const corta = (s: unknown, n: number) => String(s ?? '').slice(0, n);
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders });
   try {
-    if (!PROVEDOR) throw new Error('Nenhuma chave de IA configurada (GEMINI_API_KEY, GROQ_API_KEY ou ANTHROPIC_API_KEY em Edge Functions > Secrets).');
     if (!SUPABASE_URL || !ANON_KEY) throw new Error('Configuração do Supabase ausente.');
     const authHeader = req.headers.get('Authorization');
     if (!authHeader) throw new Error('Não autenticado.');
@@ -121,7 +124,20 @@ Regras: não invente dados que não estão abaixo; se faltarem informações imp
 Dados do lead:
 ${JSON.stringify(dados)}`;
 
-    const texto = await chamaIA(prompt);
+    // Configuração da empresa (escolhida pelo gestor); 'padrao' = IA da plataforma.
+    let cfg: Cfg | null = PROVEDOR ? { provedor: PROVEDOR, key: KEYS[PROVEDOR]!, modelo: MODELO, fixo: !!Deno.env.get('IA_MODELO') } : null;
+    if (SERVICE_ROLE_KEY && lead.empresa_id) {
+      const adm = createClient(SUPABASE_URL, SERVICE_ROLE_KEY, { auth: { persistSession: false } });
+      const ec = await adm.from('empresa_ia').select('provedor,modelo,api_key').eq('empresa_id', lead.empresa_id).maybeSingle();
+      const e = ec.data;
+      if (e && e.provedor && e.provedor !== 'padrao') {
+        const key = e.api_key || KEYS[e.provedor];
+        if (!key) throw new Error('A IA escolhida pela empresa (' + e.provedor + ') está sem chave. Informe a chave em Equipe > Integrações ou escolha o padrão da plataforma.');
+        cfg = { provedor: e.provedor, key, modelo: e.modelo || MODELOS[e.provedor], fixo: !!e.modelo };
+      }
+    }
+    if (!cfg) throw new Error('Nenhuma IA configurada (defina GEMINI_API_KEY, GROQ_API_KEY ou ANTHROPIC_API_KEY em Edge Functions > Secrets, ou uma IA própria em Equipe > Integrações).');
+    const texto = await chamaIA(prompt, cfg);
     const m = texto.match(/\{[\s\S]*\}/);
     if (!m) throw new Error('Resposta da IA fora do formato esperado.');
     const s = JSON.parse(m[0]);

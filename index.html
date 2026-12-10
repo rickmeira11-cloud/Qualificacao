@@ -728,6 +728,19 @@
     </div>
     </div>
     <div id="eqPaneApi" data-eqpane="api" class="hidden">
+    <div class="card hidden" id="eqIaCard">
+      <h2>Inteligência artificial</h2>
+      <p class="side-note">Usada em "✨ Sugerir próxima ação". Por padrão a empresa usa a IA da plataforma. Se preferir, escolha outro provedor e modelo; você pode informar a <b>sua própria chave</b> (ela fica guardada no servidor e nunca é mostrada de novo). Não vão CNPJ, e-mail, telefone nem nome do contato.</p>
+      <div class="row3">
+        <div><label for="eqIaProv">Provedor</label><select id="eqIaProv"><option value="padrao">Padrão da plataforma</option><option value="groq">Groq</option><option value="gemini">Google Gemini</option><option value="anthropic">Anthropic (Claude)</option></select></div>
+        <div><label for="eqIaModelo">Modelo (opcional)</label><input type="text" id="eqIaModelo" maxlength="100" placeholder="Em branco = modelo recomendado" autocomplete="off"></div>
+        <div><label for="eqIaChave">Chave da API (opcional)</label><input type="password" id="eqIaChave" autocomplete="new-password" placeholder="Em branco = manter / usar a da plataforma"></div>
+      </div>
+      <label class="chk" style="margin-top:8px;"><input type="checkbox" id="eqIaLimpar"> Remover a chave própria salva</label>
+      <p class="side-note" id="eqIaDica"></p>
+      <div class="seg-btns" style="margin-top:10px;"><button type="button" class="login-submit" id="eqIaSalvar" style="width:auto; padding:9px 18px;">Salvar IA da empresa</button></div>
+      <p class="side-note" id="eqIaMsg" aria-live="polite"></p>
+    </div>
     <div class="card hidden" id="eqApiCard">
       <h2>Integrações (API)</h2>
       <p class="side-note">Credenciais para sistemas externos (CRM, automações) acessarem <b>somente os dados desta empresa</b>. O secret aparece uma única vez, ao gerar. Documentação: <a href="docs/api/" target="_blank" rel="noopener">docs/api</a>.</p>
