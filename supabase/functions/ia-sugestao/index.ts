@@ -52,7 +52,7 @@ async function chamaIA(prompt: string, cfg: Cfg): Promise<string> {
   if (provedor === 'gemini') {
     const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(MODELO)}:generateContent`, {
       method: 'POST', headers: { 'x-goog-api-key': key, 'content-type': 'application/json' },
-      body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }], generationConfig: { responseMimeType: 'application/json', maxOutputTokens: 700, temperature: 0.4 } }),
+      body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }], generationConfig: { responseMimeType: 'application/json', maxOutputTokens: 1500, temperature: 0.2 } }),
     });
     const o = await r.json();
     if (!r.ok) throw new Error('IA indisponível: ' + corta(o?.error?.message || r.status, 200));
@@ -62,7 +62,7 @@ async function chamaIA(prompt: string, cfg: Cfg): Promise<string> {
     const modelo = await modeloGroq(key, MODELO, cfg.fixo);
     const r = await fetch('https://api.groq.com/openai/v1/chat/completions', {
       method: 'POST', headers: { Authorization: 'Bearer ' + key, 'content-type': 'application/json' },
-      body: JSON.stringify({ model: modelo, max_tokens: 700, temperature: 0.4, response_format: { type: 'json_object' }, messages: [{ role: 'user', content: prompt }] }),
+      body: JSON.stringify({ model: modelo, max_tokens: 1500, temperature: 0.2, response_format: { type: 'json_object' }, messages: [{ role: 'user', content: prompt }] }),
     });
     const o = await r.json();
     if (!r.ok) throw new Error('IA indisponível: ' + corta(o?.error?.message || r.status, 200));
@@ -70,7 +70,7 @@ async function chamaIA(prompt: string, cfg: Cfg): Promise<string> {
   }
   const r = await fetch('https://api.anthropic.com/v1/messages', {
     method: 'POST', headers: { 'x-api-key': key, 'anthropic-version': '2023-06-01', 'content-type': 'application/json' },
-    body: JSON.stringify({ model: MODELO, max_tokens: 700, messages: [{ role: 'user', content: prompt }] }),
+    body: JSON.stringify({ model: MODELO, max_tokens: 1500, messages: [{ role: 'user', content: prompt }] }),
   });
   const o = await r.json();
   if (!r.ok) throw new Error('IA indisponível: ' + corta(o?.error?.message || r.status, 200));
@@ -128,7 +128,7 @@ Dados do lead:
 ${JSON.stringify(dados)}`;
     const promptResumo = `Você é um assistente de vendas B2B. Resuma o lead abaixo para o vendedor ler em 10 segundos antes de ligar.
 Responda SOMENTE com um JSON válido: {"resumo":["3 a 4 tópicos curtos (máx. 110 caracteres cada) com o que mais importa: quem é o lead, situação atual/etapa, dores ou gatilho de compra, último contato"],"atencao":"1 frase sobre o principal risco ou pendência, ou string vazia se não houver"}
-Regras: use SOMENTE os dados abaixo, não invente nada; se faltar informação relevante, diga isso em um dos tópicos; português do Brasil.
+Regras: use SOMENTE os dados abaixo, não invente nada; se faltar informação relevante, diga isso em um dos tópicos; português do Brasil; não use aspas duplas nem quebras de linha dentro dos textos.
 
 Dados do lead:
 ${JSON.stringify(dados)}`;
