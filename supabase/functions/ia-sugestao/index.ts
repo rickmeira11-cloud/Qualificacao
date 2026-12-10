@@ -94,7 +94,7 @@ Deno.serve(async (req) => {
     const authHeader = req.headers.get('Authorization');
     if (!authHeader) throw new Error('Não autenticado.');
     const body = await req.json();
-    const leadId = body.leadId, modoMsg = body.modo === 'mensagem';
+    const leadId = body.leadId, modoMsg = body.modo === 'mensagem', modoResumo = body.modo === 'resumo';
     if (!leadId) throw new Error('leadId é obrigatório.');
 
     // O lead é lido COM O LOGIN de quem chamou: o RLS decide se pode ver.
@@ -126,7 +126,13 @@ Responda SOMENTE com um JSON válido: {"mensagem":"texto"}
 
 Dados do lead:
 ${JSON.stringify(dados)}`;
-    const prompt = modoMsg ? promptMsg : `Você é um coach de vendas B2B de software de gestão (ERP). Com base nos dados do lead abaixo, sugira A PRÓXIMA AÇÃO comercial.
+    const promptResumo = `Você é um assistente de vendas B2B. Resuma o lead abaixo para o vendedor ler em 10 segundos antes de ligar.
+Responda SOMENTE com um JSON válido: {"resumo":["3 a 4 tópicos curtos (máx. 110 caracteres cada) com o que mais importa: quem é o lead, situação atual/etapa, dores ou gatilho de compra, último contato"],"atencao":"1 frase sobre o principal risco ou pendência, ou string vazia se não houver"}
+Regras: use SOMENTE os dados abaixo, não invente nada; se faltar informação relevante, diga isso em um dos tópicos; português do Brasil.
+
+Dados do lead:
+${JSON.stringify(dados)}`;
+    const prompt = modoResumo ? promptResumo : modoMsg ? promptMsg : `Você é um coach de vendas B2B de software de gestão (ERP). Com base nos dados do lead abaixo, sugira A PRÓXIMA AÇÃO comercial.
 Responda SOMENTE com um JSON válido, sem texto fora dele, neste formato:
 {"acao":"frase curta e objetiva (máx. 120 caracteres) para o campo Próximo passo","motivo":"por que essa ação, em 1-2 frases","prazo_dias":número inteiro de dias úteis até o próximo contato (1 a 14),"mensagem":"rascunho curto de mensagem para o contato (WhatsApp), sem inventar fatos, sem nome do contato, ou string vazia se não fizer sentido"}
 Regras: não invente dados que não estão abaixo; se faltarem informações importantes, a ação deve ser coletá-las; seja específico, em português do Brasil.
@@ -151,6 +157,11 @@ ${JSON.stringify(dados)}`;
     const m = texto.match(/\{[\s\S]*\}/);
     if (!m) throw new Error('Resposta da IA fora do formato esperado.');
     const s = JSON.parse(m[0]);
+    if (modoResumo) {
+      const itens = (Array.isArray(s.resumo) ? s.resumo : []).map((x: unknown) => corta(x, 160)).filter(Boolean).slice(0, 5);
+      if (!itens.length) throw new Error('A IA não retornou o resumo.');
+      return json({ resumo: itens, atencao: corta(s.atencao, 240) });
+    }
     if (modoMsg) { if (!s.mensagem) throw new Error('A IA não retornou a mensagem.'); return json({ mensagem: corta(s.mensagem, 900) }); }
     const prazo = Math.min(14, Math.max(1, Math.round(Number(s.prazo_dias) || 3)));
     return json({ sugestao: { acao: corta(s.acao, 200), motivo: corta(s.motivo, 400), prazo_dias: prazo, mensagem: corta(s.mensagem, 600) } });

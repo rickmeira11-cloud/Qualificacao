@@ -18,6 +18,7 @@
     if (!currentEditId) return;
     if (isDirty && !window.confirm('Há alterações não salvas. A IA usa a versão salva do lead. Continuar?')) return;
     if (!window.confirm('Enviar os dados comerciais deste lead para a IA?\n\nNão vão CNPJ, e-mail, telefone nem nome do contato.')) return;
+    $('iaTitle').textContent = '✨ Próxima ação sugerida';
     var b = $('qkIa'); b.disabled = true; var t0 = b.textContent; b.textContent = '✨ Pensando…';
     try {
       var res = await sb.functions.invoke('ia-sugestao', { body: { leadId: currentEditId } });
@@ -71,5 +72,28 @@
       $('msgTexto').value = txt; atualizaMsgLinks();
       $('msgAviso').textContent = 'Mensagem gerada por IA. Revise antes de enviar.';
     } catch (e) { console.error(e); $('msgAviso').textContent = 'Não foi possível gerar com IA agora.'; }
+    finally { b.disabled = false; b.textContent = t0; }
+  });
+
+  // ---------- IA: RESUMO DO LEAD ----------
+  // Só leitura: mostra 3-4 tópicos e um ponto de atenção; não altera nada no lead.
+  $('qkResumo').addEventListener('click', async function(){
+    if (!currentEditId) return;
+    if (isDirty && !window.confirm('Há alterações não salvas. A IA usa a versão salva do lead. Continuar?')) return;
+    if (!window.confirm('Enviar os dados comerciais deste lead para a IA gerar o resumo?\n\nNão vão CNPJ, e-mail, telefone nem nome do contato.')) return;
+    var b = $('qkResumo'); b.disabled = true; var t0 = b.textContent; b.textContent = '✨ Resumindo…';
+    iaSug = null;
+    try {
+      var res = await sb.functions.invoke('ia-sugestao', { body: { leadId: currentEditId, modo: 'resumo' } });
+      var erro = null;
+      if (res.error || !res.data || !res.data.resumo) {
+        erro = (res.data && res.data.error) || (res.error && res.error.message) || 'Erro desconhecido.';
+        if (res.error && res.error.context && res.error.context.json) { try { var cj = await res.error.context.json(); erro = (cj && (cj.error || cj.message)) || erro; } catch (_) {} }
+      }
+      $('iaTitle').textContent = '✨ Resumo do lead';
+      if (erro) { iaMostra('<p>Não foi possível gerar o resumo agora.</p><p class="side-note">' + escapeHtml(erro) + '</p>', false); return; }
+      iaMostra('<ul class="ia-lista">' + res.data.resumo.map(function(x){ return '<li>' + escapeHtml(x) + '</li>'; }).join('') + '</ul>' +
+        (res.data.atencao ? '<p class="ia-atencao"><b>Atenção:</b> ' + escapeHtml(res.data.atencao) + '</p>' : ''), false);
+    } catch (e) { console.error(e); $('iaTitle').textContent = '✨ Resumo do lead'; iaMostra('<p>Não foi possível gerar o resumo agora.</p>', false); }
     finally { b.disabled = false; b.textContent = t0; }
   });
