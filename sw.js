@@ -1,5 +1,5 @@
 // Service worker: cache do app shell para abrir sem sinal. Dados do Supabase nunca são cacheados.
-var CACHE = 'leads-shell-v103';
+var CACHE = 'leads-shell-v104';
 var SHELL = ['./', 'index.html', 'css/style.css', 'css/mira.css', 'mira/logo-claro.svg', 'mira/logo-escuro.svg', 'js/app.js',  'manifest.webmanifest', 'logo-systextil.png', 'icons/icon-192.png', 'icons/icon-512.png'];
 self.addEventListener('install', function(e){
   e.waitUntil(caches.open(CACHE).then(function(c){ return c.addAll(SHELL); }).then(function(){ return self.skipWaiting(); }));

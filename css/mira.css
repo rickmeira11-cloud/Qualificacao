@@ -280,3 +280,27 @@ select.crit.hidden-crit{ display:none; }
   #hojeSlaCard:has(.side-note:last-child){ padding:10px 14px; }
 }
 @media (max-width:700px){ #dashTabsWrap{ margin-bottom:0; } #hojeView .side-note#hojeStatus:empty{ display:none; } }
+
+/* Painel no celular */
+@media (max-width:700px){
+  /* tabelas sem rótulos (data-l) mantêm formato de tabela com rolagem lateral */
+  .tbl:not(:has(td[data-l])){ display:table; width:100%; }
+  .tbl:not(:has(td[data-l])) thead{ display:table-header-group; }
+  .tbl:not(:has(td[data-l])) tbody{ display:table-row-group; }
+  .tbl:not(:has(td[data-l])) tr{ display:table-row; }
+  .tbl:not(:has(td[data-l])) td, .tbl:not(:has(td[data-l])) th{ display:table-cell; width:auto; white-space:nowrap; padding:8px 10px; border-top:1px solid var(--border); }
+  /* KPIs: rótulo quebra em vez de cortar, valor menor */
+  .kpi span, .kpi .kpi-l, #dashView .kpi-grid .kpi > :not(b){ white-space:normal !important; overflow:visible !important; text-overflow:clip !important; }
+  #dashView .kpi-grid .kpi b, #comView .kpi-grid .kpi b, #hojeView .kpi-grid .kpi b{ font-size:1.3rem; overflow-wrap:anywhere; }
+  .kpi-grid .kpi{ min-width:0; padding:12px !important; }
+  /* barras: rótulo em cima, barra embaixo em largura total */
+  #dashView .bar-row, #comView .bar-row{ grid-template-columns:1fr auto; row-gap:4px; }
+  #dashView .bar-row .bar-label, #comView .bar-row .bar-label{ grid-column:1; white-space:normal; }
+  #dashView .bar-row .bar-val, #comView .bar-row .bar-val{ grid-column:2; grid-row:1; }
+  #dashView .bar-row .bar-track, #comView .bar-row .bar-track{ grid-column:1 / -1; grid-row:2; }
+  /* abas do painel rolam sem cortar visualmente */
+  .dash-tabs{ overflow-x:auto; flex-wrap:nowrap; scrollbar-width:none; }
+  .dash-tabs::-webkit-scrollbar{ display:none; }
+  .dash-tab{ flex:0 0 auto; padding:10px 12px; }
+  #dashView .card, #comView .card{ padding:14px; }
+}
