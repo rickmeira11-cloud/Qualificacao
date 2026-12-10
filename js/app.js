@@ -2088,7 +2088,11 @@
         var b4 = document.createElement('button'); b4.type = 'button'; b4.className = 'copy-btn'; b4.style.margin = '0'; b4.textContent = '📞 Liguei';
         b4.title = 'Registra ligação feita e reagenda pela cadência da etapa';
         b4.addEventListener('click', function(){ if (!confirmaAcao('Registrar "Ligação realizada" com "' + (r.empresa || 'lead') + '" e reagendar o próximo contato pela cadência da etapa?')) return; quickRegistro(r, 'Ligação realizada.', [b1, b2, b3, b4]); });
-        box.appendChild(dt); box.appendChild(b1); box.appendChild(b2); box.appendChild(b3); box.appendChild(b4);
+        var more = document.createElement('div'); more.className = 'hist-more hidden';
+        more.appendChild(dt); more.appendChild(b1); more.appendChild(b2); more.appendChild(b3);
+        var bm = document.createElement('button'); bm.type = 'button'; bm.className = 'copy-btn'; bm.style.margin = '0'; bm.textContent = '⋯'; bm.title = 'Mais ações'; bm.setAttribute('aria-expanded', 'false'); bm.setAttribute('aria-label', 'Mais ações para ' + (r.empresa || 'lead'));
+        bm.addEventListener('click', function(){ var h = more.classList.toggle('hidden'); bm.setAttribute('aria-expanded', String(!h)); });
+        box.appendChild(b4);
         var tel = normalizaTelefone(r.contato_telefone);
         if (tel) {
           var b5 = document.createElement('button'); b5.type = 'button'; b5.className = 'copy-btn'; b5.style.margin = '0'; b5.textContent = '💬 WhatsApp';
@@ -2101,6 +2105,7 @@
           });
           box.appendChild(b5);
         }
+        box.appendChild(bm); box.appendChild(more);
         it.appendChild(box);
       }
       el.appendChild(it);

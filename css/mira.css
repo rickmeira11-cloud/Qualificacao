@@ -187,3 +187,5 @@ select.crit.hidden-crit{ display:none; }
   #hojeAgora .hist-item:has(> .lote-cb){ grid-template-columns:auto minmax(0,1fr); }
   #hojeSla .tbl td:last-child{ text-align:left; }
 }
+.hist-more{ display:flex; flex-wrap:wrap; align-items:center; gap:6px; flex-basis:100%; }
+.hist-more.hidden{ display:none; }
