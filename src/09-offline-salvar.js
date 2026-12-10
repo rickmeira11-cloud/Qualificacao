@@ -44,7 +44,7 @@
   window.addEventListener('offline', atualizaOffline);
   if ('serviceWorker' in navigator) { window.addEventListener('load', function(){ navigator.serviceWorker.register('sw.js').catch(function(){}); }); }
 
-  // Campos obrigatórios por situação da ficha (Rascunho exige só empresa e CNPJ).
+  // Campos obrigatórios por situação da ficha (Rascunho exige só o nome da empresa).
   function camposFaltando(){
     var v = function(id){ return String($(id).value || '').trim(); };
     var st = $('f-status').value || 'Rascunho', f = [];
@@ -71,7 +71,6 @@
       return false;
     }
     var cnpjDig = $('f-cnpj').value.replace(/\D/g, '');
-    if (!cnpjDig) { setSaveStatus('Informe o CNPJ da empresa antes de salvar.', true); focaCampo('f-cnpj'); return false; }
     if (cnpjDig) {
       if (!validaCnpj(cnpjDig)) { setSaveStatus('CNPJ inválido. Confira os 14 dígitos.', true); focaCampo('f-cnpj'); return false; }
       var dupC = sb.from('leads').select('id,empresa').is('deleted_at', null).eq('cnpj', cnpjDig).limit(1);
@@ -156,7 +155,7 @@
       if (error && currentEditId && ehErroRede(error)) { enfileiraEdicao(currentEditId, record, currentRow && currentRow.updated_at); isDirty = false; setSaveStatus('Sem conexão: alterações de "' + d['f-empresa'] + '" guardadas no aparelho e serão enviadas quando o sinal voltar.'); atualizaOffline(); return true; }
       if (error && !currentEditId && ehErroRede(error)) { enfileira(record); isDirty = false; setSaveStatus('Sem conexão: ficha de "' + d['f-empresa'] + '" guardada no aparelho e será enviada quando o sinal voltar.'); atualizaOffline(); return true; }
       if (error) throw error;
-      currentEditId = data.id; if (data && data.id) currentRow = data;
+      currentEditId = data.id; if (data && data.id) currentRow = data; atualizaTelaFicha();
       refreshAuditBtn(); atualizaUltAtu();
       isDirty = false;
       loadAgenda();

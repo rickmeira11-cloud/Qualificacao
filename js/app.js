@@ -2550,7 +2550,7 @@
   window.addEventListener('offline', atualizaOffline);
   if ('serviceWorker' in navigator) { window.addEventListener('load', function(){ navigator.serviceWorker.register('sw.js').catch(function(){}); }); }
 
-  // Campos obrigatórios por situação da ficha (Rascunho exige só empresa e CNPJ).
+  // Campos obrigatórios por situação da ficha (Rascunho exige só o nome da empresa).
   function camposFaltando(){
     var v = function(id){ return String($(id).value || '').trim(); };
     var st = $('f-status').value || 'Rascunho', f = [];
@@ -2577,7 +2577,6 @@
       return false;
     }
     var cnpjDig = $('f-cnpj').value.replace(/\D/g, '');
-    if (!cnpjDig) { setSaveStatus('Informe o CNPJ da empresa antes de salvar.', true); focaCampo('f-cnpj'); return false; }
     if (cnpjDig) {
       if (!validaCnpj(cnpjDig)) { setSaveStatus('CNPJ inválido. Confira os 14 dígitos.', true); focaCampo('f-cnpj'); return false; }
       var dupC = sb.from('leads').select('id,empresa').is('deleted_at', null).eq('cnpj', cnpjDig).limit(1);
@@ -2662,7 +2661,7 @@
       if (error && currentEditId && ehErroRede(error)) { enfileiraEdicao(currentEditId, record, currentRow && currentRow.updated_at); isDirty = false; setSaveStatus('Sem conexão: alterações de "' + d['f-empresa'] + '" guardadas no aparelho e serão enviadas quando o sinal voltar.'); atualizaOffline(); return true; }
       if (error && !currentEditId && ehErroRede(error)) { enfileira(record); isDirty = false; setSaveStatus('Sem conexão: ficha de "' + d['f-empresa'] + '" guardada no aparelho e será enviada quando o sinal voltar.'); atualizaOffline(); return true; }
       if (error) throw error;
-      currentEditId = data.id; if (data && data.id) currentRow = data;
+      currentEditId = data.id; if (data && data.id) currentRow = data; atualizaTelaFicha();
       refreshAuditBtn(); atualizaUltAtu();
       isDirty = false;
       loadAgenda();
@@ -2750,22 +2749,23 @@
   function mostraPasso(n){
     stepAtual = n;
     atualizaTelaFicha();
+    if (n > 1) { var alvo = document.querySelector('#fichaView [data-step^="' + n + '"]'); if (alvo) setTimeout(function(){ alvo.scrollIntoView({ behavior:'smooth', block:'start' }); }, 30); }
   }
+  // Ficha única: todas as seções na mesma tela, sem bloqueio (Cadastro, Qualificação e Acompanhamento).
   function atualizaTelaFicha(){
-    var n = stepAtual, tem = !!currentEditId, bloqueado = n > 1 && !tem;
-    document.querySelectorAll('#fichaView [data-step]').forEach(function(el){ el.classList.toggle('step-hidden', el.dataset.step.split(' ').indexOf(String(n)) < 0 || bloqueado); });
-    $('semCliente').classList.toggle('hidden', !bloqueado);
+    var tem = !!currentEditId;
+    document.querySelectorAll('#fichaView [data-step]').forEach(function(el){ el.classList.remove('step-hidden'); });
+    $('semCliente').classList.add('hidden');
     $('agendaCard').classList.add('step-hidden');
-    $('timelineCard').classList.toggle('step-hidden', n !== 3);
-    $('stepActions').classList.toggle('step-hidden', bloqueado);
+    $('timelineCard').classList.toggle('step-hidden', !tem);
+    $('stepActions').classList.remove('step-hidden');
     var emp = ($('f-empresa').value || '').trim(), cnpj = ($('f-cnpj').value || '').trim();
-    $('cbAtual').textContent = tem ? ('Lead: ' + (emp || 'sem nome') + (cnpj ? ' · ' + cnpj : '')) : (n === 1 ? 'Novo lead (ainda não salvo)' : 'Nenhum lead selecionado');
+    $('cbAtual').textContent = tem ? ('Lead: ' + (emp || 'sem nome') + (cnpj ? ' · ' + cnpj : '')) : 'Novo lead (ainda não salvo)';
     $('cbAtual').classList.toggle('on', tem);
-    $('stepPrev').classList.toggle('hidden', n === 1);
-    $('stepNext').classList.toggle('hidden', n === 3);
-    $('stepNext').textContent = n === 1 ? (tem ? 'Continuar →' : 'Salvar e continuar →') : 'Continuar →';
-    $('stepScore').classList.toggle('hidden', n === 1 || bloqueado);
-    $('cbNovo').classList.toggle('hidden', n !== 1);
+    $('stepPrev').classList.add('hidden');
+    $('stepNext').classList.add('hidden');
+    $('stepScore').classList.toggle('hidden', !tem);
+    $('cbNovo').classList.remove('hidden');
     aplicaRoteiro();
   }
   ['f-empresa', 'f-cnpj'].forEach(function(id){ $(id).addEventListener('input', atualizaTelaFicha); });
@@ -2785,7 +2785,7 @@
   var roteiroPref = false;
   try { roteiroPref = localStorage.getItem('roteiroAberto') === '1'; } catch(e) {}
   function aplicaRoteiro(){
-    var tela = stepAtual === 2 && !!currentEditId, aberto = tela && roteiroPref;
+    var tela = !!currentEditId, aberto = tela && roteiroPref;
     $('roteiroToggle').classList.toggle('hidden', !tela);
     $('fichaSide').classList.toggle('hidden', !aberto);
     $('fichaGrid').classList.toggle('no-side', !aberto);

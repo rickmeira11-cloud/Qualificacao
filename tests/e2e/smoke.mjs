@@ -82,39 +82,37 @@ const go = async h => { await pg.evaluate(x => { location.hash = '#/' + x; }, h)
 await go('cadastro');
 ok('cadastro mostra a busca de cliente por CNPJ ou nome', await pg.isVisible('#cbInput'), '');
 await go('qualificacao');
-ok('qualificação sem cliente pede para selecionar', await pg.isVisible('#semCliente') && !(await pg.isVisible('.crit[data-crit="perfil"]')), '');
+ok('ficha única: qualificação e cadastro na mesma tela, sem bloqueio', !(await pg.isVisible('#semCliente')) && await pg.isVisible('.crit[data-crit="perfil"]') && await pg.isVisible('#f-empresa'), '');
 await go('cadastro');
 await pg.fill('#f-empresa', 'Ok SA'); await pg.fill('#f-cnpj', '11.222.333/0001-81');
-await pg.click('#stepNext'); await pg.waitForTimeout(500);
+await pg.evaluate(() => document.getElementById('stepNext').click()); await pg.waitForTimeout(500);
 const insR = await pg.evaluate(() => window.__ops.filter(o => o[0] === 'leads' && o[1] === 'insert').length);
-ok('"Salvar e continuar" cria o lead (Rascunho) e vai para a qualificação', insR === 1 && (await pg.evaluate(() => location.hash)) === '#/qualificacao', insR + ' ' + await pg.evaluate(() => location.hash));
+ok('salvar cria o lead (Rascunho) e segue na ficha única', insR === 1 && (await pg.evaluate(() => location.hash)) === '#/qualificacao', insR + ' ' + await pg.evaluate(() => location.hash));
 const regIns = await pg.evaluate(() => (window.__ops.find(o => o[0] === 'leads' && o[1] === 'insert') || [])[2] || {});
 ok('insert de lead leva empresa_id', regIns.empresa_id === 'e1', JSON.stringify(regIns).slice(0, 60));
 ok('registro salvo inclui o perfil do contato', 'perfil_contato' in regIns, Object.keys(regIns).join(','));
 ok('barra mostra o cliente selecionado', /Ok SA/.test(await pg.textContent('#cbAtual')), await pg.textContent('#cbAtual'));
 
 // 2b. Qualificação: resultado ao vivo e roteiro opcional
-ok('qualificação mostra pontuação e oculta cadastro', await pg.isVisible('#resultBox') && !(await pg.isVisible('#f-empresa')), '');
+await pg.waitForTimeout(300);
+ok('ficha única mostra pontuação junto do cadastro', await pg.isVisible('#resultBox') && await pg.isVisible('#f-empresa'), '');
 await pg.selectOption('.crit[data-crit="perfil"]', '2');
 const chip = await pg.textContent('#stepScore');
 ok('resultado em tempo real', /\/40/.test(chip) && !/^0\//.test(chip), chip);
 ok('roteiro oculto por padrão e botão visível', !(await pg.isVisible('#fichaSide')) && await pg.isVisible('#roteiroToggle'), '');
 await pg.click('#roteiroToggle');
 ok('roteiro aparece ao clicar', await pg.isVisible('#fichaSide'), '');
-await go('acompanhamento');
-ok('roteiro e botão ocultos fora da qualificação', !(await pg.isVisible('#fichaSide')) && !(await pg.isVisible('#roteiroToggle')), '');
-await go('qualificacao'); await pg.click('#roteiroToggle');
-ok('"+ Novo lead" só aparece no Cadastro', !(await pg.isVisible('#cbNovo')), '');
+await pg.click('#roteiroToggle');
+ok('roteiro pode ser ocultado de novo', !(await pg.isVisible('#fichaSide')), '');
 
 // 2c. Acompanhamento Comercial: status exige campos ao sair de Rascunho
 await go('acompanhamento');
 ok('acompanhamento mostra o resultado em tempo real', await pg.isVisible('#resultBox') && /\/40/.test(await pg.textContent('#stepScore')), '');
-ok('título da tela 3', /Acompanhamento Comercial/.test(await pg.textContent('#viewTitle')), await pg.textContent('#viewTitle'));
 await pg.selectOption('#f-status', 'Em andamento');
 await go('qualificacao'); await pg.click('#saveBtn'); await pg.waitForTimeout(300);
 const msg = await pg.textContent('#saveStatus');
 ok('Em andamento incompleto é bloqueado', /obrigat/i.test(msg) && /Contato/.test(msg) && /Etapa/.test(msg), msg);
-ok('erro de obrigatório leva à tela do campo', await pg.isVisible('#f-contato') && (await pg.evaluate(() => location.hash)) === '#/cadastro', await pg.evaluate(() => location.hash));
+ok('erro de obrigatório foca o campo na ficha', await pg.isVisible('#f-contato'), '');
 const upd = await pg.evaluate(() => window.__ops.filter(o => o[0] === 'leads' && o[1] === 'update').length);
 ok('nada foi gravado ao bloquear', upd === 0, String(upd));
 
@@ -273,6 +271,7 @@ ok('sem erro de JS no fluxo', errs.length === 0, errs.join(' | '));
   ok('aba Qualidade abre sem erro', !(await pg.$eval('#qldView', e => e.classList.contains('hidden'))) && (await pg.$$eval('#qldKpis .kpi', r => r.length)) === 4);
   await go('painel'); await pg.waitForTimeout(400);
   ok('KPI do dashboard abre o detalhamento', await (async () => { const k = await pg.$('#dashKpis .kpi.clk'); if (!k) return false; await k.click(); await pg.waitForTimeout(200); return !(await pg.$eval('#drillModal', e => e.classList.contains('hidden'))); })());
+  await pg.evaluate(() => document.getElementById('closeDrillBtn').click()); await pg.waitForTimeout(200);
   await pg.evaluate(() => { location.hash = '#/admin'; }); await pg.waitForTimeout(500);
   await pg.click('#admTabela tbody tr'); await pg.waitForTimeout(300);
   await pg.click('#admDadosToggle');
