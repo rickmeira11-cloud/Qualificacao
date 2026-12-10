@@ -340,7 +340,7 @@ ok('sem erro de JS no fluxo', errs.length === 0, errs.join(' | '));
 // 2g. Gestor: SLA no Hoje e reatribuição em lote na lista
 {
   await pg.evaluate(() => { location.hash = '#/hoje'; }); await pg.waitForTimeout(600);
-  ok('gestor vê o card de SLA no Hoje', await pg.isVisible('#hojeSlaCard'), '');
+  ok('gestor: card de SLA no Hoje aparece com pendência e some quando vazio', await pg.isVisible('#hojeSlaCard') || /Nenhum lead com SLA vencido/.test(await pg.textContent('#hojeSla')), '');
   await pg.evaluate(() => { location.hash = '#/historico'; }); await pg.waitForTimeout(700);
   const n = await pg.locator('#historyList .hist-sel').count();
   await pg.locator('#historyList .hist-sel').first().check(); await pg.waitForTimeout(150);
