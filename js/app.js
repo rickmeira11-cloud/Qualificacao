@@ -2046,19 +2046,20 @@
         dt.setAttribute('aria-label', 'Nova data de contato para ' + (r.empresa || 'ficha')); dt.value = r.proxima_contato || '';
         var b1 = document.createElement('button'); b1.type = 'button'; b1.className = 'copy-btn'; b1.style.margin = '0'; b1.textContent = 'Reagendar';
         var b2 = document.createElement('button'); b2.type = 'button'; b2.className = 'copy-btn'; b2.style.margin = '0'; b2.textContent = 'Registrar contato';
-        b1.addEventListener('click', function(){ if (dt.value) quickUpdate(r, { proxima_contato: dt.value }, [b1, b2]); });
+        b1.addEventListener('click', function(){ if (dt.value && confirmaAcao('Reagendar o próximo contato de "' + (r.empresa || 'lead') + '" para ' + dt.value.split('-').reverse().join('/') + '?')) quickUpdate(r, { proxima_contato: dt.value }, [b1, b2]); });
         b2.addEventListener('click', function(){ openContato(r); });
         var b3 = document.createElement('button'); b3.type = 'button'; b3.className = 'copy-btn'; b3.style.margin = '0'; b3.textContent = 'Mensagem';
         b3.addEventListener('click', function(){ openMensagem(r); });
         var b4 = document.createElement('button'); b4.type = 'button'; b4.className = 'copy-btn'; b4.style.margin = '0'; b4.textContent = '📞 Liguei';
         b4.title = 'Registra ligação feita e reagenda pela cadência da etapa';
-        b4.addEventListener('click', function(){ quickRegistro(r, 'Ligação realizada.', [b1, b2, b3, b4]); });
+        b4.addEventListener('click', function(){ if (!confirmaAcao('Registrar "Ligação realizada" com "' + (r.empresa || 'lead') + '" e reagendar o próximo contato pela cadência da etapa?')) return; quickRegistro(r, 'Ligação realizada.', [b1, b2, b3, b4]); });
         box.appendChild(dt); box.appendChild(b1); box.appendChild(b2); box.appendChild(b3); box.appendChild(b4);
         var tel = normalizaTelefone(r.contato_telefone);
         if (tel) {
           var b5 = document.createElement('button'); b5.type = 'button'; b5.className = 'copy-btn'; b5.style.margin = '0'; b5.textContent = '💬 WhatsApp';
           b5.title = 'Abre o WhatsApp com a mensagem da etapa e registra o envio';
           b5.addEventListener('click', function(){
+            if (!confirmaAcao('Abrir o WhatsApp para "' + (r.empresa || 'lead') + '" e registrar o envio com reagendamento pela cadência?')) return;
             var msg = montaMensagem(MODELOS_MSG[r.etapa || ''] != null ? (r.etapa || '') : '', r, nomeApp());
             window.open('https://wa.me/' + tel + '?text=' + encodeURIComponent(msg), '_blank', 'noopener');
             quickRegistro(r, 'WhatsApp enviado.', [b1, b2, b3, b4, b5]);
@@ -2091,6 +2092,7 @@
       var d = new Date(); d.setHours(0,0,0,0);
       while (n > 0) { d.setDate(d.getDate() + 1); if (d.getDay() !== 0 && d.getDay() !== 6) n--; }
       var ids = rows.filter(function(r, i){ return boxes[i].checked; }).map(function(r){ return r.id; });
+      if (!confirmaAcao('Reagendar ' + ids.length + ' lead(s) em ' + n + ' dia(s) útil(eis)?')) return;
       $('loteBtn').disabled = true;
       var res = await sb.from('leads').update({ proxima_contato: isoDay(d) }).in('id', ids);
       if (res.error) { console.error(res.error); $('loteMsg').textContent = 'Não foi possível reagendar agora.'; $('loteBtn').disabled = false; return; }
@@ -2768,6 +2770,7 @@
     $('stepScore').classList.toggle('hidden', !tem);
     $('cbNovo').classList.remove('hidden');
     aplicaRoteiro();
+    atualizaAcoesRapidas();
   }
   document.querySelectorAll('#fichaTabs [data-ftab]').forEach(function(b){ b.addEventListener('click', function(){ location.hash = '#/' + ROTAS[ROTA_PASSO[Number(b.dataset.ftab)]]; window.scrollTo({ top:0 }); }); });
   ['f-empresa', 'f-cnpj'].forEach(function(id){ $(id).addEventListener('input', atualizaTelaFicha); });
@@ -4261,4 +4264,39 @@
     }
   }
   montaCritBtns();
+  // ---------- AÇÕES DE 1 TOQUE (sempre com confirmação) ----------
+  function confirmaAcao(msg){ return window.confirm(msg); }
+  function atualizaAcoesRapidas(){
+    var box = $('cbQuick'); if (!box) return;
+    var tem = !!currentEditId && !!currentRow, tel = tem ? normalizaTelefone(currentRow.contato_telefone) : '';
+    box.classList.toggle('hidden', !tem);
+    $('qkLigar').classList.toggle('hidden', !tel); $('qkWhats').classList.toggle('hidden', !tel);
+  }
+  function qkNome(){ return (currentRow && currentRow.empresa) || 'este lead'; }
+  $('qkLigar').addEventListener('click', function(){
+    var tel = normalizaTelefone(currentRow && currentRow.contato_telefone); if (!tel) return;
+    if (confirmaAcao('Ligar para ' + qkNome() + ' (' + (currentRow.contato_telefone || tel) + ')?')) window.location.href = 'tel:+' + tel;
+  });
+  $('qkWhats').addEventListener('click', function(){
+    var tel = normalizaTelefone(currentRow && currentRow.contato_telefone); if (!tel) return;
+    if (!confirmaAcao('Abrir o WhatsApp para ' + qkNome() + ' e registrar o envio com reagendamento pela cadência?')) return;
+    var msg = montaMensagem(MODELOS_MSG[currentRow.etapa || ''] != null ? (currentRow.etapa || '') : '', currentRow, nomeApp());
+    window.open('https://wa.me/' + tel + '?text=' + encodeURIComponent(msg), '_blank', 'noopener');
+    quickRegistro(currentRow, 'WhatsApp enviado.', [$('qkWhats')]);
+  });
+  $('qkRegistrar').addEventListener('click', function(){ if (currentRow) openContato(currentRow); });
+  document.querySelectorAll('[data-qkdias]').forEach(function(b){
+    b.addEventListener('click', async function(){
+      if (!currentRow || !currentEditId) return;
+      var d = new Date(); d.setHours(0,0,0,0); d.setDate(d.getDate() + Number(b.dataset.qkdias));
+      var iso = isoDay(d);
+      if (!confirmaAcao('Agendar o próximo contato de ' + qkNome() + ' para ' + iso.split('-').reverse().join('/') + '?')) return;
+      b.disabled = true;
+      var r = await sb.from('leads').update({ proxima_contato: iso }).eq('id', currentEditId);
+      b.disabled = false;
+      if (r.error) { console.error(r.error); window.alert('Não foi possível agendar agora.'); return; }
+      currentRow.proxima_contato = iso; $('f-proxima-contato').value = iso;
+      setSaveStatus('Próximo contato agendado para ' + iso.split('-').reverse().join('/') + '.');
+    });
+  });
 })();

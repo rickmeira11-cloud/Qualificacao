@@ -1,0 +1,35 @@
+  // ---------- AÇÕES DE 1 TOQUE (sempre com confirmação) ----------
+  function confirmaAcao(msg){ return window.confirm(msg); }
+  function atualizaAcoesRapidas(){
+    var box = $('cbQuick'); if (!box) return;
+    var tem = !!currentEditId && !!currentRow, tel = tem ? normalizaTelefone(currentRow.contato_telefone) : '';
+    box.classList.toggle('hidden', !tem);
+    $('qkLigar').classList.toggle('hidden', !tel); $('qkWhats').classList.toggle('hidden', !tel);
+  }
+  function qkNome(){ return (currentRow && currentRow.empresa) || 'este lead'; }
+  $('qkLigar').addEventListener('click', function(){
+    var tel = normalizaTelefone(currentRow && currentRow.contato_telefone); if (!tel) return;
+    if (confirmaAcao('Ligar para ' + qkNome() + ' (' + (currentRow.contato_telefone || tel) + ')?')) window.location.href = 'tel:+' + tel;
+  });
+  $('qkWhats').addEventListener('click', function(){
+    var tel = normalizaTelefone(currentRow && currentRow.contato_telefone); if (!tel) return;
+    if (!confirmaAcao('Abrir o WhatsApp para ' + qkNome() + ' e registrar o envio com reagendamento pela cadência?')) return;
+    var msg = montaMensagem(MODELOS_MSG[currentRow.etapa || ''] != null ? (currentRow.etapa || '') : '', currentRow, nomeApp());
+    window.open('https://wa.me/' + tel + '?text=' + encodeURIComponent(msg), '_blank', 'noopener');
+    quickRegistro(currentRow, 'WhatsApp enviado.', [$('qkWhats')]);
+  });
+  $('qkRegistrar').addEventListener('click', function(){ if (currentRow) openContato(currentRow); });
+  document.querySelectorAll('[data-qkdias]').forEach(function(b){
+    b.addEventListener('click', async function(){
+      if (!currentRow || !currentEditId) return;
+      var d = new Date(); d.setHours(0,0,0,0); d.setDate(d.getDate() + Number(b.dataset.qkdias));
+      var iso = isoDay(d);
+      if (!confirmaAcao('Agendar o próximo contato de ' + qkNome() + ' para ' + iso.split('-').reverse().join('/') + '?')) return;
+      b.disabled = true;
+      var r = await sb.from('leads').update({ proxima_contato: iso }).eq('id', currentEditId);
+      b.disabled = false;
+      if (r.error) { console.error(r.error); window.alert('Não foi possível agendar agora.'); return; }
+      currentRow.proxima_contato = iso; $('f-proxima-contato').value = iso;
+      setSaveStatus('Próximo contato agendado para ' + iso.split('-').reverse().join('/') + '.');
+    });
+  });

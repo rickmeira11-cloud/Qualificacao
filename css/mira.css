@@ -107,3 +107,9 @@ select.crit.hidden-crit{ display:none; }
 .crit-btns button.on.cb-nao{ background:#dc2626; }
 .score-item.feito .crit-name::after{ content:" ✓"; color:#16a34a; }
 @media (max-width:700px){ .crit-btns button small{ display:none; } }
+
+/* Ações rápidas na barra do lead */
+.cb-quick{ display:flex; flex-wrap:wrap; gap:6px; align-items:center; flex-basis:100%; }
+.cb-quick .copy-btn{ margin:0; }
+.qk-agenda{ display:inline-flex; gap:6px; align-items:center; font-size:.82rem; color:var(--text-dim); margin-left:auto; }
+.cb-quick{ order:10; }

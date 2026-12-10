@@ -92,6 +92,17 @@ const regIns = await pg.evaluate(() => (window.__ops.find(o => o[0] === 'leads' 
 ok('insert de lead leva empresa_id', regIns.empresa_id === 'e1', JSON.stringify(regIns).slice(0, 60));
 ok('registro salvo inclui o perfil do contato', 'perfil_contato' in regIns, Object.keys(regIns).join(','));
 ok('barra mostra o cliente selecionado', /Ok SA/.test(await pg.textContent('#cbAtual')), await pg.textContent('#cbAtual'));
+{
+  await pg.evaluate(() => { window.__msgs = []; window.__ok = false; window.__al = window.alert; window.alert = m => window.__msgs.push('ALERT ' + m); window.__oc = window.confirm; window.confirm = m => { window.__msgs.push(m); return window.__ok; }; });
+  const nUpd = () => pg.evaluate(() => window.__ops.filter(o => o[0] === 'leads' && o[1] === 'update').length);
+  const antes = await nUpd();
+  await pg.evaluate(() => document.querySelector('[data-qkdias="3"]').click()); await pg.waitForTimeout(300);
+  ok('ação rápida pede confirmação e cancelar não grava', (await pg.evaluate(() => window.__msgs.some(m => /Agendar o pr/.test(m)))) && (await nUpd()) === antes, '');
+  await pg.evaluate(() => { window.__ok = true; });
+  await pg.evaluate(() => document.querySelector('[data-qkdias="3"]').click()); await pg.waitForTimeout(400);
+  ok('confirmar agenda o próximo contato', (await nUpd()) === antes + 1, '');
+  await pg.evaluate(() => { window.confirm = window.__oc; window.alert = window.__al; for (let i = window.__ops.length - 1; i >= 0; i--) if (window.__ops[i][0] === 'leads' && window.__ops[i][1] === 'update') window.__ops.splice(i, 1); });
+}
 
 // 2b. Qualificação: resultado ao vivo e roteiro opcional
 await pg.waitForTimeout(300);
