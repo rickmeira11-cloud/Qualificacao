@@ -30,7 +30,37 @@
   $('closeDrillBtn').addEventListener('click', function(){ hideModal($('drillModal')); });
   function dgVal(r){ return Number(r.valor_oportunidade) || 0; }
   function dgSemana(d){ var x = new Date(d); x.setHours(0,0,0,0); x.setDate(x.getDate() - ((x.getDay() + 6) % 7)); return x; }
+  // Adoção: uso por vendedor no período (criados, movimentados, disciplina de agenda e última atividade).
+  function dgAdocao(rows){
+    var card = $('dashAdocaoCard'); if (!card) return;
+    card.classList.toggle('hidden', !isGestor); if (!isGestor) return;
+    var m = {};
+    rows.forEach(function(r){
+      var v = r.vendedor || '—', o = m[v] = m[v] || { cri:0, mov:0, ab:0, comProx:0, ult:0 };
+      o.cri++;
+      var cr = new Date(r.created_at).getTime(), up = new Date(r.updated_at || r.created_at).getTime();
+      if (up - cr > 60000) o.mov++;
+      if (dgAberta(r)) { o.ab++; if (r.proxima_contato) o.comProx++; }
+      if (up > o.ult) o.ult = up;
+    });
+    var tb = $('dashAdocao').querySelector('tbody'); tb.innerHTML = '';
+    var nomes = Object.keys(m).sort(function(a, b){ return m[b].ult - m[a].ult; });
+    nomes.forEach(function(v){
+      var o = m[v], dias = o.ult ? Math.floor((Date.now() - o.ult) / 86400000) : null, tr = document.createElement('tr');
+      var ult = dias == null ? '—' : (dias === 0 ? 'hoje' : dias === 1 ? 'ontem' : 'há ' + dias + ' dias');
+      var pct = o.ab ? Math.round(o.comProx / o.ab * 100) + '%' : '—';
+      [vn(v), o.cri, o.mov, pct, ult].forEach(function(c, i){
+        var td = document.createElement('td'); td.textContent = c;
+        if (i === 4 && dias != null && dias > 7) { td.style.color = 'var(--bad)'; td.style.fontWeight = '700'; }
+        if (i === 3 && o.ab && o.comProx / o.ab < 0.7) td.style.color = 'var(--bad)';
+        tr.appendChild(td);
+      });
+      tb.appendChild(tr);
+    });
+    if (!nomes.length) { var t0 = document.createElement('tr'), c0 = document.createElement('td'); c0.colSpan = 5; c0.textContent = 'Sem leads no período.'; t0.appendChild(c0); tb.appendChild(t0); }
+  }
   function renderDashGestor(rows, ctx){
+    try { dgAdocao(rows); } catch (e) { console.error(e); }
     var hoje = new Date(); hoje.setHours(0,0,0,0);
     var abertas = rows.filter(dgAberta);
     var ganhas = rows.filter(function(r){ return r.status === 'Ganha'; });
