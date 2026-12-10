@@ -27,6 +27,7 @@
     aplicaRoteiro();
     atualizaAcoesRapidas();
     atualizaRascunho();
+    dupReset();
   }
   document.querySelectorAll('#fichaTabs [data-ftab]').forEach(function(b){ b.addEventListener('click', function(){ location.hash = '#/' + ROTAS[ROTA_PASSO[Number(b.dataset.ftab)]]; window.scrollTo({ top:0 }); }); });
   ['f-empresa', 'f-cnpj'].forEach(function(id){ $(id).addEventListener('input', atualizaTelaFicha); });

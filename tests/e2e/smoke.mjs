@@ -100,6 +100,7 @@ ok('ficha em abas: qualificação abre sem bloqueio e cadastro fica a um clique'
 await go('cadastro');
 await pg.fill('#f-empresa', 'Rascunho Teste'); await pg.waitForTimeout(1000);
 ok('autosave guarda rascunho local e mostra completude', (await pg.evaluate(() => Object.keys(localStorage).filter(k => /^rascunhoLead:/.test(k) && /Rascunho Teste/.test(localStorage[k])).length)) === 1 && /Essencial 1\/4/.test(await pg.textContent('#cbCompl')), await pg.textContent('#cbCompl'));
+ok('aviso de duplicidade fica oculto sem leads parecidos', !(await pg.isVisible('#dupAviso')), '');
 await pg.evaluate(() => Object.keys(localStorage).filter(k => /^rascunhoLead:/.test(k)).forEach(k => localStorage.removeItem(k)));
 await pg.fill('#f-empresa', 'Ok SA'); await pg.fill('#f-cnpj', '11.222.333/0001-81');
 await pg.evaluate(() => document.getElementById('stepNext').click()); await pg.waitForTimeout(500);

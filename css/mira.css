@@ -147,3 +147,9 @@ select.crit.hidden-crit{ display:none; }
   .sidebar{ z-index:50; }
 }
 @media print{ .bottom-nav{ display:none !important; } }
+
+/* Aviso de duplicidade */
+.dup-aviso{ border:1px solid #f59e0b; background:#fffbeb; color:#78350f; border-radius:10px; padding:10px 12px; margin:0 0 14px; font-size:.88rem; }
+.dup-aviso .dup-item{ display:flex; gap:10px; align-items:center; justify-content:space-between; flex-wrap:wrap; margin-top:8px; }
+.dup-aviso .copy-btn{ margin:0; }
+:root[data-theme="dark"] .dup-aviso{ background:#3a2a0a; color:#fcd34d; }
