@@ -1,9 +1,13 @@
-// Edge Function: sugere a próxima ação comercial de um lead usando IA (Anthropic).
-// A chave fica como secret (ANTHROPIC_API_KEY) — nunca no navegador.
+// Edge Function: sugere a próxima ação comercial de um lead usando IA.
+// Provedores (a chave fica como secret — nunca no navegador). Usa o primeiro configurado, nesta ordem,
+// ou o definido em IA_PROVEDOR (gemini | groq | anthropic):
+//   GEMINI_API_KEY    -> Google Gemini (tem plano gratuito com limite de uso)   modelo padrão: gemini-2.0-flash
+//   GROQ_API_KEY      -> Groq (tem plano gratuito com limite de uso)             modelo padrão: llama-3.3-70b-versatile
+//   ANTHROPIC_API_KEY -> Anthropic (pago)                                        modelo padrão: claude-haiku-5-5
+// Opcional: IA_MODELO para trocar o modelo do provedor escolhido.
 //
 // Deploy: Dashboard > Edge Functions > Create a new function > "ia-sugestao" > colar este código > Deploy
-// (Verify JWT LIGADO). Depois, em Edge Functions > Secrets, adicionar ANTHROPIC_API_KEY.
-// Opcional: IA_MODELO (padrão claude-haiku-5-5).
+// (Verify JWT LIGADO). Depois, em Edge Functions > Secrets, adicionar a chave do provedor escolhido.
 //
 // Privacidade: só vão para a IA dados comerciais do lead (segmento, etapa, pontuação, dores, observações,
 // últimos contatos). NÃO vão CNPJ, e-mail, telefone nem nome do contato.
@@ -12,8 +16,45 @@
 
 import { createClient } from 'npm:@supabase/supabase-js@2.45.4';
 
-const ANTHROPIC_API_KEY = Deno.env.get('ANTHROPIC_API_KEY');
-const MODELO = Deno.env.get('IA_MODELO') || 'claude-haiku-5-5';
+const KEYS: Record<string, string | undefined> = {
+  gemini: Deno.env.get('GEMINI_API_KEY'), groq: Deno.env.get('GROQ_API_KEY'), anthropic: Deno.env.get('ANTHROPIC_API_KEY'),
+};
+const MODELOS: Record<string, string> = { gemini: 'gemini-2.0-flash', groq: 'llama-3.3-70b-versatile', anthropic: 'claude-haiku-5-5' };
+const PROVEDOR = (() => {
+  const p = (Deno.env.get('IA_PROVEDOR') || '').toLowerCase();
+  if (p && KEYS[p]) return p;
+  return ['gemini', 'groq', 'anthropic'].find((k) => KEYS[k]) || '';
+})();
+const MODELO = Deno.env.get('IA_MODELO') || MODELOS[PROVEDOR] || '';
+
+async function chamaIA(prompt: string): Promise<string> {
+  const key = KEYS[PROVEDOR]!;
+  if (PROVEDOR === 'gemini') {
+    const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(MODELO)}:generateContent`, {
+      method: 'POST', headers: { 'x-goog-api-key': key, 'content-type': 'application/json' },
+      body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }], generationConfig: { responseMimeType: 'application/json', maxOutputTokens: 700, temperature: 0.4 } }),
+    });
+    const o = await r.json();
+    if (!r.ok) throw new Error('IA indisponível: ' + corta(o?.error?.message || r.status, 200));
+    return (o.candidates?.[0]?.content?.parts || []).map((p: any) => p.text || '').join('');
+  }
+  if (PROVEDOR === 'groq') {
+    const r = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+      method: 'POST', headers: { Authorization: 'Bearer ' + key, 'content-type': 'application/json' },
+      body: JSON.stringify({ model: MODELO, max_tokens: 700, temperature: 0.4, response_format: { type: 'json_object' }, messages: [{ role: 'user', content: prompt }] }),
+    });
+    const o = await r.json();
+    if (!r.ok) throw new Error('IA indisponível: ' + corta(o?.error?.message || r.status, 200));
+    return o.choices?.[0]?.message?.content || '';
+  }
+  const r = await fetch('https://api.anthropic.com/v1/messages', {
+    method: 'POST', headers: { 'x-api-key': key, 'anthropic-version': '2023-06-01', 'content-type': 'application/json' },
+    body: JSON.stringify({ model: MODELO, max_tokens: 700, messages: [{ role: 'user', content: prompt }] }),
+  });
+  const o = await r.json();
+  if (!r.ok) throw new Error('IA indisponível: ' + corta(o?.error?.message || r.status, 200));
+  return (o.content || []).map((p: any) => p.text || '').join('');
+}
 const SUPABASE_URL = Deno.env.get('SUPABASE_URL');
 const ANON_KEY = Deno.env.get('SUPABASE_ANON_KEY');
 
@@ -27,7 +68,7 @@ const corta = (s: unknown, n: number) => String(s ?? '').slice(0, n);
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders });
   try {
-    if (!ANTHROPIC_API_KEY) throw new Error('ANTHROPIC_API_KEY não configurada (Edge Functions > Secrets).');
+    if (!PROVEDOR) throw new Error('Nenhuma chave de IA configurada (GEMINI_API_KEY, GROQ_API_KEY ou ANTHROPIC_API_KEY em Edge Functions > Secrets).');
     if (!SUPABASE_URL || !ANON_KEY) throw new Error('Configuração do Supabase ausente.');
     const authHeader = req.headers.get('Authorization');
     if (!authHeader) throw new Error('Não autenticado.');
@@ -62,14 +103,7 @@ Regras: não invente dados que não estão abaixo; se faltarem informações imp
 Dados do lead:
 ${JSON.stringify(dados)}`;
 
-    const r = await fetch('https://api.anthropic.com/v1/messages', {
-      method: 'POST',
-      headers: { 'x-api-key': ANTHROPIC_API_KEY, 'anthropic-version': '2023-06-01', 'content-type': 'application/json' },
-      body: JSON.stringify({ model: MODELO, max_tokens: 700, messages: [{ role: 'user', content: prompt }] }),
-    });
-    const out = await r.json();
-    if (!r.ok) throw new Error('IA indisponível: ' + corta(out?.error?.message || r.status, 200));
-    const texto: string = (out.content || []).map((p: any) => p.text || '').join('');
+    const texto = await chamaIA(prompt);
     const m = texto.match(/\{[\s\S]*\}/);
     if (!m) throw new Error('Resposta da IA fora do formato esperado.');
     const s = JSON.parse(m[0]);
