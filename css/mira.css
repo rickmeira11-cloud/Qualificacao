@@ -195,3 +195,13 @@ select.crit.hidden-crit{ display:none; }
 #dashMais > *{ margin:0 !important; }
 #dashView .grid2{ align-items:start; }
 #dashView .toolbar.card{ padding:10px 16px; }
+
+/* Comercial */
+#comMais:not(.hidden){ display:flex; flex-direction:column; gap:16px; }
+#comMais > *{ margin:0 !important; }
+#comView .grid2{ align-items:start; }
+#comView .toolbar.card{ padding:10px 16px; }
+#comView .hist-item{ flex-wrap:wrap; row-gap:8px; }
+#comView .hist-item > .hist-main{ flex:1 1 220px; min-width:0; }
+#comView .hist-item > .hist-right:last-child:not(:first-of-type){ flex-basis:100%; justify-content:flex-start; gap:6px; }
+#comView .hist-item .hist-right .copy-btn{ padding:5px 10px; font-size:.8rem; }

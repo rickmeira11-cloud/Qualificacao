@@ -4389,6 +4389,21 @@
     aplicaDashMais();
   });
   aplicaDashMais();
+
+  // ---------- COMERCIAL: análises detalhadas recolhidas ----------
+  var comMaisAberto = false;
+  try { comMaisAberto = localStorage.getItem('comMais') === '1'; } catch(e) {}
+  function aplicaComMais(){
+    $('comMais').classList.toggle('hidden', !comMaisAberto);
+    $('comMaisBtn').setAttribute('aria-expanded', comMaisAberto ? 'true' : 'false');
+    $('comMaisBtn').textContent = comMaisAberto ? 'Ver menos ▴' : 'Ver análises detalhadas (conversão, tempo por etapa, pendências, agenda, leads frios, funil) ▾';
+  }
+  $('comMaisBtn').addEventListener('click', function(){
+    comMaisAberto = !comMaisAberto;
+    try { localStorage.setItem('comMais', comMaisAberto ? '1' : '0'); } catch(e) {}
+    aplicaComMais();
+  });
+  aplicaComMais();
   // ---------- RASCUNHO LOCAL (autosave) + COMPLETUDE ----------
   // Lead novo ainda não salvo: o conteúdo é guardado neste aparelho (nada vai ao banco sem o usuário salvar).
   // Ao voltar (F5, aba fechada, queda de sinal) pergunta se quer restaurar.
