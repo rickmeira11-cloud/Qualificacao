@@ -215,7 +215,7 @@
   function renderTimeline(row, contatos){
     var eventos = [];
     (contatos || []).forEach(function(c){ eventos.push({ ts:c.created_at, texto:'Contato: ' + c.texto, contatoId:c.id }); });
-    if (row.created_at) eventos.push({ ts:row.created_at, texto:'Ficha criada' });
+    if (row.created_at) eventos.push({ ts:row.created_at, texto:'Lead criado' });
     if (row.apresentacao_enviada_em) eventos.push({ ts:row.apresentacao_enviada_em, texto:'Apresentação enviada' });
     if (row.proposta_enviada_em) eventos.push({ ts:row.proposta_enviada_em, texto:'Proposta enviada' });
     if (row.rd_enviado_em) eventos.push({ ts:row.rd_enviado_em, texto:'Enviado para o RD CRM' });

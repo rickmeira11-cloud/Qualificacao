@@ -30,8 +30,8 @@
     var hojeD = new Date(h + 'T00:00:00');
     if (agendaSel === 'A qualificar') {
       comList($('hojeAgenda'), qual.slice(0, 50), function(r){
-        return { alerta: false, meta: (r.status === 'Rascunho' ? 'Rascunho' : 'Ficha incompleta') + ' desde ' + fmtDate(r.created_at) + (r.vendedor ? ' · ' + vn(r.vendedor) : ''), tag: r.etapa || r.status || 'Rascunho' };
-      }, 'Nenhuma ficha a qualificar.', true);
+        return { alerta: false, meta: (r.status === 'Rascunho' ? 'Rascunho' : 'Lead incompleto') + ' desde ' + fmtDate(r.created_at) + (r.vendedor ? ' · ' + vn(r.vendedor) : ''), tag: r.etapa || r.status || 'Rascunho' };
+      }, 'Nenhum lead a qualificar.', true);
       return;
     }
     var lista = agendaSel === 'Todos' ? itens : itens.filter(function(r){ return r.proxima_tipo === agendaSel; });

@@ -33,7 +33,7 @@
             linhas.push(auditNome(k) + ': ' + auditVal(x.old_data[k]) + ' → ' + auditVal(x.new_data[k]));
           });
         }
-        itens.push({ ts: x.changed_at, email: x.changed_by_email, texto: (LOG_ACAO_ROTULO[x.action] || x.action) + ' a ficha' + (d.empresa ? ' ' + d.empresa : ''), linhas: linhas });
+        itens.push({ ts: x.changed_at, email: x.changed_by_email, texto: (LOG_ACAO_ROTULO[x.action] || x.action) + ' o lead' + (d.empresa ? ' ' + d.empresa : ''), linhas: linhas });
       });
     }
     if (f.telas && f.telas.length) {

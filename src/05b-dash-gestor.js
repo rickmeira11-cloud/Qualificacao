@@ -1,13 +1,13 @@
   // ---------- DASHBOARD DO GESTOR: alertas, dinheiro, funil, evolução e disciplina ----------
   function dgAberta(r){ return r.status !== 'Ganha' && r.status !== 'Perdida' && r.status !== 'Descartada'; }
   function dgFech(r){ return r.status === 'Ganha' || r.status === 'Perdida'; }
-  // Detalhamento: lista as fichas que compõem um número do dashboard.
+  // Detalhamento: lista os leads que compõem um número do dashboard.
   var drillAtual = { titulo: '', lista: [] };
   function dashDrill(titulo, pred, fonte){
     var lista = (fonte || dashRows).filter(pred); drillAtual = { titulo: titulo, lista: lista };
-    $('drillTitle').textContent = titulo; $('drillCount').textContent = lista.length + ' ficha(s)';
+    $('drillTitle').textContent = titulo; $('drillCount').textContent = lista.length + ' lead(s)';
     var box = $('drillList'); box.innerHTML = '';
-    if (!lista.length) box.textContent = 'Nenhuma ficha.';
+    if (!lista.length) box.textContent = 'Nenhum lead.';
     lista.slice(0, 200).forEach(function(r){
       var d = document.createElement('div'); d.className = 'qld-it'; d.tabIndex = 0;
       d.innerHTML = '<div class="qld-h"><b>' + escapeHtml(r.empresa || 'Sem nome') + '</b><span>' + escapeHtml(vn(r.vendedor) || '') + ' · ' + escapeHtml(r.status || 'Rascunho') + (r.etapa ? ' · ' + escapeHtml(r.etapa) : '') + (r.classificacao ? ' · ' + escapeHtml(r.classificacao) : '') + '</span></div>' +
@@ -25,7 +25,7 @@
   $('drillCsvBtn').addEventListener('click', function(){
     var l = [['Empresa', 'Contato', 'Vendedor', 'Status', 'Etapa', 'Classificação', 'Próximo contato', 'Valor (R$)']];
     drillAtual.lista.forEach(function(r){ l.push([r.empresa, r.contato, vn(r.vendedor), r.status, r.etapa, r.classificacao, r.proxima_contato, dgVal(r) || '']); });
-    baixaCsv('fichas', l);
+    baixaCsv('leads', l);
   });
   $('closeDrillBtn').addEventListener('click', function(){ hideModal($('drillModal')); });
   function dgVal(r){ return Number(r.valor_oportunidade) || 0; }
@@ -48,10 +48,10 @@
     var aSemContato = semContato.filter(function(r){ return r.classificacao === 'A'; });
     var parados = abertas.filter(function(r){ return (Date.now() - new Date(r.updated_at || r.created_at)) / 86400000 > 14; });
     var al = [];
-    if (aSemContato.length) al.push(['bad', aSemContato.length + ' ficha(s) A (qualificadas) em aberto sem próximo contato agendado. Priorize.', function(r){ return dgAberta(r) && !r.proxima_contato && r.classificacao === 'A'; }]);
+    if (aSemContato.length) al.push(['bad', aSemContato.length + ' lead(s) A (qualificados) em aberto sem próximo contato agendado. Priorize.', function(r){ return dgAberta(r) && !r.proxima_contato && r.classificacao === 'A'; }]);
     if (atrasadas.length) al.push(['bad', atrasadas.length + ' follow-up(s) atrasado(s). Veja a aba Hoje.', function(r){ return dgAberta(r) && r.proxima_contato && new Date(r.proxima_contato + 'T00:00:00') < hoje; }]);
-    if (semContato.length - aSemContato.length > 0) al.push(['warn', (semContato.length - aSemContato.length) + ' ficha(s) abertas sem próximo contato.', function(r){ return dgAberta(r) && !r.proxima_contato && r.classificacao !== 'A'; }]);
-    if (parados.length) al.push(['warn', parados.length + ' ficha(s) abertas sem atualização há mais de 14 dias (' + brl(soma(parados)) + ' parados).', function(r){ return dgAberta(r) && (Date.now() - new Date(r.updated_at || r.created_at)) / 86400000 > 14; }]);
+    if (semContato.length - aSemContato.length > 0) al.push(['warn', (semContato.length - aSemContato.length) + ' lead(s) aberto(s) sem próximo contato.', function(r){ return dgAberta(r) && !r.proxima_contato && r.classificacao !== 'A'; }]);
+    if (parados.length) al.push(['warn', parados.length + ' lead(s) aberto(s) sem atualização há mais de 14 dias (' + brl(soma(parados)) + ' parados).', function(r){ return dgAberta(r) && (Date.now() - new Date(r.updated_at || r.created_at)) / 86400000 > 14; }]);
     var fech = ganhas.length + perdidas.length;
     if (fech >= 5) {
       var wr = Math.round(ganhas.length / fech * 100);
@@ -75,7 +75,7 @@
     var box = $('dashInsights');
     box.innerHTML = '';
     if (!al.length) { box.textContent = 'Sem alertas no período.'; }
-    al.forEach(function(a){ var d = document.createElement('div'); d.className = 'dg-al ' + a[0]; d.textContent = a[1]; if (a[2]) { d.classList.add('clk'); d.tabIndex = 0; d.setAttribute('role', 'button'); d.title = 'Clique para ver as fichas'; d.addEventListener('click', function(){ dashDrill(a[1], a[2]); }); d.addEventListener('keydown', function(e){ if (e.key === 'Enter') dashDrill(a[1], a[2]); }); } box.appendChild(d); });
+    al.forEach(function(a){ var d = document.createElement('div'); d.className = 'dg-al ' + a[0]; d.textContent = a[1]; if (a[2]) { d.classList.add('clk'); d.tabIndex = 0; d.setAttribute('role', 'button'); d.title = 'Clique para ver os leads'; d.addEventListener('click', function(){ dashDrill(a[1], a[2]); }); d.addEventListener('keydown', function(e){ if (e.key === 'Enter') dashDrill(a[1], a[2]); }); } box.appendChild(d); });
 
     // Funil de oportunidades abertas por etapa
     var fun = ETAPAS.map(function(e){ var l = abertas.filter(function(r){ return r.etapa === e; }); return { e:e, n:l.length, v:soma(l) }; });
@@ -89,7 +89,7 @@
     var pos = function(dt){ var w = dgSemana(dt).getTime(); for (var j = 0; j < sem.length; j++) if (sem[j].t === w) return sem[j]; return null; };
     rows.forEach(function(r){ var s = pos(r.created_at); if (s) s.novas++; if (r.status === 'Ganha') { var g = pos(r.updated_at); if (g) g.ganhas++; } });
     var fmt = function(t){ var d = new Date(t); return String(d.getDate()).padStart(2, '0') + '/' + String(d.getMonth() + 1).padStart(2, '0'); };
-    renderBars($('dashSemana'), sem.map(function(s){ return { label:fmt(s.t) + ' · ' + s.ganhas + ' ganha(s)', titulo:'Fichas criadas na semana de ' + fmt(s.t), value:s.novas, pred:function(r){ return dgSemana(r.created_at).getTime() === s.t; } }; }));
+    renderBars($('dashSemana'), sem.map(function(s){ return { label:fmt(s.t) + ' · ' + s.ganhas + ' ganha(s)', titulo:'Leads criados na semana de ' + fmt(s.t), value:s.novas, pred:function(r){ return dgSemana(r.created_at).getTime() === s.t; } }; }));
 
     // Idade do pipeline aberto
     var faixas = [['0 a 7 dias', 0, 7], ['8 a 14 dias', 8, 14], ['15 a 30 dias', 15, 30], ['31 a 60 dias', 31, 60], ['Mais de 60 dias', 61, 99999]];
@@ -131,12 +131,12 @@
           var nomes = ['', 'abertas', 'sem próximo contato', 'follow-up atrasado', 'paradas há +14 dias'];
           [vn(v), o.n, o.sem, o.atr, o.par, brl(o.val)].forEach(function(c, idx){
             var td = document.createElement('td'); td.textContent = c; if ((idx === 2 || idx === 3 || idx === 4) && c > 0) td.style.color = 'var(--bad)';
-            if (preds[idx] && c > 0) { td.classList.add('clk'); td.title = 'Ver as fichas'; td.addEventListener('click', function(){ dashDrill(vn(v) + ' · ' + nomes[idx], preds[idx]); }); }
+            if (preds[idx] && c > 0) { td.classList.add('clk'); td.title = 'Ver os leads'; td.addEventListener('click', function(){ dashDrill(vn(v) + ' · ' + nomes[idx], preds[idx]); }); }
             tr.appendChild(td);
           });
           tb.appendChild(tr);
         });
-        if (!tb.children.length) { var t0 = document.createElement('tr'), c0 = document.createElement('td'); c0.colSpan = 6; c0.textContent = 'Sem fichas abertas.'; t0.appendChild(c0); tb.appendChild(t0); }
+        if (!tb.children.length) { var t0 = document.createElement('tr'), c0 = document.createElement('td'); c0.colSpan = 6; c0.textContent = 'Sem leads abertos.'; t0.appendChild(c0); tb.appendChild(t0); }
       }
     }
   }

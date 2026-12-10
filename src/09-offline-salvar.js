@@ -1,7 +1,7 @@
   function lerFila(){ try { return JSON.parse(localStorage.getItem(FILA_KEY) || '[]'); } catch(e) { return []; } }
   function gravaFila(f){ try { localStorage.setItem(FILA_KEY, JSON.stringify(f)); } catch(e) {} }
   function enfileira(rec){ var f = lerFila(); f.push(rec); gravaFila(f); }
-  // Edição de ficha existente feita sem conexão: mantém só a última por ficha e guarda a data-base para detectar conflito.
+  // Edição de lead existente feita sem conexão: mantém só a última por lead e guarda a data-base para detectar conflito.
   function enfileiraEdicao(id, record, base){
     var f = lerFila(), ant = null;
     f = f.filter(function(x){ if (x.tipo === 'update' && x.id === id) { ant = x; return false; } return true; });
@@ -14,7 +14,7 @@
     var bar = $('offlineBar'); if (!bar) return;
     var n = lerFila().length, off = navigator.onLine === false;
     bar.classList.toggle('hidden', !off && !n);
-    bar.textContent = (off ? 'Sem conexão. ' : '') + (n ? n + ' alteração(ões) aguardando envio.' : 'Você pode preencher novas fichas; elas serão enviadas quando o sinal voltar.');
+    bar.textContent = (off ? 'Sem conexão. ' : '') + (n ? n + ' alteração(ões) aguardando envio.' : 'Você pode preencher novos leads; eles serão enviados quando o sinal voltar.');
   }
   var enviando = false, filaRetry = null;
   async function enviaFila(){
@@ -29,7 +29,7 @@
         var cur = await sb.from('leads').select('updated_at').eq('id', it.id).maybeSingle();
         if (cur.error) { restantes.push(it); continue; }
         if (cur.data && it.base && cur.data.updated_at && new Date(cur.data.updated_at) > new Date(it.base) &&
-            !window.confirm('A ficha "' + (it.record.empresa || '') + '" foi alterada por outra pessoa enquanto você estava offline. Sobrescrever com a sua edição?')) continue;
+            !window.confirm('O lead "' + (it.record.empresa || '') + '" foi alterada por outra pessoa enquanto você estava offline. Sobrescrever com a sua edição?')) continue;
         r = await sb.from('leads').update(it.record).eq('id', it.id);
       } else {
         r = await sb.from('leads').insert(it);
@@ -44,7 +44,7 @@
   window.addEventListener('offline', atualizaOffline);
   if ('serviceWorker' in navigator) { window.addEventListener('load', function(){ navigator.serviceWorker.register('sw.js').catch(function(){}); }); }
 
-  // Campos obrigatórios por situação da ficha (Rascunho exige só o nome da empresa).
+  // Campos obrigatórios por situação do lead (Rascunho exige só o nome da empresa).
   function camposFaltando(){
     var v = function(id){ return String($(id).value || '').trim(); };
     var st = $('f-status').value || 'Rascunho', f = [];
@@ -76,7 +76,7 @@
       var dupC = sb.from('leads').select('id,empresa').is('deleted_at', null).eq('cnpj', cnpjDig).limit(1);
       if (currentEditId) dupC = dupC.neq('id', currentEditId);
       var rc = await dupC;
-      if (rc.data && rc.data.length && !window.confirm('Já existe uma ficha com este CNPJ (' + (rc.data[0].empresa || 'sem nome') + '). Salvar mesmo assim?')) {
+      if (rc.data && rc.data.length && !window.confirm('Já existe um lead com este CNPJ (' + (rc.data[0].empresa || 'sem nome') + '). Salvar mesmo assim?')) {
         setSaveStatus('Salvamento cancelado: CNPJ já cadastrado.', true);
         return false;
       }
@@ -91,7 +91,7 @@
     if (!currentEditId) {
       var nomeExato = $('f-empresa').value.trim().replace(/[\\%_]/g, '\\$&');
       var dup = await sb.from('leads').select('id').is('deleted_at', null).ilike('empresa', nomeExato).limit(1);
-      if (dup.data && dup.data.length && !window.confirm('Já existe uma ficha para "' + $('f-empresa').value.trim() + '". Salvar mesmo assim?')) {
+      if (dup.data && dup.data.length && !window.confirm('Já existe um lead para "' + $('f-empresa').value.trim() + '". Salvar mesmo assim?')) {
         setSaveStatus('Salvamento cancelado: empresa já cadastrada.', true);
         return false;
       }
@@ -148,25 +148,25 @@
         if (navigator.onLine === false) { enfileiraEdicao(currentEditId, record, currentRow && currentRow.updated_at); isDirty = false; setSaveStatus('Sem conexão: alterações de "' + d['f-empresa'] + '" guardadas no aparelho e serão enviadas quando o sinal voltar.'); atualizaOffline(); return true; }
         query = sb.from('leads').update(record).eq('id', currentEditId).select().single();
       } else {
-        if (navigator.onLine === false) { enfileira(record); isDirty = false; setSaveStatus('Sem conexão: ficha de "' + d['f-empresa'] + '" guardada no aparelho e será enviada quando o sinal voltar.'); atualizaOffline(); return true; }
+        if (navigator.onLine === false) { enfileira(record); isDirty = false; setSaveStatus('Sem conexão: lead de "' + d['f-empresa'] + '" guardada no aparelho e será enviada quando o sinal voltar.'); atualizaOffline(); return true; }
         query = sb.from('leads').insert(record).select().single();
       }
       var { data, error } = await query;
       if (error && currentEditId && ehErroRede(error)) { enfileiraEdicao(currentEditId, record, currentRow && currentRow.updated_at); isDirty = false; setSaveStatus('Sem conexão: alterações de "' + d['f-empresa'] + '" guardadas no aparelho e serão enviadas quando o sinal voltar.'); atualizaOffline(); return true; }
-      if (error && !currentEditId && ehErroRede(error)) { enfileira(record); isDirty = false; setSaveStatus('Sem conexão: ficha de "' + d['f-empresa'] + '" guardada no aparelho e será enviada quando o sinal voltar.'); atualizaOffline(); return true; }
+      if (error && !currentEditId && ehErroRede(error)) { enfileira(record); isDirty = false; setSaveStatus('Sem conexão: lead de "' + d['f-empresa'] + '" guardada no aparelho e será enviada quando o sinal voltar.'); atualizaOffline(); return true; }
       if (error) throw error;
       currentEditId = data.id; if (data && data.id) currentRow = data; atualizaTelaFicha();
       refreshAuditBtn(); atualizaUltAtu();
       isDirty = false;
       loadAgenda();
       var avisoQ = ($('qldChip') && /falta:/.test($('qldChip').textContent)) ? ' ' + $('qldChip').textContent : '';
-      setSaveStatus('Ficha de "' + d['f-empresa'] + '" salva no histórico.' + avisoQ);
+      setSaveStatus('Lead de "' + d['f-empresa'] + '" salvo no histórico.' + avisoQ);
       ok = true;
     }catch(e){
       console.error(e);
       if (e && (e.status === 401 || /jwt/i.test(e.message || ''))) { setSaveStatus('Sessão expirada. Entre novamente.', true); handleSignedOut(); return false; }
       var detalhe = e && (e.message || e.details || e.hint) ? ' (' + [e.message, e.details, e.hint].filter(Boolean).join(' — ') + ')' : '';
-      setSaveStatus(e && e.code === '42501' ? 'Sem permissão para salvar esta ficha.' : 'Não foi possível salvar agora. Tente novamente.' + detalhe, true);
+      setSaveStatus(e && e.code === '42501' ? 'Sem permissão para salvar este lead.' : 'Não foi possível salvar agora. Tente novamente.' + detalhe, true);
       ok = false;
     }finally{
       btn.disabled = false;

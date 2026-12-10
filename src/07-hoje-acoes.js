@@ -51,7 +51,7 @@
     el.insertBefore(bar, el.firstChild);
     var boxes = [];
     items.forEach(function(it){
-      var cb = document.createElement('input'); cb.type = 'checkbox'; cb.className = 'lote-cb'; cb.setAttribute('aria-label', 'Selecionar ficha');
+      var cb = document.createElement('input'); cb.type = 'checkbox'; cb.className = 'lote-cb'; cb.setAttribute('aria-label', 'Selecionar lead');
       cb.addEventListener('click', function(e){ e.stopPropagation(); upd(); });
       it.insertBefore(cb, it.firstChild); boxes.push(cb);
     });
@@ -119,7 +119,7 @@
     var tentativas = (row.tentativas || 0) + 1;
     var upd = await sb.from('leads').update({ proxima_contato: prox, tentativas: tentativas }).eq('id', row.id);
     btn.disabled = false;
-    if (upd.error) { console.error(upd.error); $('contatoErro').textContent = 'Contato salvo, mas não foi possível reagendar a ficha.'; return; }
+    if (upd.error) { console.error(upd.error); $('contatoErro').textContent = 'Contato salvo, mas não foi possível reagendar o lead.'; return; }
     row.proxima_contato = prox; row.tentativas = tentativas;
     if (currentEditId === row.id) {
       $('f-proxima-contato').value = prox || ''; $('f-tentativas').value = tentativas;
@@ -164,7 +164,7 @@
       if (!r.proxima_contato) { p += 5; m.push('sem próximo contato'); }
       r.__p = p; r.__m = m; return r;
     }).sort(function(a, b){ return b.__p - a.__p; }).slice(0, 5);
-    comList($('hojePlano'), plano, function(r){ return { alerta: r.__m.some(function(x){ return /atrasado/.test(x); }), meta: r.__m.join(' · ') + (r.vendedor ? ' · ' + vn(r.vendedor) : ''), tag: r.etapa || r.status || 'Rascunho' }; }, 'Nenhuma ficha aberta.', true);
+    comList($('hojePlano'), plano, function(r){ return { alerta: r.__m.some(function(x){ return /atrasado/.test(x); }), meta: r.__m.join(' · ') + (r.vendedor ? ' · ' + vn(r.vendedor) : ''), tag: r.etapa || r.status || 'Rascunho' }; }, 'Nenhum lead aberta.', true);
     comList($('hojeAgora'), agora, function(r){
       var n = atras(r);
       return { alerta: n > 0, meta: (n > 0 ? '⚠ Atrasado há ' + n + ' dia(s)' : 'Hoje') + (r.proximo_passo ? ' · ' + r.proximo_passo : '') + (r.vendedor ? ' · ' + r.vendedor : ''), tag: r.etapa || r.status || 'Rascunho' };
@@ -180,7 +180,7 @@
     }).sort(function(a, b){ return (diasEtapa(b) - b.__lim) - (diasEtapa(a) - a.__lim); }).slice(0, 20);
     comList($('hojeParadas'), paradas, function(r){
       return { alerta: true, meta: 'Há ' + diasEtapa(r) + ' dias em ' + r.etapa + (r.__media != null ? ' (média ' + r.__media + ' d)' : ' (limite ' + r.__lim + ' d)') + (r.vendedor ? ' · ' + r.vendedor : ''), tag: r.etapa };
-    }, 'Nenhuma ficha parada além do normal.', true);
+    }, 'Nenhum lead parado além do normal.', true);
     comList($('hojePend'), pend, function(r){ return { meta: r.pendencia_interna + (r.vendedor ? ' · ' + r.vendedor : ''), tag: r.etapa || r.status || 'Rascunho' }; }, 'Nenhuma pendência interna.');
     comList($('hojeRiscos'), riscos, function(r){ return { alerta: true, meta: r.risco_motivo, tag: r.etapa || r.status || 'Rascunho' }; }, 'Nenhum risco registrado.');
     var falta = abertas.map(function(r){
@@ -189,16 +189,16 @@
     }).filter(function(x){ return x.f.length; });
     comList($('hojeFalta'), falta.slice(0, 30).map(function(x){ x.r.__falta = x.f; return x.r; }), function(r){
       return { meta: 'Faltam: ' + r.__falta.join(', ') + (r.vendedor ? ' · ' + r.vendedor : ''), tag: r.etapa || r.status || 'Rascunho' };
-    }, 'Todas as fichas em aberto estão completas.');
+    }, 'Todos os leads em aberto estão completos.');
     comList($('hojeSemAgenda'), semAgenda.slice(0, 30), function(r){
       return { meta: 'Última atualização ' + fmtDate(r.updated_at || r.created_at) + (r.vendedor ? ' · ' + r.vendedor : ''), tag: r.etapa || r.status || 'Rascunho' };
-    }, 'Todas as fichas têm próximo contato.', true);
+    }, 'Todos os leads têm próximo contato.', true);
   }
 
   async function quickUpdate(r, patch, btns){
     btns.forEach(function(b){ b.disabled = true; });
     var res = await sb.from('leads').update(patch).eq('id', r.id);
-    if (res.error) { console.error(res.error); $('comStatus').textContent = 'Não foi possível atualizar a ficha agora.'; btns.forEach(function(b){ b.disabled = false; }); return; }
+    if (res.error) { console.error(res.error); $('comStatus').textContent = 'Não foi possível atualizar o lead agora.'; btns.forEach(function(b){ b.disabled = false; }); return; }
     reloadOps();
   }
   function reloadOps(){ if (currentView === 'hoje') loadHoje(); else loadCom(); }

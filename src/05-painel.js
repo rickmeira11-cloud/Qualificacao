@@ -11,7 +11,7 @@
       fill.style.width = (i.value / max * 100) + '%';
       track.appendChild(fill);
       var val = document.createElement('span'); val.className = 'bar-val'; val.textContent = i.value;
-      if (i.pred) { row.classList.add('clk'); row.tabIndex = 0; row.setAttribute('role', 'button'); row.title = 'Ver as fichas'; var abre = (function(t, pr){ return function(){ dashDrill(t, pr); }; })(i.titulo || i.label, i.pred); row.addEventListener('click', abre); row.addEventListener('keydown', function(e){ if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); abre(); } }); }
+      if (i.pred) { row.classList.add('clk'); row.tabIndex = 0; row.setAttribute('role', 'button'); row.title = 'Ver os leads'; var abre = (function(t, pr){ return function(){ dashDrill(t, pr); }; })(i.titulo || i.label, i.pred); row.addEventListener('click', abre); row.addEventListener('keydown', function(e){ if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); abre(); } }); }
       row.appendChild(lab); row.appendChild(track); row.appendChild(val);
       container.appendChild(row);
     });
@@ -19,7 +19,7 @@
 
   function kpi(valor, rotulo, deltaPct, menorEhMelhor, dica, pred){
     var d = document.createElement('div'); d.className = 'kpi'; if (dica) d.title = dica;
-    if (pred) { d.classList.add('clk'); d.tabIndex = 0; d.setAttribute('role', 'button'); d.title = (dica ? dica + ' · ' : '') + 'clique para ver as fichas'; d.addEventListener('click', function(){ dashDrill(rotulo, pred); }); d.addEventListener('keydown', function(e){ if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); dashDrill(rotulo, pred); } }); }
+    if (pred) { d.classList.add('clk'); d.tabIndex = 0; d.setAttribute('role', 'button'); d.title = (dica ? dica + ' · ' : '') + 'clique para ver os leads'; d.addEventListener('click', function(){ dashDrill(rotulo, pred); }); d.addEventListener('keydown', function(e){ if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); dashDrill(rotulo, pred); } }); }
     var b = document.createElement('b'); b.textContent = valor;
     if (deltaPct != null && isFinite(deltaPct)) {
       var efetivo = menorEhMelhor ? -deltaPct : deltaPct;
@@ -94,7 +94,7 @@
     if (seq !== dashSeq) return;
     if (res.error) { console.error(res.error); $('dashStatus').textContent = 'Não foi possível carregar o painel agora.'; return; }
     var rows = res.data || []; dashRows = rows;
-    $('dashStatus').textContent = rows.length >= 5000 ? 'Mostrando as 5000 fichas mais recentes do período.' : '';
+    $('dashStatus').textContent = rows.length >= 5000 ? 'Mostrando as 5000 leads mais recentes do período.' : '';
     var concorr = {}, cls = { A:0, B:0, C:0, I:0 }, clsFechadas = {}, st = {}, vend = {}, vendFechadas = {}, canal = {}, canalFechadas = {}, porte = {}, seg = {}, segFechadas = {}, motivo = {}, soma = 0, ciclos = [];
     rows.forEach(function(r){
       if (cls[r.classificacao] != null) cls[r.classificacao]++;
@@ -136,13 +136,13 @@
     var pctA = rows.length ? cls.A / rows.length * 100 : null;
     var winRate = fechadas ? (st['Ganha'] || 0) / fechadas * 100 : null;
     var kp = $('dashKpis'); kp.innerHTML = '';
-    kp.appendChild(kpi(rows.length, 'fichas no período', anterior ? pctDelta(rows.length, anterior.n) : null, false, null, function(){ return true; }));
+    kp.appendChild(kpi(rows.length, 'leads no período', anterior ? pctDelta(rows.length, anterior.n) : null, false, null, function(){ return true; }));
     kp.appendChild(kpi(pctA != null ? Math.round(pctA) + '%' : '—', 'qualificadas (A)', anterior ? pctDelta(pctA, anterior.pctA) : null, false, null, function(r){ return r.classificacao === 'A'; }));
     kp.appendChild(kpi(winRate != null ? Math.round(winRate) + '%' : '—', 'taxa de ganho', anterior ? pctDelta(winRate, anterior.winRate) : null, false, 'Ganhas / (ganhas + perdidas)', dgFech));
     kp.appendChild(kpi(cicloMedio != null ? cicloMedio + ' dias' : '—', 'ciclo médio até fechar', anterior ? pctDelta(cicloMedio, anterior.cicloMedio) : null, true));
-    kp.appendChild(kpi(rows.filter(function(r){ return dgAberta(r) && !r.proxima_contato; }).length, 'sem próximo contato', null, true, 'Fichas abertas do período', function(r){ return dgAberta(r) && !r.proxima_contato; }));
+    kp.appendChild(kpi(rows.filter(function(r){ return dgAberta(r) && !r.proxima_contato; }).length, 'sem próximo contato', null, true, 'Leads abertos do período', function(r){ return dgAberta(r) && !r.proxima_contato; }));
     if (dias) {
-      $('dashStatus').textContent = (rows.length >= 5000 ? 'Mostrando as 5000 fichas mais recentes do período. ' : '') + 'Variação vs. os ' + dias + ' dias anteriores.';
+      $('dashStatus').textContent = (rows.length >= 5000 ? 'Mostrando as 5000 leads mais recentes do período. ' : '') + 'Variação vs. os ' + dias + ' dias anteriores.';
     }
     renderBars($('dashClass'), [
       { label:'A — Qualificado', value:cls.A, cls:'A', pred:function(r){ return r.classificacao === 'A'; } }, { label:'B — Maturação', value:cls.B, cls:'B', pred:function(r){ return r.classificacao === 'B'; } },
@@ -156,7 +156,7 @@
     var tg = {};
     rows.forEach(function(r){ String(r.tags || '').split(',').forEach(function(t){ t = t.trim(); if (t) tg[t] = (tg[t] || 0) + 1; }); });
     var tgOrd = Object.keys(tg).sort(function(a, b){ return tg[b] - tg[a]; }).slice(0, 12);
-    if (tgOrd.length) renderBars($('dashTags'), tgOrd.map(function(k){ return { label:k, titulo:'Tag: ' + k, value:tg[k], pred:function(r){ return String(r.tags || '').split(',').map(function(t){ return t.trim(); }).indexOf(k) >= 0; } }; })); else $('dashTags').textContent = 'Nenhuma tag nas fichas do período.';
+    if (tgOrd.length) renderBars($('dashTags'), tgOrd.map(function(k){ return { label:k, titulo:'Tag: ' + k, value:tg[k], pred:function(r){ return String(r.tags || '').split(',').map(function(t){ return t.trim(); }).indexOf(k) >= 0; } }; })); else $('dashTags').textContent = 'Nenhuma tag nos leads do período.';
     renderBars($('dashCanal'), Object.keys(canal).sort(function(a, b){ return canal[b] - canal[a]; })
       .map(function(k){ return { label:k, titulo:'Canal: ' + k, value:canal[k], pred:function(r){ return (r.canal || 'Não informado') === k; } }; }));
     var canalWin = Object.keys(canalFechadas).filter(function(c){ return canalFechadas[c].total > 0; })
@@ -169,19 +169,19 @@
     renderBars($('dashFluxo'), flKeys.map(function(k){ return { label:k, titulo:'Tipo de lead: ' + k, value:FL[k].n, pred:function(r){ return (fluxoDe(r) || 'Não definido') === k; } }; }));
     var flWin = flKeys.filter(function(k){ return FL[k].f > 0; });
     renderBars($('dashFluxoWin'), flWin.map(function(k){ return { label:k + ' (' + FL[k].f + ' fechadas · ' + brl(FL[k].v) + ')', titulo:'Fechadas · ' + k, value:Math.round(FL[k].g / FL[k].f * 100), cls:'A', pred:function(r){ return dgFech(r) && (fluxoDe(r) || 'Não definido') === k; } }; }));
-    if (!flWin.length) $('dashFluxoWin').textContent = 'Sem fichas fechadas no período.';
+    if (!flWin.length) $('dashFluxoWin').textContent = 'Sem leads fechados no período.';
     renderBars($('dashSeg'), Object.keys(seg).sort(function(a, b){ return seg[b] - seg[a]; }).map(function(k){ return { label:k, titulo:'Segmento: ' + k, value:seg[k], pred:function(r){ return (r.segmento || 'Não informado') === k; } }; }));
     var segWin = Object.keys(segFechadas).map(function(k){ return { k:k, pct:Math.round(segFechadas[k].ganhas / segFechadas[k].total * 100), n:segFechadas[k].total }; })
       .sort(function(a, b){ return b.pct - a.pct; });
     renderBars($('dashSegWin'), segWin.map(function(x){ return { label:x.k + ' (' + x.n + ' fechadas)', titulo:'Fechadas · segmento ' + x.k, value:x.pct, cls:'A', pred:function(r){ return dgFech(r) && (r.segmento || 'Não informado') === x.k; } }; }));
-    if (!segWin.length) $('dashSegWin').textContent = 'Sem fichas fechadas no período.';
+    if (!segWin.length) $('dashSegWin').textContent = 'Sem leads fechados no período.';
     var CLS_NOMES = { A:'A — Qualificado', B:'B — Maturação', C:'C — Desqualificado', I:'Incompleta' };
     var clsWin = ['A','B','C','I'].filter(function(k){ return clsFechadas[k]; }).map(function(k){
       return { label:CLS_NOMES[k] + ' (' + clsFechadas[k].total + ' fechadas)', value:Math.round(clsFechadas[k].ganhas / clsFechadas[k].total * 100), cls:k, titulo:'Fechadas · classe ' + k, pred:function(r){ return dgFech(r) && (r.classificacao || 'I') === k; } };
     });
     renderBars($('dashClassWin'), clsWin);
-    if (!clsWin.length) $('dashClassWin').textContent = 'Sem fichas fechadas no período.';
-    if (!canalWin.length) $('dashCanalWin').textContent = 'Sem fichas fechadas no período.';
+    if (!clsWin.length) $('dashClassWin').textContent = 'Sem leads fechados no período.';
+    if (!canalWin.length) $('dashCanalWin').textContent = 'Sem leads fechados no período.';
     var motivoOrdenado = Object.keys(motivo).sort(function(a, b){ return motivo[b] - motivo[a]; });
     renderBars($('dashMotivoPerda'), motivoOrdenado.map(function(m){ return { label:m, titulo:'Motivo de perda: ' + m, value:motivo[m], cls:'C', pred:function(r){ return (r.status === 'Perdida' || r.status === 'Descartada') && r.motivo_perda === m; } }; }));
     if (!motivoOrdenado.length) $('dashMotivoPerda').textContent = 'Sem motivo registrado no período.';
@@ -198,7 +198,7 @@
         .map(function(v){ return { v:v, pct:Math.round(vendFechadas[v].ganhas / vendFechadas[v].total * 100), n:vendFechadas[v].total }; })
         .sort(function(a, b){ return b.pct - a.pct; });
       renderBars($('dashVendWin'), vendWin.map(function(x){ return { label:vn(x.v) + ' (' + x.n + ' fechadas)', titulo:'Fechadas · ' + vn(x.v), value:x.pct, cls:'A', pred:function(r){ return dgFech(r) && (r.vendedor || '—') === x.v; } }; }));
-      if (!vendWin.length) $('dashVendWin').textContent = 'Sem fichas fechadas no período.';
+      if (!vendWin.length) $('dashVendWin').textContent = 'Sem leads fechados no período.';
     }
   }
 
@@ -208,7 +208,7 @@
   var LEADS_FRIOS_DIAS_PADRAO = 7;
   async function loadLeadsFrios(){
     var cont = $('dashLeadsFrios');
-    $('leadsFriosDiasLabel').textContent = 'Fichas em aberto sem atualização há mais tempo que o limite do porte (Pequeno: ' +
+    $('leadsFriosDiasLabel').textContent = 'Leads em aberto sem atualização há mais tempo que o limite do porte (Pequeno: ' +
       LEADS_FRIOS_DIAS_POR_PORTE['Pequeno'] + 'd · Médio: ' + LEADS_FRIOS_DIAS_POR_PORTE['Médio'] + 'd · Grande: ' + LEADS_FRIOS_DIAS_POR_PORTE['Grande'] + 'd). Clique para abrir.';
     cont.innerHTML = 'Carregando...';
     var res = await sb.from('leads').select('*').is('deleted_at', null)
@@ -288,7 +288,7 @@
         var td = tbl.querySelector('td[data-hist="' + et + '"]'); if (!td) return;
         var x = t[et];
         td.textContent = x && x.n >= 5 ? x.pct + '% (' + x.n + ' fechadas)' : 'sem base';
-        td.title = 'Das fichas que passaram por esta etapa e já fecharam, % que foi Ganha. Mínimo de 5 fechadas.';
+        td.title = 'Das leads que passaram por esta etapa e já fecharam, % que foi Ganha. Mínimo de 5 fechadas.';
         if (x && x.n >= 5) td.dataset.pct = x.pct;
       });
     });

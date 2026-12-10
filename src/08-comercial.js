@@ -1,6 +1,6 @@
   var comRankRows = [];
   function tornaClicavel(el, titulo, pred, fonte){
-    el.classList.add('clk'); el.tabIndex = 0; el.setAttribute('role', 'button'); el.title = 'Ver as fichas';
+    el.classList.add('clk'); el.tabIndex = 0; el.setAttribute('role', 'button'); el.title = 'Ver os leads';
     var abre = function(){ dashDrill(titulo, pred, fonte); };
     el.addEventListener('click', abre);
     el.addEventListener('keydown', function(ev){ if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); abre(); } });
@@ -25,7 +25,7 @@
       row.children[0].textContent = e;
       row.children[1].firstChild.style.width = Math.max(2, cont[k] / cont[0] * 100) + '%';
       row.children[2].innerHTML = '<b>' + cont[k] + '</b>' + (k ? '<small>' + (cont[k - 1] ? Math.round(cont[k] / cont[k - 1] * 100) : 0) + '%</small>' : '');
-      if (cont[k]) { row.classList.add('clk'); row.tabIndex = 0; row.setAttribute('role', 'button'); row.title = 'Ver as fichas'; var abre = function(){ dashDrill('Chegaram a ' + e, function(){ return true; }, grp[k]); }; row.addEventListener('click', abre); row.addEventListener('keydown', function(ev){ if (ev.key === 'Enter') abre(); }); }
+      if (cont[k]) { row.classList.add('clk'); row.tabIndex = 0; row.setAttribute('role', 'button'); row.title = 'Ver os leads'; var abre = function(){ dashDrill('Chegaram a ' + e, function(){ return true; }, grp[k]); }; row.addEventListener('click', abre); row.addEventListener('keydown', function(ev){ if (ev.key === 'Enter') abre(); }); }
       el.appendChild(row);
     });
   }
@@ -39,7 +39,7 @@
     var soma = {}, n = {}, quem = {};
     (r.data || []).forEach(function(x){ if (!set[x.lead_id]) return; (quem[x.etapa] = quem[x.etapa] || {})[x.lead_id] = 1; soma[x.etapa] = (soma[x.etapa] || 0) + Number(x.dias); n[x.etapa] = (n[x.etapa] || 0) + 1; });
     var itens = ETAPAS.filter(function(e){ return n[e]; }).map(function(e){ return { label: e, value: Math.round(soma[e] / n[e] * 10) / 10, suffix: ' d', n: n[e] }; });
-    if (!itens.length) { el.innerHTML = '<p class="side-note">Ainda sem dados: aparecem conforme as fichas avançam de etapa.</p>'; return; }
+    if (!itens.length) { el.innerHTML = '<p class="side-note">Ainda sem dados: aparecem conforme os leads avançam de etapa.</p>'; return; }
     var max = Math.max.apply(null, itens.map(function(i){ return i.value; })) || 1;
     itens.forEach(function(i){
       var row = document.createElement('div'); row.className = 'bar-row';
@@ -47,7 +47,7 @@
       row.children[0].textContent = i.label;
       row.children[1].firstChild.style.width = Math.max(2, i.value / max * 100) + '%';
       row.children[2].textContent = i.value + ' d';
-      tornaClicavel(row, 'Passaram por ' + i.label, function(l){ return quem[i.label] && quem[i.label][l.id]; }, fonte); row.title = i.n + ' passagem(ns) · clique para ver as fichas';
+      tornaClicavel(row, 'Passaram por ' + i.label, function(l){ return quem[i.label] && quem[i.label][l.id]; }, fonte); row.title = i.n + ' passagem(ns) · clique para ver os leads';
       el.appendChild(row);
     });
   }
@@ -68,16 +68,16 @@
       return o;
     }).sort(function(a, b){ return b.valorGanho - a.valorGanho || b.n - a.n; });
     var wrap = $('comRanking');
-    if (!lista.length) { wrap.innerHTML = '<p class="side-note">Sem fichas no período.</p>'; return; }
-    var t = '<table class="tbl"><thead><tr><th>#</th><th>Vendedor</th><th>Fichas</th><th>Em aberto</th><th>Valor em aberto</th><th>Ganhas</th><th>Valor ganho</th><th>Taxa de ganho</th><th>Ciclo médio</th></tr></thead><tbody>';
+    if (!lista.length) { wrap.innerHTML = '<p class="side-note">Sem leads no período.</p>'; return; }
+    var t = '<table class="tbl"><thead><tr><th>#</th><th>Vendedor</th><th>Leads</th><th>Em aberto</th><th>Valor em aberto</th><th>Ganhas</th><th>Valor ganho</th><th>Taxa de ganho</th><th>Ciclo médio</th></tr></thead><tbody>';
     lista.forEach(function(o, i){
-      t += '<tr><td data-l="#">' + (i + 1) + '</td><td data-l="Vendedor"><b>' + escapeHtml(vn(o.nome)) + '</b></td><td data-l="Fichas">' + o.n + '</td><td data-l="Em aberto">' + o.abertas +
+      t += '<tr><td data-l="#">' + (i + 1) + '</td><td data-l="Vendedor"><b>' + escapeHtml(vn(o.nome)) + '</b></td><td data-l="Leads">' + o.n + '</td><td data-l="Em aberto">' + o.abertas +
         '</td><td data-l="Valor em aberto">' + escapeHtml(brl(o.valorAberto)) + '</td><td data-l="Ganhas">' + o.ganhas + '</td><td data-l="Valor ganho">' + escapeHtml(brl(o.valorGanho)) +
         '</td><td data-l="Taxa de ganho">' + (o.taxa == null ? '—' : o.taxa + '%') + '</td><td data-l="Ciclo médio">' + (o.ciclo == null ? '—' : o.ciclo + ' d') + '</td></tr>';
     });
     wrap.innerHTML = t + '</tbody></table>';
     comRankRows = rows;
-    wrap.querySelectorAll('tbody tr').forEach(function(tr, i){ var o = lista[i]; tr.classList.add('clk'); tr.title = 'Ver as fichas de ' + vn(o.nome); tr.addEventListener('click', function(){ dashDrill('Fichas de ' + vn(o.nome), function(l){ return (l.vendedor || '—') === o.nome; }, comRankRows); }); });
+    wrap.querySelectorAll('tbody tr').forEach(function(tr, i){ var o = lista[i]; tr.classList.add('clk'); tr.title = 'Ver os leads de ' + vn(o.nome); tr.addEventListener('click', function(){ dashDrill('Leads de ' + vn(o.nome), function(l){ return (l.vendedor || '—') === o.nome; }, comRankRows); }); });
   }
   async function loadCom(){
     var st = $('comStatus'); st.textContent = 'Carregando...';
@@ -121,7 +121,7 @@
     var perdidas = noPeriodo.filter(function(r){ return r.status === 'Perdida'; }).length;
     var pct = function(n, d){ return d ? Math.round(n / d * 100) + '%' : '—'; };
     var kpis = [
-      [noPeriodo.length, 'Fichas no período', function(){ return true; }, noPeriodo],
+      [noPeriodo.length, 'Leads no período', function(){ return true; }, noPeriodo],
       [pct(qual, noPeriodo.length), '% qualificadas (A)', function(r){ return r.classificacao === 'A'; }, noPeriodo],
       [pct(ganhas, ganhas + perdidas), 'Taxa de ganho (Ganha/Perdida)', function(r){ return r.status === 'Ganha' || r.status === 'Perdida'; }, noPeriodo],
       [riscos.length, 'Follow-ups em risco', function(){ return true; }, riscos],
@@ -158,7 +158,7 @@
       });
     });
     tbl.appendChild(tb); pw.appendChild(tbl);
-    if (!abertas.length) pw.innerHTML = '<p class="side-note">Nenhuma ficha em aberto.</p>';
+    if (!abertas.length) pw.innerHTML = '<p class="side-note">Nenhum lead em aberto.</p>';
 
     comList($('comRiscos'), riscos, function(r){
       return { meta: r.risco_motivo || ('Contato atrasado desde ' + fmtDay(r.proxima_contato)), tag: r.etapa || r.status || 'Rascunho' };
@@ -233,7 +233,7 @@
   $('flag-financeiro').addEventListener('change', computeAndRender);
   $('flag-aderencia').addEventListener('change', computeAndRender);
 
-  $('newBtn').addEventListener('click', function(){ if (!confirmDiscard()) return; clearForm(); showView('cad'); setSaveStatus('Ficha em branco pronta para um novo lead.'); });
+  $('newBtn').addEventListener('click', function(){ if (!confirmDiscard()) return; clearForm(); showView('cad'); setSaveStatus('Lead em branco pronto para um novo lead.'); });
 
-  // Modo offline: fichas novas ficam numa fila local e são enviadas quando o sinal volta.
+  // Modo offline: leads novos ficam numa fila local e são enviadas quando o sinal volta.
   var FILA_KEY = 'filaOffline';

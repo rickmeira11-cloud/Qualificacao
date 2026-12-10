@@ -78,7 +78,7 @@
       var n = arr[(i + d + arr.length) % arr.length]; location.hash = '#/' + ROTAS[n[0]]; $(n[1]).focus();
     });
   });
-  function novoLead(){ if (!confirmDiscard()) return; clearForm(); showView('cad'); $('cbInput').value = ''; setSaveStatus('Ficha em branco pronta para preencher.'); $('f-empresa').focus(); }
+  function novoLead(){ if (!confirmDiscard()) return; clearForm(); showView('cad'); $('cbInput').value = ''; setSaveStatus('Lead em branco pronto para preencher.'); $('f-empresa').focus(); }
   $('novoBtn').addEventListener('click', novoLead);
   $('histNovoBtn').addEventListener('click', novoLead);
   $('histBtn').addEventListener('click', function(){ location.hash = '#/' + ROTAS.hist; });
@@ -168,7 +168,7 @@
     proximo_passo:'Próximo passo', risco_motivo:'Risco', pendencia_interna:'Pendência interna', valor_oportunidade:'Valor da oportunidade', concorrente:'Concorrente', cnpj:'CNPJ', links:'Links', tags:'Tags',
     total:'Pontuação', classificacao:'Classificação', classificacao_label:'Classificação (texto)', deleted_at:'Exclusão', vendedor:'Vendedor', perfil_contato:'Perfil do contato',
     flag_financeiro:'Corte financeiro', flag_aderencia:'Corte de aderência', apresentacao_enviada_em:'Apresentação enviada', proposta_enviada_em:'Proposta enviada' };
-  var AUDIT_ACAO = { INSERT:'Criou a ficha', UPDATE:'Alterou', DELETE:'Excluiu' };
+  var AUDIT_ACAO = { INSERT:'Criou o lead', UPDATE:'Alterou', DELETE:'Excluiu' };
   function auditNome(k){ if (AUDIT_LABELS[k]) return AUDIT_LABELS[k]; if (k.indexOf('crit_') === 0) return 'Nota: ' + k.slice(5); return k; }
   function auditVal(v){
     var t = v == null ? '—' : String(v);
@@ -228,7 +228,7 @@
   $('auditModal').addEventListener('click', function(e){ if (e.target === this) hideModal(this); });
 
   function confirmDiscard(){
-    return !isDirty || window.confirm('Há alterações não salvas na ficha atual. Descartar?');
+    return !isDirty || window.confirm('Há alterações não salvas no lead atual. Descartar?');
   }
   var toTop = $('toTopBtn');
   window.addEventListener('scroll', function(){ toTop.classList.toggle('hidden', window.scrollY < 400); }, { passive:true });
@@ -328,7 +328,7 @@
     $('login-senha').value = '';
     var err = $('loginError');
     err.style.color = '';
-    err.textContent = 'Sessão expirada. Entre novamente; a ficha em edição foi mantida.';
+    err.textContent = 'Sessão expirada. Entre novamente; o lead em edição foi mantido.';
     if (histChannel) { sb.removeChannel(histChannel); histChannel = null; }
   }
   sb.auth.onAuthStateChange(function(ev){

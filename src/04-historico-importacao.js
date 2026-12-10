@@ -113,11 +113,11 @@
   $('histNextBtn').addEventListener('click', function(){ loadHistory(false, histPage + 1); });
 
   async function deleteLead(row){
-    if (!window.confirm('Excluir a ficha de "' + (row.empresa || 'sem nome') + '"?')) return;
+    if (!window.confirm('Excluir o lead de "' + (row.empresa || 'sem nome') + '"?')) return;
     var res = await sb.rpc('soft_delete_lead', { p_id: row.id });
     if (res.error) {
       console.error(res.error);
-      window.alert('Não foi possível excluir a ficha.' + (res.error.code ? ' (código ' + res.error.code + ')' : ''));
+      window.alert('Não foi possível excluir o lead.' + (res.error.code ? ' (código ' + res.error.code + ')' : ''));
       return;
     }
     if (currentEditId === row.id) clearForm();
@@ -126,18 +126,18 @@
   }
 
   async function restoreLead(row){
-    if (!window.confirm('Restaurar a ficha de "' + (row.empresa || 'sem nome') + '"?')) return;
+    if (!window.confirm('Restaurar o lead de "' + (row.empresa || 'sem nome') + '"?')) return;
     var res = await sb.rpc('restore_lead', { p_id: row.id });
     if (res.error) {
       console.error(res.error);
-      window.alert('Não foi possível restaurar a ficha.' + (res.error.code ? ' (código ' + res.error.code + ')' : ''));
+      window.alert('Não foi possível restaurar o lead.' + (res.error.code ? ' (código ' + res.error.code + ')' : ''));
       return;
     }
     loadHistory(true);
     loadAgenda();
   }
 
-  // Mesclar ficha duplicada na ficha aberta.
+  // Mesclar lead duplicado no lead aberto.
   var mergeTimer = null;
   function fecharMerge(){ $('mergeModal').classList.add('hidden'); }
   $('mergeBtn').addEventListener('click', function(){
@@ -155,7 +155,7 @@
     qb = dig.length >= 14 ? qb.eq('cnpj', dig) : qb.ilike('empresa', '%' + q.replace(/[%,()]/g, ' ') + '%');
     var r = await qb;
     if (r.error) { $('mergeMsg').textContent = 'Não foi possível buscar agora.'; return; }
-    if (!(r.data || []).length) { box.innerHTML = '<p class="side-note">Nenhuma ficha encontrada.</p>'; return; }
+    if (!(r.data || []).length) { box.innerHTML = '<p class="side-note">Nenhum lead encontrado.</p>'; return; }
     r.data.forEach(function(row){
       var it = document.createElement('div'); it.className = 'hist-item'; it.setAttribute('role', 'button'); it.tabIndex = 0;
       it.innerHTML = '<div class="hist-main"><div class="hist-empresa">' + escapeHtml(row.empresa || 'Sem nome') + '</div><div class="hist-meta">' +
@@ -166,7 +166,7 @@
     });
   }
   async function mesclar(dup){
-    if (!window.confirm('Mesclar "' + (dup.empresa || 'ficha') + '" nesta ficha? A duplicada será excluída.')) return;
+    if (!window.confirm('Mesclar "' + (dup.empresa || 'lead') + '" neste lead? O duplicado será excluído.')) return;
     $('mergeMsg').textContent = 'Mesclando...';
     var principal = currentRow || {};
     var patch = {}, SKIP = { vendedor:1, obs:1, links:1, status:1, etapa:1 };
@@ -181,18 +181,18 @@
     var lk = junta(principal.links, dup.links, '\n'); if (lk && lk !== (principal.links || '').trim()) patch.links = lk;
     if (Object.keys(patch).length) {
       var u = await sb.from('leads').update(patch).eq('id', currentEditId);
-      if (u.error) { console.error(u.error); $('mergeMsg').textContent = 'Não foi possível atualizar a ficha principal.'; return; }
+      if (u.error) { console.error(u.error); $('mergeMsg').textContent = 'Não foi possível atualizar o lead principal.'; return; }
     }
     var m = await sb.from('lead_contatos').update({ lead_id: currentEditId }).eq('lead_id', dup.id);
-    if (m.error) { console.error(m.error); $('mergeMsg').textContent = 'Campos mesclados, mas os contatos não foram movidos (rode migration_mesclar.sql). A duplicada foi mantida.'; return; }
+    if (m.error) { console.error(m.error); $('mergeMsg').textContent = 'Campos mesclados, mas os contatos não foram movidos (rode migration_mesclar.sql). O duplicado foi mantido.'; return; }
     var d = await sb.rpc('soft_delete_lead', { p_id: dup.id });
-    if (d.error) { console.error(d.error); $('mergeMsg').textContent = 'Mesclado, mas não foi possível excluir a duplicada.'; return; }
+    if (d.error) { console.error(d.error); $('mergeMsg').textContent = 'Mesclado, mas não foi possível excluir o duplicado.'; return; }
     var fresh = await sb.from('leads').select('*').eq('id', currentEditId).maybeSingle();
     if (fresh.data) { currentRow = fresh.data; applyFormData(fresh.data); syncEtapaStatus('status'); }
-    fecharMerge(); setSaveStatus('Ficha mesclada com "' + (dup.empresa || 'duplicada') + '".');
+    fecharMerge(); setSaveStatus('Lead mesclado com "' + (dup.empresa || 'duplicada') + '".');
   }
 
-  // Importação de fichas por CSV.
+  // Importação de leads por CSV.
   function parseCsv(txt){
     txt = txt.replace(/^\uFEFF/, '');
     var primeira = txt.split(/\r?\n/)[0] || '';
@@ -240,8 +240,8 @@
       vistos[nk] = 1; ok.push(rec);
     });
     importPend = ok;
-    $('importResumo').innerHTML = '<p><b>' + ok.length + '</b> ficha(s) novas para importar.<br>' + dup + ' ignorada(s) por já existirem (CNPJ ou nome).<br>' + inval + ' linha(s) sem empresa.<br>' + semCnpj + ' linha(s) sem CNPJ válido (obrigatório).</p>';
-    $('importGo').disabled = !ok.length; $('importGo').textContent = 'Importar ' + ok.length + ' ficha(s)';
+    $('importResumo').innerHTML = '<p><b>' + ok.length + '</b> lead(s) novo(s) para importar.<br>' + dup + ' ignorado(s) por já existirem (CNPJ ou nome).<br>' + inval + ' linha(s) sem empresa.<br>' + semCnpj + ' linha(s) sem CNPJ válido (obrigatório).</p>';
+    $('importGo').disabled = !ok.length; $('importGo').textContent = 'Importar ' + ok.length + ' lead(s)';
   });
   $('importGo').addEventListener('click', async function(){
     var btn = this; btn.disabled = true; $('importMsg').textContent = 'Importando...';
@@ -251,10 +251,10 @@
     var feitos = 0;
     for (var i = 0; i < lote.length; i += 100) {
       var r = await sb.from('leads').insert(lote.slice(i, i + 100));
-      if (r.error) { console.error(r.error); $('importMsg').textContent = 'Erro após ' + feitos + ' ficha(s): ' + (r.error.message || 'falha ao inserir') + '. Parte já foi importada.'; btn.disabled = false; return; }
+      if (r.error) { console.error(r.error); $('importMsg').textContent = 'Erro após ' + feitos + ' lead(s): ' + (r.error.message || 'falha ao inserir') + '. Parte já foi importada.'; btn.disabled = false; return; }
       feitos += Math.min(100, lote.length - i);
     }
-    importPend = []; $('importMsg').textContent = feitos + ' ficha(s) importada(s).';
+    importPend = []; $('importMsg').textContent = feitos + ' lead(s) importada(s).';
     if (currentView === 'hist') { try { loadHistory(true); } catch(e) {} }
   });
 
@@ -297,7 +297,7 @@
     if (seq !== gsSeq) return;
     box.innerHTML = ''; box.classList.remove('hidden');
     if (r.error) { box.innerHTML = '<p class="side-note" style="margin:8px;">Não foi possível buscar agora.</p>'; return; }
-    if (!(r.data || []).length) { box.innerHTML = '<p class="side-note" style="margin:8px;">Nenhuma ficha encontrada.</p>'; return; }
+    if (!(r.data || []).length) { box.innerHTML = '<p class="side-note" style="margin:8px;">Nenhum lead encontrado.</p>'; return; }
     r.data.forEach(function(row){
       var it = document.createElement('div'); it.className = 'hist-item'; it.setAttribute('role', 'option'); it.tabIndex = 0;
       it.innerHTML = '<div class="hist-main"><div class="hist-empresa">' + escapeHtml(row.empresa || 'Sem nome') + '</div><div class="hist-meta">' +
@@ -312,7 +312,7 @@
   $('gsearchInput').addEventListener('keydown', function(e){ if (e.key === 'Escape') { gsFecha(); this.blur(); } });
   document.addEventListener('click', function(e){ if (!$('gsearch').contains(e.target)) gsFecha(); });
 
-  // Barra de salvar sempre visível quando há alterações na ficha; Ctrl/Cmd+S também salva.
+  // Barra de salvar sempre visível quando há alterações no lead; Ctrl/Cmd+S também salva.
   function syncSaveBar(){
     var mostra = isFichaView() && isDirty;
     $('saveBar').classList.toggle('hidden', !mostra);
@@ -330,7 +330,7 @@
     currentEditId = row.id; currentRow = row;
     refreshAuditBtn();
     showView(isFichaView() ? currentView : 'cad');
-    setSaveStatus('Ficha de "' + (row.empresa || 'lead') + '" carregada. Salvar vai atualizar este registro.');
+    setSaveStatus('Lead de "' + (row.empresa || 'lead') + '" carregado. Salvar vai atualizar este registro.');
     window.scrollTo({ top:0, behavior:'smooth' });
   }
 
@@ -345,7 +345,7 @@
     $('histNextBtn').disabled = !temProx;
     $('histPageInfo').textContent = 'Página ' + (histPage + 1) + (pages != null ? ' de ' + pages : '');
     if(!rows || !rows.length){
-      $('historyStatus').textContent = 'Nenhuma ficha encontrada.';
+      $('historyStatus').textContent = 'Nenhum lead encontrado.';
       return;
     }
     var ini = histPage * HIST_SIZE;

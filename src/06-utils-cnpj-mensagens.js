@@ -41,7 +41,7 @@
     w.classList.toggle('hidden', !tel); l.classList.toggle('hidden', !tel); e.classList.toggle('hidden', !mail);
     if (tel) { w.href = 'https://wa.me/' + tel + '?text=' + encodeURIComponent(txt); l.href = 'tel:+' + tel; }
     if (mail) e.href = 'mailto:' + encodeURIComponent(mail).replace(/%40/g, '@') + '?subject=' + encodeURIComponent('Systêxtil — ' + (msgRow.empresa || '')) + '&body=' + encodeURIComponent(txt);
-    $('msgAviso').textContent = (!tel && !mail) ? 'Esta ficha não tem telefone válido nem e-mail; use Copiar.' : (!tel && msgRow.contato_telefone ? 'Telefone fora do padrão (DDD + número); WhatsApp e Ligar indisponíveis.' : '');
+    $('msgAviso').textContent = (!tel && !mail) ? 'Este lead não tem telefone válido nem e-mail; use Copiar.' : (!tel && msgRow.contato_telefone ? 'Telefone fora do padrão (DDD + número); WhatsApp e Ligar indisponíveis.' : '');
   }
   function openMensagem(row){
     msgRow = row;

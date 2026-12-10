@@ -23,11 +23,11 @@
     var f = function(d){ return String(d.getDate()).padStart(2, '0') + '/' + String(d.getMonth() + 1).padStart(2, '0'); };
     var lin = [];
     lin.push('Resumo da semana (' + f(ini) + ' a ' + f(hoje) + ') · ' + (EMP ? EMP.nome : 'Mira'));
-    lin.push('• Novas fichas: ' + a.novas + seta(a.novas, b.novas));
+    lin.push('• Novos leads: ' + a.novas + seta(a.novas, b.novas));
     lin.push('• Ganhas: ' + a.ganhas.length + ' · ' + brl(a.valor) + seta(a.valor, b.valor));
     lin.push('• Perdidas/descartadas: ' + a.perdidas.length + seta(a.perdidas.length, b.perdidas.length));
-    lin.push('• Pipeline aberto: ' + A.length + ' ficha(s) · ' + brl(A.reduce(function(t, r){ return t + v(r); }, 0)));
-    var aten = []; if (atras) aten.push(atras + ' follow-up(s) atrasado(s)'); if (aSem) aten.push(aSem + ' ficha(s) A sem próximo contato');
+    lin.push('• Pipeline aberto: ' + A.length + ' lead(s) · ' + brl(A.reduce(function(t, r){ return t + v(r); }, 0)));
+    var aten = []; if (atras) aten.push(atras + ' follow-up(s) atrasado(s)'); if (aSem) aten.push(aSem + ' lead(s) A sem próximo contato');
     lin.push('• Atenção: ' + (aten.length ? aten.join('; ') : 'nada crítico'));
     if (isGestor && a.ganhas.length) {
       var por = {}; a.ganhas.forEach(function(r){ por[r.vendedor || '—'] = (por[r.vendedor || '—'] || 0) + 1; });
