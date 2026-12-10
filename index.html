@@ -143,12 +143,11 @@
       <div class="card" data-step="1">
         <h2><span class="n">1</span>Cadastro de leads</h2>
         <div class="dup-aviso hidden" id="dupAviso" role="status" aria-live="polite"></div>
-        <div class="row3">
-          <div><label for="f-vendedor">Vendedor</label><input type="text" id="f-vendedor" readonly></div>
+        <div class="row2">
           <div><label for="f-empresa">Empresa</label><input type="text" id="f-empresa"></div>
           <div><label for="f-contato">Contato</label><input type="text" id="f-contato"></div>
         </div>
-        <div class="row3">
+                <div class="row3">
           <div>
             <label for="f-canal">Canal de origem</label>
             <select id="f-canal">
@@ -168,10 +167,14 @@
         </div>
         <div class="row3">
           <div><label for="f-cnpj">CNPJ *</label><input type="text" id="f-cnpj" inputmode="numeric" maxlength="18" placeholder="Digite o CNPJ" autocomplete="off" required><button type="button" class="copy-btn" id="cnpjBuscaBtn" style="margin-top:6px;">Preencher pelo CNPJ</button></div>
+        </div>
+        <details class="cad-mais" id="cadMais"><summary>Mais dados do lead (endereço, perfil, ERP, produto…)</summary>
+        <div class="row3">
+          <div><label for="f-vendedor">Vendedor</label><input type="text" id="f-vendedor" readonly></div>
           <div><label for="f-cep">CEP</label><input type="text" id="f-cep" inputmode="numeric" maxlength="9" placeholder="00000-000" autocomplete="off"></div>
           <div><label for="f-endereco">Endereço</label><input type="text" id="f-endereco" maxlength="200" placeholder="Rua, número, bairro"></div>
         </div>
-        <div class="row3">
+                <div class="row3">
           <div><label for="f-cargo">Cargo</label><input type="text" id="f-cargo"></div>
           <div><label for="f-cidade">Cidade</label><input type="text" id="f-cidade"></div>
           <div><label for="f-uf">UF</label><select id="f-uf"><option value="">—</option><option>AC</option><option>AL</option><option>AP</option><option>AM</option><option>BA</option><option>CE</option><option>DF</option><option>ES</option><option>GO</option><option>MA</option><option>MT</option><option>MS</option><option>MG</option><option>PA</option><option>PB</option><option>PR</option><option>PE</option><option>PI</option><option>RJ</option><option>RN</option><option>RS</option><option>RO</option><option>RR</option><option>SC</option><option>SP</option><option>SE</option><option>TO</option></select></div>
@@ -250,6 +253,7 @@
           </div>
         </div>
         <div><label for="f-stack">Sistemas complementares (CAD, WMS, etc.)</label><input type="text" id="f-stack" placeholder="Ex: Audaces, WMS próprio..."></div>
+              </details>
       </div>
 
       <div class="card" data-step="2">
