@@ -112,5 +112,6 @@
     if (!manter) { try { history.replaceState(null, '', '#/' + ROTAS.hoje); } catch (e) { location.hash = '#/' + ROTAS.hoje; } }
     route();
     subscribeHistory();
+    if (typeof ofereceOnboarding === 'function') ofereceOnboarding();
   }
 

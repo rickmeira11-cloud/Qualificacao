@@ -97,6 +97,10 @@ ok('ficha em abas: qualificação abre sem bloqueio e cadastro fica a um clique'
   await pg.evaluate(() => { location.hash = '#/cadastro'; }); await pg.waitForTimeout(300);
 }
 
+await pg.evaluate(() => document.getElementById('onbAbrirBtn').click()); await pg.waitForTimeout(200);
+ok('onboarding abre com 4 passos e chega ao fim', await pg.isVisible('#onbModal') && await (async () => { for (let i = 0; i < 3; i++) { await pg.click('#onbProx'); await pg.waitForTimeout(80); } return /primeiro lead/.test(await pg.textContent('#onbProx')); })(), '');
+await pg.click('#onbFechar'); await pg.waitForTimeout(200);
+ok('fechar o onboarding grava que já foi visto', await pg.evaluate(() => Object.keys(localStorage).some(k => /^onboardingVisto:/.test(k))) && !(await pg.isVisible('#onbModal')), '');
 await go('cadastro');
 await pg.fill('#f-empresa', 'Rascunho Teste'); await pg.waitForTimeout(1000);
 ok('autosave guarda rascunho local e mostra completude', (await pg.evaluate(() => Object.keys(localStorage).filter(k => /^rascunhoLead:/.test(k) && /Rascunho Teste/.test(localStorage[k])).length)) === 1 && /Essencial 1\/4/.test(await pg.textContent('#cbCompl')), await pg.textContent('#cbCompl'));

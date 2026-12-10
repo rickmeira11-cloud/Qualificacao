@@ -66,6 +66,7 @@
           <button class="dropdown-item hidden" id="empresaTrocaBtn" type="button">Trocar de empresa</button>
           <button class="dropdown-item hidden" id="empresaCfgBtn" type="button">Logo da empresa</button>
           <input type="file" id="empresaLogoFile" accept="image/png,image/jpeg,image/svg+xml,image/webp" class="hidden">
+          <button class="dropdown-item" id="onbAbrirBtn" type="button">Como usar o Mira</button>
           <button class="dropdown-item" id="apelidoBtn" type="button">Meu nome no app</button>
           <button class="dropdown-item" id="changePassBtn" type="button">Trocar senha</button>
           <button class="dropdown-item" id="notifBtn" type="button">Ativar avisos de follow-up</button>
@@ -1010,6 +1011,23 @@
     <input type="password" id="newPass2" autocomplete="new-password">
     <p class="login-error" id="passError" role="alert"></p>
     <button class="login-submit" id="savePassBtn" type="button">Salvar nova senha</button>
+  </div>
+</div>
+
+<div class="modal-overlay hidden" id="onbModal">
+  <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="onbTitle" style="max-width:520px;">
+    <div class="modal-head">
+      <h2 id="onbTitle">Bem-vindo ao Mira</h2>
+      <button class="modal-close" id="onbFechar" type="button" aria-label="Fechar">&times;</button>
+    </div>
+    <div class="onb-slide" id="onbSlide"></div>
+    <div class="onb-dots" id="onbDots"></div>
+    <div class="onb-acoes">
+      <button type="button" class="copy-btn" id="onbPular">Pular</button>
+      <span style="flex:1"></span>
+      <button type="button" class="copy-btn" id="onbVoltar">Voltar</button>
+      <button type="button" class="login-submit" id="onbProx" style="width:auto; padding:9px 20px;">Próximo</button>
+    </div>
   </div>
 </div>
 
