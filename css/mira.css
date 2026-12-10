@@ -116,3 +116,20 @@ select.crit.hidden-crit{ display:none; }
 .hoje-mais-bar{ margin:4px 0 16px; }
 .cb-compl{ font-size:.78rem; font-weight:600; color:var(--text-dim); padding:4px 10px; border-radius:999px; background:var(--surface-2); }
 .cb-compl.ok{ color:#16a34a; }
+
+/* Resumo da semana */
+.rs-periodo{ font-size:.82rem; color:var(--text-dim); margin-bottom:12px; }
+.rs-grid{ display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:12px; margin-bottom:14px; }
+@media (max-width:900px){ .rs-grid{ grid-template-columns:repeat(2,minmax(0,1fr)); } }
+.rs-tile{ border:1px solid var(--border); border-radius:12px; padding:14px; background:var(--surface); display:flex; flex-direction:column; gap:2px; }
+.rs-rot{ font-size:.74rem; font-weight:700; text-transform:uppercase; letter-spacing:.04em; color:var(--text-dim); }
+.rs-val{ font-size:1.9rem; font-weight:700; line-height:1.1; color:var(--text); }
+.rs-sub{ font-size:.85rem; color:var(--text-dim); }
+.rs-d{ align-self:flex-start; margin-top:6px; font-size:.76rem; font-weight:700; padding:2px 8px; border-radius:999px; background:var(--surface-2); color:var(--text-dim); }
+.rs-d.bom{ background:#dcfce7; color:#15803d; }
+.rs-d.neg{ background:#fee2e2; color:#b91c1c; }
+.rs-d.up{ background:#e0e7ff; color:#3730a3; }
+.rs-li{ padding:10px 12px; border-left:3px solid var(--border); background:var(--surface-2); border-radius:8px; margin-top:8px; font-size:.9rem; }
+.rs-li b{ margin-right:6px; }
+.rs-li.warn{ border-left-color:#d97706; }
+.rs-li.ok{ border-left-color:#16a34a; }
