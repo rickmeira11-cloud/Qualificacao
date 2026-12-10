@@ -124,6 +124,7 @@
       var b = $(k + 'Btn'); b.classList.toggle('active', ativo === k);
       if (ativo === k) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
     });
+    $('tabQld').classList.toggle('hidden', !isGestor); $('resumoCard').classList.toggle('hidden', !isGestor);
     if (typeof atualizaBottomNav === 'function') atualizaBottomNav(ativo, which);
     var emDash = which === 'hoje' || which === 'dash' || which === 'com' || which === 'qld';
     $('dashTabsWrap').classList.toggle('hidden', !emDash);
@@ -179,6 +180,7 @@
     var nome = (location.hash || '').replace(/^#\/?/, '');
     if (nome === 'nova-ficha') nome = 'cadastro';
     var alvo = Object.keys(ROTAS).filter(function(k){ return ROTAS[k] === nome; })[0] || 'hoje';
+    if (alvo === 'qld' && !isGestor) alvo = 'hoje';
     if (alvo === currentView) return;
     ({ hoje:showHojeView, cad:function(){ showView('cad'); }, qual:function(){ showView('qual'); }, acom:function(){ showView('acom'); }, hist:showHistoryView, dash:showDashView, com:showComView, qld:showQldView, adm:function(){ if (isPlataformaAdmin) showAdmView(); else showHojeView(); }, eq:function(){ if (isGestor && EMP) showEquipeView(); else showHojeView(); } })[alvo]();
   }
