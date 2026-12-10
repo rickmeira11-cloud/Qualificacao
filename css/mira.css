@@ -114,3 +114,5 @@ select.crit.hidden-crit{ display:none; }
 .qk-agenda{ display:inline-flex; gap:6px; align-items:center; font-size:.82rem; color:var(--text-dim); margin-left:auto; }
 .cb-quick{ order:10; }
 .hoje-mais-bar{ margin:4px 0 16px; }
+.cb-compl{ font-size:.78rem; font-weight:600; color:var(--text-dim); padding:4px 10px; border-radius:999px; background:var(--surface-2); }
+.cb-compl.ok{ color:#16a34a; }

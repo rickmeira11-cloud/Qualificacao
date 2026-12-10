@@ -84,6 +84,9 @@ ok('cadastro mostra a busca de cliente por CNPJ ou nome', await pg.isVisible('#c
 await go('qualificacao');
 ok('ficha em abas: qualificação abre sem bloqueio e cadastro fica a um clique', !(await pg.isVisible('#semCliente')) && await pg.isVisible('.crit-btns') && !(await pg.isVisible('#f-empresa')) && (await pg.click('#fichaTabs [data-ftab="1"]'), await pg.waitForTimeout(200), await pg.isVisible('#f-empresa')), '');
 await go('cadastro');
+await pg.fill('#f-empresa', 'Rascunho Teste'); await pg.waitForTimeout(1000);
+ok('autosave guarda rascunho local e mostra completude', (await pg.evaluate(() => Object.keys(localStorage).filter(k => /^rascunhoLead:/.test(k) && /Rascunho Teste/.test(localStorage[k])).length)) === 1 && /Essencial 1\/4/.test(await pg.textContent('#cbCompl')), await pg.textContent('#cbCompl'));
+await pg.evaluate(() => Object.keys(localStorage).filter(k => /^rascunhoLead:/.test(k)).forEach(k => localStorage.removeItem(k)));
 await pg.fill('#f-empresa', 'Ok SA'); await pg.fill('#f-cnpj', '11.222.333/0001-81');
 await pg.evaluate(() => document.getElementById('stepNext').click()); await pg.waitForTimeout(500);
 const insR = await pg.evaluate(() => window.__ops.filter(o => o[0] === 'leads' && o[1] === 'insert').length);
