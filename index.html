@@ -614,13 +614,15 @@
       <div class="card"><h2>Funil de oportunidades abertas</h2><p class="side-note">Leads em aberto por etapa, com o valor das oportunidades.</p><div id="dashFunil"></div></div>
       <div class="card"><h2>Evolução semanal</h2><p class="side-note">Leads criados por semana (12 semanas) e ganhas no mesmo período.</p><div id="dashSemana"></div></div>
     </div>
+    <div class="card hidden" id="dashAdocaoCard"><h2>Adoção da equipe</h2><p class="side-note">Uso do Mira por vendedor no período: leads criados, leads movimentados e a última atividade. Quem está sem atividade há mais de 7 dias fica em destaque.</p><div class="tbl-wrap"><table class="tbl" id="dashAdocao"><thead><tr><th>Vendedor</th><th>Leads criados</th><th>Leads movimentados</th><th>Com próximo contato</th><th>Última atividade</th></tr></thead><tbody></tbody></table></div></div>
+    <div class="card hidden" id="dashDiscCard"><h2>Disciplina por vendedor</h2><p class="side-note">Leads abertos, sem próximo contato, com follow-up atrasado e sem atualização há mais de 14 dias.</p>
+      <div style="overflow-x:auto;"><table class="tbl" id="dashDisc"><thead><tr><th>Vendedor</th><th>Abertas</th><th>Sem próx. contato</th><th>Atrasadas</th><th>Paradas +14d</th><th>Valor aberto</th></tr></thead><tbody></tbody></table></div></div>
+    <div class="hoje-mais-bar"><button type="button" class="copy-btn" id="dashMaisBtn" aria-expanded="false">Ver análises detalhadas ▾</button></div>
+    <div id="dashMais" class="hidden">
     <div class="grid2">
       <div class="card"><h2>Idade do pipeline aberto</h2><p class="side-note">Leads em aberto por tempo desde a criação, com o valor de cada faixa.</p><div id="dashAging"></div></div>
       <div class="card"><h2>Perdas por segmento</h2><p class="side-note">Perdidas e descartadas no período.</p><div id="dashPerdaSeg"></div></div>
     </div>
-    <div class="card hidden" id="dashAdocaoCard"><h2>Adoção da equipe</h2><p class="side-note">Uso do Mira por vendedor no período: leads criados, leads movimentados e a última atividade. Quem está sem atividade há mais de 7 dias fica em destaque.</p><div class="tbl-wrap"><table class="tbl" id="dashAdocao"><thead><tr><th>Vendedor</th><th>Leads criados</th><th>Leads movimentados</th><th>Com próximo contato</th><th>Última atividade</th></tr></thead><tbody></tbody></table></div></div>
-    <div class="card hidden" id="dashDiscCard"><h2>Disciplina por vendedor</h2><p class="side-note">Leads abertos, sem próximo contato, com follow-up atrasado e sem atualização há mais de 14 dias.</p>
-      <div style="overflow-x:auto;"><table class="tbl" id="dashDisc"><thead><tr><th>Vendedor</th><th>Abertas</th><th>Sem próx. contato</th><th>Atrasadas</th><th>Paradas +14d</th><th>Valor aberto</th></tr></thead><tbody></tbody></table></div></div>
     <div class="grid2">
       <div class="card"><h2>Por classificação</h2><div id="dashClass"></div></div>
       <div class="card"><h2>Por status</h2><div id="dashStatusBars"></div></div>
@@ -652,6 +654,7 @@
     <div class="grid2">
       <div class="card hidden" id="dashPerdaVendCard"><h2>Perdas por vendedor</h2><p class="side-note">Perdidas e descartadas no período, com o valor perdido.</p><div id="dashPerdaVend"></div></div>
       <div class="card hidden" id="dashVendWinCard"><h2>Taxa de ganho por vendedor</h2><p class="side-note">Entre leads fechados (Ganha/Perdida) de cada vendedor.</p><div id="dashVendWin"></div></div>
+    </div>
     </div>
   </div>
 

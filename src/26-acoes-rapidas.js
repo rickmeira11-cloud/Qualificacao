@@ -48,3 +48,18 @@
     aplicaHojeMais();
   });
   aplicaHojeMais();
+
+  // ---------- VISÃO GERAL: análises detalhadas recolhidas ----------
+  var dashMaisAberto = false;
+  try { dashMaisAberto = localStorage.getItem('dashMais') === '1'; } catch(e) {}
+  function aplicaDashMais(){
+    $('dashMais').classList.toggle('hidden', !dashMaisAberto);
+    $('dashMaisBtn').setAttribute('aria-expanded', dashMaisAberto ? 'true' : 'false');
+    $('dashMaisBtn').textContent = dashMaisAberto ? 'Ver menos ▴' : 'Ver análises detalhadas (canal, porte, segmento, perdas, vendedores) ▾';
+  }
+  $('dashMaisBtn').addEventListener('click', function(){
+    dashMaisAberto = !dashMaisAberto;
+    try { localStorage.setItem('dashMais', dashMaisAberto ? '1' : '0'); } catch(e) {}
+    aplicaDashMais();
+  });
+  aplicaDashMais();

@@ -189,3 +189,9 @@ select.crit.hidden-crit{ display:none; }
 }
 .hist-more{ display:flex; flex-wrap:wrap; align-items:center; gap:6px; flex-basis:100%; }
 .hist-more.hidden{ display:none; }
+
+/* Visão Geral: análises detalhadas recolhidas; #dashMais precisa manter o espaçamento de coluna */
+#dashMais:not(.hidden){ display:flex; flex-direction:column; gap:16px; }
+#dashMais > *{ margin:0 !important; }
+#dashView .grid2{ align-items:start; }
+#dashView .toolbar.card{ padding:10px 16px; }
