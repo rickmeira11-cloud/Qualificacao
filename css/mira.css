@@ -264,3 +264,19 @@ select.crit.hidden-crit{ display:none; }
   #historyList .hist-meta{ white-space:normal; line-height:1.4; }
   #historyList .hist-del{ margin-left:auto; }
 }
+
+/* Hoje no celular: lista de cards com Ligar/WhatsApp em destaque */
+@media (max-width:700px){
+  #dashPrintBtn{ display:none; }
+  #hojeView .card{ padding:14px; }
+  #hojeAgora .lote-bar, #hojeAgora .hist-item > .lote-cb{ display:none; }
+  #hojeAgora .hist-item:has(> .lote-cb){ grid-template-columns:minmax(0,1fr) auto; column-gap:10px; padding:12px 4px; }
+  #hojeAgora .hist-item:has(> .lote-cb) > .hist-main{ grid-column:1; }
+  #hojeAgora .hist-item:has(> .lote-cb) > .hist-right:nth-of-type(2){ grid-column:2; align-self:start; }
+  #hojeAgora .hist-item:has(> .lote-cb) > .hist-right:last-child{ grid-column:1 / -1; display:flex; flex-wrap:wrap; gap:8px; }
+  #hojeAgora .hist-item > .hist-right:last-child > .copy-btn{ flex:1 1 0; padding:10px 8px; font-size:.9rem; text-align:center; }
+  #hojeAgora .hist-item > .hist-right:last-child > .copy-btn[title="Mais ações"]{ flex:0 0 48px; }
+  #hojeAgora .hist-more{ flex-basis:100%; }
+  #hojeSlaCard:has(.side-note:last-child){ padding:10px 14px; }
+}
+@media (max-width:700px){ #dashTabsWrap{ margin-bottom:0; } #hojeView .side-note#hojeStatus:empty{ display:none; } }

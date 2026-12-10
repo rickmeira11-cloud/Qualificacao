@@ -67,7 +67,7 @@
     });
     var nomes = Object.keys(por).sort(function(a, b){ return por[b].ids.length - por[a].ids.length; });
     var box = $('hojeSla'); box.innerHTML = '';
-    if (!nomes.length) { box.innerHTML = '<p class="side-note">Nenhum lead com SLA vencido. 🎉</p>'; return; }
+    if (!nomes.length) { box.innerHTML = '<p class="side-note">Nenhum lead com SLA vencido. 🎉</p>'; card.classList.add('hidden'); return; }
     var t = document.createElement('table'); t.className = 'tbl';
     t.innerHTML = '<thead><tr><th>Vendedor</th><th>Sem 1º contato (&gt;' + SLA_PRIMEIRO_H + 'h)</th><th>Contato atrasado (&gt;' + SLA_ATRASO_D + ' dias)</th><th></th></tr></thead>';
     var tb = document.createElement('tbody');
