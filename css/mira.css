@@ -253,3 +253,14 @@ select.crit.hidden-crit{ display:none; }
   .ficha-tabs button{ padding:10px 10px; font-size:.9rem; }
   #fichaView{ padding-bottom:84px; }
 }
+
+/* Lista de Leads no celular: card em 2 linhas (nome/meta + selos) */
+@media (max-width:700px){
+  #historyList .hist-item{ display:grid; grid-template-columns:auto minmax(0,1fr); column-gap:12px; row-gap:8px; align-items:start; padding:12px; }
+  #historyList .hist-item > input[type=checkbox]{ margin-top:3px; }
+  #historyList .hist-item > .hist-main{ grid-column:2; min-width:0; }
+  #historyList .hist-item > .hist-right{ grid-column:2; justify-content:flex-start; gap:6px; flex-wrap:wrap; }
+  #historyList .hist-empresa{ font-size:1rem; white-space:normal; overflow-wrap:anywhere; }
+  #historyList .hist-meta{ white-space:normal; line-height:1.4; }
+  #historyList .hist-del{ margin-left:auto; }
+}
