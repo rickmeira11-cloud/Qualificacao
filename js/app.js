@@ -118,8 +118,8 @@
   // ---------- ABA: Histórico / Usuário / Trocar senha ----------
   function atualizaCfgSec(){ $('cfgSec').classList.toggle('hidden', $('eqBtn').classList.contains('hidden') && $('admBtn').classList.contains('hidden')); }
   function setNavActive(which){
-    var ativo = which === 'hoje' ? 'dash' : (which === 'com' || which === 'qld' || which === 'dash') ? 'painel' : (which === 'cad' ? (currentEditId ? 'hist' : '') : which);
-    ['qual','acom','dash','painel','hist','adm','eq'].forEach(function(k){
+    var ativo = (which === 'hoje' || which === 'com' || which === 'qld') ? 'dash' : (which === 'cad' ? (currentEditId ? 'hist' : '') : which);
+    ['qual','acom','dash','hist','adm','eq'].forEach(function(k){
       var b = $(k + 'Btn'); b.classList.toggle('active', ativo === k);
       if (ativo === k) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
     });
@@ -182,10 +182,9 @@
   }
   window.addEventListener('hashchange', function(){ if (!$('appScreen').classList.contains('hidden')) route(); });
   ['qual','acom'].forEach(function(k){ $(k + 'Btn').addEventListener('click', function(){ location.hash = '#/' + ROTAS[k]; }); });
-  $('dashBtn').addEventListener('click', function(){ location.hash = '#/' + ROTAS.hoje; });
-  $('painelBtn').addEventListener('click', function(){
-    var t = 'dash'; try { t = localStorage.getItem('dashTab') || 'dash'; } catch (e) {}
-    if (['dash','com','qld'].indexOf(t) < 0) t = 'dash';
+  $('dashBtn').addEventListener('click', function(){
+    var t = 'hoje'; try { t = localStorage.getItem('dashTab') || 'hoje'; } catch (e) {}
+    if (!ROTAS[t] || ['hoje','dash','com','qld'].indexOf(t) < 0) t = 'hoje';
     location.hash = '#/' + ROTAS[t];
   });
   [['hoje','tabHoje'],['dash','tabDash'],['com','tabCom'],['qld','tabQld']].forEach(function(t, i, arr){

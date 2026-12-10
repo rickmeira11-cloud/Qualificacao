@@ -63,7 +63,7 @@ ok('telas abrem sem erro de JS', errs.length === 0, errs.join(' | '));
   ok('menu tem só "Dashboard" (sem Hoje/Comercial soltos)', menu.dash && !menu.hoje && !menu.com);
   for (const [h, tab] of [['hoje', 'tabHoje'], ['painel', 'tabDash'], ['comercial', 'tabCom']]) {
     await pg.evaluate(x => { location.hash = '#/' + x; }, h); await pg.waitForTimeout(300);
-    const r = await pg.evaluate(t => ({ tabs: !document.getElementById('dashTabsWrap').classList.contains('hidden'), on: document.getElementById(t).classList.contains('active'), nav: document.getElementById(t === 'tabHoje' ? 'dashBtn' : 'painelBtn').classList.contains('active') }), tab);
+    const r = await pg.evaluate(t => ({ tabs: !document.getElementById('dashTabsWrap').classList.contains('hidden'), on: document.getElementById(t).classList.contains('active'), nav: document.getElementById('dashBtn').classList.contains('active') }), tab);
     ok('aba ' + tab + ' ativa em #/' + h, r.tabs && r.on && r.nav, JSON.stringify(r));
   }
   await pg.evaluate(() => { location.hash = '#/historico'; }); await pg.waitForTimeout(400);
