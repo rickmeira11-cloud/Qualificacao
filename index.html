@@ -912,9 +912,11 @@
         <div class="hist-tools">
           <button class="login-submit hist-new" id="histNovoBtn" type="button">+ Novo Lead</button>
           <button class="copy-btn hf-filter-btn" id="hfOpenBtn" type="button" aria-haspopup="dialog"><svg class="ico" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h18l-7 8v6l-4 2v-8z"/></svg><span>Filtros</span><b id="hfCount" class="hf-count hidden">0</b></button>
+          <details class="hist-menu" id="histMenu"><summary class="copy-btn" aria-label="Mais ações">⋯ Mais</summary><div class="hist-menu-list">
           <button class="copy-btn" id="hfExportBtn" type="button">Exportar CSV</button>
           <button class="copy-btn" id="hfImportBtn" type="button" title="Cadastrar várias leads de uma planilha CSV">Importar CSV</button><input type="file" id="hfImportFile" accept=".csv,text/csv" class="hidden">
           <button class="copy-btn" id="hfBackupBtn" type="button" title="Leads, contatos, histórico e metas em JSON (inclui excluídas)">Backup completo (JSON)</button>
+          </div></details>
         </div>
       </div>
       <div class="hf-chips" id="hfChips"></div>

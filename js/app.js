@@ -4404,6 +4404,13 @@
     aplicaComMais();
   });
   aplicaComMais();
+
+  // ---------- LEADS: menu "Mais" fecha ao escolher ou ao clicar fora ----------
+  (function(){
+    var m = $('histMenu'); if (!m) return;
+    m.addEventListener('click', function(e){ if (e.target.closest && e.target.closest('.hist-menu-list button')) setTimeout(function(){ m.open = false; }, 0); });
+    document.addEventListener('click', function(e){ if (m.open && !m.contains(e.target)) m.open = false; });
+  })();
   // ---------- RASCUNHO LOCAL (autosave) + COMPLETUDE ----------
   // Lead novo ainda não salvo: o conteúdo é guardado neste aparelho (nada vai ao banco sem o usuário salvar).
   // Ao voltar (F5, aba fechada, queda de sinal) pergunta se quer restaurar.

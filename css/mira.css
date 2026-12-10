@@ -216,3 +216,10 @@ select.crit.hidden-crit{ display:none; }
 #qldView .bar-row{ grid-template-columns:minmax(220px,340px) 1fr 40px; }
 #qldView .bar-label{ white-space:normal; font-size:.84rem; }
 @media (max-width:700px){ #qldView .bar-row{ grid-template-columns:1fr 40px; } #qldView .bar-row .bar-track{ grid-column:1 / -1; } }
+
+/* Leads: menu "Mais" agrupa exportar/importar/backup */
+.hist-menu{ position:relative; }
+.hist-menu > summary{ list-style:none; cursor:pointer; display:inline-block; margin:0; user-select:none; }
+.hist-menu > summary::-webkit-details-marker{ display:none; }
+.hist-menu-list{ position:absolute; right:0; top:calc(100% + 6px); z-index:30; min-width:230px; display:flex; flex-direction:column; gap:4px; padding:8px; background:var(--surface,#fff); border:1px solid var(--border,#e5e7eb); border-radius:10px; box-shadow:0 8px 24px rgba(28,23,34,.14); }
+.hist-menu-list .copy-btn{ text-align:left; width:100%; }
