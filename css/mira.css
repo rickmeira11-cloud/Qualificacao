@@ -223,3 +223,14 @@ select.crit.hidden-crit{ display:none; }
 .hist-menu > summary::-webkit-details-marker{ display:none; }
 .hist-menu-list{ position:absolute; right:0; top:calc(100% + 6px); z-index:30; min-width:230px; display:flex; flex-direction:column; gap:4px; padding:8px; background:var(--surface,#fff); border:1px solid var(--border,#e5e7eb); border-radius:10px; box-shadow:0 8px 24px rgba(28,23,34,.14); }
 .hist-menu-list .copy-btn{ text-align:left; width:100%; }
+
+/* Equipe e integrações */
+.wrap input[type=email], .wrap input[type=tel], .wrap input[type=url]{ width:100%; font-family:var(--font-body); font-size:0.92rem; color:var(--text); background:var(--surface-2); border:1px solid var(--border); border-radius:7px; padding:9px 10px; margin-bottom:12px; }
+#eqView .card{ border-radius:10px; padding:16px 18px; box-shadow:0 1px 2px rgba(28,23,34,.05); margin-bottom:16px; }
+#eqView .card h2{ font-size:.95rem; border-bottom:0; padding-bottom:0; margin-bottom:2px; }
+#eqView .card h2::before{ content:''; width:4px; height:15px; border-radius:2px; background:var(--accent); display:inline-block; margin-right:8px; vertical-align:-2px; }
+#eqTabela td{ vertical-align:middle; }
+#eqTabela td select{ margin:0; max-width:180px; }
+#eqTabela td:last-child{ text-align:right; }
+#eqView .row3{ align-items:end; }
+@media (max-width:700px){ #eqView .row3{ grid-template-columns:1fr; } }
