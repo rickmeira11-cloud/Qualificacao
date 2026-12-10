@@ -92,3 +92,18 @@ td.clk{text-decoration:underline;cursor:pointer}
 .ficha-tabs button{ flex:0 0 auto; background:none; border:0; border-bottom:3px solid transparent; padding:12px 18px; font:inherit; font-weight:600; color:var(--text-dim, #6b7280); cursor:pointer; }
 .ficha-tabs button.on{ color:var(--accent, #2563eb); border-bottom-color:var(--accent, #2563eb); }
 @media (max-width:700px){ .ficha-tabs button{ padding:10px 14px; } }
+
+/* Qualificação em conversa: 3 botões por critério */
+.score-item{ grid-template-columns:1fr !important; gap:8px !important; }
+select.crit.hidden-crit{ display:none; }
+.crit-btns{ display:grid; grid-template-columns:repeat(3,1fr); gap:8px; }
+.crit-btns button{ display:flex; flex-direction:column; align-items:center; gap:2px; padding:10px 8px; border:1.5px solid var(--border); border-radius:10px; background:var(--surface); color:var(--text); cursor:pointer; font:inherit; min-height:52px; }
+.crit-btns button small{ font-size:.72rem; color:var(--text-dim); text-align:center; line-height:1.2; }
+.crit-btns button:hover{ border-color:var(--accent, #2563eb); }
+.crit-btns button.on{ color:#fff; border-color:transparent; }
+.crit-btns button.on small{ color:rgba(255,255,255,.85); }
+.crit-btns button.on.cb-sim{ background:#16a34a; }
+.crit-btns button.on.cb-parte{ background:#d97706; }
+.crit-btns button.on.cb-nao{ background:#dc2626; }
+.score-item.feito .crit-name::after{ content:" ✓"; color:#16a34a; }
+@media (max-width:700px){ .crit-btns button small{ display:none; } }

@@ -28,6 +28,7 @@
   }
 
   function computeAndRender(){
+    if (typeof syncCritBtns === 'function') syncCritBtns();
     var total = computeScoreOnly();
     var financeiro = $('flag-financeiro').checked;
     var aderencia = $('flag-aderencia').checked;
