@@ -205,3 +205,14 @@ select.crit.hidden-crit{ display:none; }
 #comView .hist-item > .hist-main{ flex:1 1 220px; min-width:0; }
 #comView .hist-item > .hist-right:last-child:not(:first-of-type){ flex-basis:100%; justify-content:flex-start; gap:6px; }
 #comView .hist-item .hist-right .copy-btn{ padding:5px 10px; font-size:.8rem; }
+
+/* Qualidade dos dados */
+#qldView:not(.hidden){ display:flex; flex-direction:column; gap:16px; }
+#qldView > *{ margin-top:0 !important; margin-bottom:0 !important; min-width:0; }
+#qldView .card{ border-radius:10px; padding:16px 18px; box-shadow:0 1px 2px rgba(28,23,34,.05); }
+#qldView .card h2{ font-size:.95rem; border-bottom:0; padding-bottom:0; margin-bottom:2px; }
+#qldView .card h2::before{ content:''; width:4px; height:15px; border-radius:2px; background:var(--accent); flex:none; display:inline-block; margin-right:8px; vertical-align:-2px; }
+#qldView .toolbar.card{ padding:10px 16px; }
+#qldView .bar-row{ grid-template-columns:minmax(220px,340px) 1fr 40px; }
+#qldView .bar-label{ white-space:normal; font-size:.84rem; }
+@media (max-width:700px){ #qldView .bar-row{ grid-template-columns:1fr 40px; } #qldView .bar-row .bar-track{ grid-column:1 / -1; } }
