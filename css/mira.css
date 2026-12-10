@@ -109,9 +109,11 @@ select.crit.hidden-crit{ display:none; }
 @media (max-width:700px){ .crit-btns button small{ display:none; } }
 
 /* Ações rápidas na barra do lead */
-.cb-quick{ display:flex; flex-wrap:wrap; gap:6px; align-items:center; flex-basis:100%; }
+.cb-quick{ grid-column:1/-1; display:flex; flex-wrap:wrap; gap:8px; align-items:center; padding-top:10px; border-top:1px solid var(--border, #e5e7eb); }
+.cb-quick .copy-btn{ white-space:nowrap; }
 .cb-quick .copy-btn{ margin:0; }
-.qk-agenda{ display:inline-flex; gap:6px; align-items:center; font-size:.82rem; color:var(--text-dim); margin-left:auto; }
+.qk-agenda{ display:inline-flex; gap:6px; align-items:center; font-size:.82rem; color:var(--text-dim); margin-left:auto; padding-left:12px; border-left:1px solid var(--border, #e5e7eb); }
+@media (max-width:700px){ .qk-agenda{ margin-left:0; padding-left:0; border-left:0; flex-basis:100%; } }
 .cb-quick{ order:10; }
 .hoje-mais-bar{ margin:4px 0 16px; }
 .cb-compl{ font-size:.78rem; font-weight:600; color:var(--text-dim); padding:4px 10px; border-radius:999px; background:var(--surface-2); }
