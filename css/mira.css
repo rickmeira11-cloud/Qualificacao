@@ -241,3 +241,15 @@ select.crit.hidden-crit{ display:none; }
 #admView .card h2::before{ content:''; width:4px; height:15px; border-radius:2px; background:var(--accent); display:inline-block; margin-right:8px; vertical-align:-2px; }
 #admView .tbl td{ vertical-align:middle; }
 @media (max-width:700px){ #admView .row3{ grid-template-columns:1fr; } }
+
+/* Lead no celular: barra do lead rola junto; só as abas ficam fixas; ações em uma linha rolável */
+@media (max-width:900px){
+  #fichaView .ficha-sticky{ display:contents; }
+  #fichaView .ficha-tabs{ position:sticky; top:60px; z-index:15; background:var(--bg, #f6f7f9); margin-top:12px; }
+  .cb-quick{ flex-wrap:nowrap; overflow-x:auto; -webkit-overflow-scrolling:touch; scrollbar-width:none; padding-bottom:6px; }
+  .cb-quick::-webkit-scrollbar{ display:none; }
+  .cb-quick .copy-btn, .qk-agenda{ flex:0 0 auto; }
+  .qk-agenda{ margin-left:0; padding-left:8px; flex-wrap:nowrap; white-space:nowrap; }
+  .ficha-tabs button{ padding:10px 10px; font-size:.9rem; }
+  #fichaView{ padding-bottom:84px; }
+}
