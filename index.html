@@ -114,6 +114,7 @@
       <button type="button" class="copy-btn" id="qkLigar">📞 Ligar</button>
       <button type="button" class="copy-btn" id="qkWhats">💬 WhatsApp</button>
       <button type="button" class="copy-btn" id="qkRegistrar">📝 Registrar contato</button>
+      <button type="button" class="copy-btn" id="qkIa" title="Sugestão da IA para o próximo passo">✨ Sugerir próxima ação</button>
       <span class="qk-agenda">Agendar:
         <button type="button" class="copy-btn" data-qkdias="1">+1 dia</button>
         <button type="button" class="copy-btn" data-qkdias="3">+3 dias</button>
@@ -1012,6 +1013,20 @@
     <input type="password" id="newPass2" autocomplete="new-password">
     <p class="login-error" id="passError" role="alert"></p>
     <button class="login-submit" id="savePassBtn" type="button">Salvar nova senha</button>
+  </div>
+</div>
+
+<div class="modal-overlay hidden" id="iaModal">
+  <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="iaTitle" style="max-width:560px;">
+    <div class="modal-head"><h2 id="iaTitle">✨ Próxima ação sugerida</h2><button class="modal-close" id="iaFechar" type="button" aria-label="Fechar">&times;</button></div>
+    <div id="iaCorpo"></div>
+    <p class="side-note">Sugestão gerada por IA a partir dos dados comerciais do lead. Revise antes de usar; nada é salvo sem você clicar em Salvar.</p>
+    <div class="onb-acoes">
+      <button type="button" class="copy-btn hidden" id="iaCopiar">Copiar mensagem</button>
+      <span style="flex:1"></span>
+      <button type="button" class="copy-btn" id="iaCancelar">Fechar</button>
+      <button type="button" class="login-submit hidden" id="iaAplicar" style="width:auto; padding:9px 18px;">Usar no lead</button>
+    </div>
   </div>
 </div>
 

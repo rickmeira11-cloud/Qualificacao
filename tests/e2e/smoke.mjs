@@ -105,6 +105,12 @@ await go('cadastro');
 await pg.fill('#f-empresa', 'Rascunho Teste'); await pg.waitForTimeout(1000);
 ok('autosave guarda rascunho local e mostra completude', (await pg.evaluate(() => Object.keys(localStorage).filter(k => /^rascunhoLead:/.test(k) && /Rascunho Teste/.test(localStorage[k])).length)) === 1 && /Essencial 1\/4/.test(await pg.textContent('#cbCompl')), await pg.textContent('#cbCompl'));
 ok('aviso de duplicidade aparece com leads parecidos e oferece abrir', /Possível duplicidade/.test(await pg.textContent('#dupAviso')) && (await pg.locator('#dupAviso .dup-item button').count()) >= 1, await pg.textContent('#dupAviso'));
+{
+  await pg.evaluate(() => { window.__ocIa = window.confirm; window.confirm = () => false; });
+  await pg.evaluate(() => document.getElementById('qkIa').click()); await pg.waitForTimeout(200);
+  ok('IA: botão existe e cancelar a confirmação não abre a sugestão', await pg.evaluate(() => !!document.getElementById('qkIa')) && !(await pg.isVisible('#iaModal')), '');
+  await pg.evaluate(() => { window.confirm = window.__ocIa; });
+}
 await pg.evaluate(() => Object.keys(localStorage).filter(k => /^rascunhoLead:/.test(k)).forEach(k => localStorage.removeItem(k)));
 await pg.fill('#f-empresa', 'Ok SA'); await pg.fill('#f-cnpj', '11.222.333/0001-81');
 await pg.evaluate(() => document.getElementById('stepNext').click()); await pg.waitForTimeout(500);
