@@ -646,11 +646,13 @@
 
   <div class="wrap hidden" id="hojeView">
     <p class="side-note" id="hojeStatus" aria-live="polite"></p>
-    <div class="kpi-grid" id="hojeKpis"></div>
     <div class="card hidden" id="hojeSlaCard"><h2>SLA vencido por vendedor</h2><p class="side-note">Leads em aberto sem primeiro contato dentro do prazo ou com contato atrasado. Reatribua para quem pode agir.</p><div class="tbl-wrap" id="hojeSla"></div></div>
+    <div class="card"><h2>Contatos de hoje e atrasados</h2><p class="side-note">Registre o contato para anotar a conversa e agendar o próximo.</p><div id="hojeAgora"></div></div>
     <div class="card"><h2>Prioridades do dia</h2><p class="side-note">As 5 fichas que mais merecem atenção agora: atraso, qualificação, perfil ideal, valor e etapa.</p><div id="hojePlano"></div></div>
     <div class="card"><h2>Agenda: visitas e qualificações</h2><p class="side-note">Compromissos agendados até 7 dias à frente (e atrasados), por tipo. "A qualificar" lista fichas em rascunho ou incompletas.</p><div class="dash-tabs" id="agendaFiltro" role="tablist" aria-label="Tipo de compromisso" style="margin-bottom:10px;flex-wrap:wrap;"></div><div id="hojeAgenda"></div></div>
-    <div class="card"><h2>Contatos de hoje e atrasados</h2><p class="side-note">Registre o contato para anotar a conversa e agendar o próximo.</p><div id="hojeAgora"></div></div>
+    <div class="hoje-mais-bar"><button type="button" class="copy-btn" id="hojeMaisBtn" aria-expanded="false">Ver mais ▾</button></div>
+    <div id="hojeMais" class="hidden">
+    <div class="kpi-grid" id="hojeKpis"></div>
     <div class="card"><h2>Paradas na etapa</h2><p class="side-note">Fichas há mais tempo na etapa do que a média das que avançaram (sem histórico suficiente, usa 14 dias).</p><div id="hojeParadas"></div></div>
     <div class="grid2">
       <div class="card"><h2>Pendências internas</h2><p class="side-note">Itens que dependem de você.</p><div id="hojePend"></div></div>
@@ -660,7 +662,9 @@
       <div class="card"><h2>Dados faltando na ficha</h2><p class="side-note">Fichas em aberto sem etapa, próximo passo ou próximo contato.</p><div id="hojeFalta"></div></div>
       <div class="card"><h2>Sem próximo contato agendado</h2><p class="side-note">Fichas em aberto sem data. Defina uma data para não esquecer.</p><div id="hojeSemAgenda"></div></div>
     </div>
-  </div>
+  
+    </div>
+</div>
 
   <div class="wrap hidden" id="eqView">
     <div class="dash-tabs" id="eqTabs" role="tablist" aria-label="Configurações da empresa" style="margin-bottom:14px;">

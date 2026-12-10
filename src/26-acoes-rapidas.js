@@ -33,3 +33,18 @@
       setSaveStatus('Próximo contato agendado para ' + iso.split('-').reverse().join('/') + '.');
     });
   });
+
+  // ---------- HOJE ENXUTA: 3 blocos + "Ver mais" ----------
+  var hojeMaisAberto = false;
+  try { hojeMaisAberto = localStorage.getItem('hojeMais') === '1'; } catch(e) {}
+  function aplicaHojeMais(){
+    $('hojeMais').classList.toggle('hidden', !hojeMaisAberto);
+    $('hojeMaisBtn').setAttribute('aria-expanded', hojeMaisAberto ? 'true' : 'false');
+    $('hojeMaisBtn').textContent = hojeMaisAberto ? 'Ver menos ▴' : 'Ver mais (indicadores, SLA, riscos e pendências) ▾';
+  }
+  $('hojeMaisBtn').addEventListener('click', function(){
+    hojeMaisAberto = !hojeMaisAberto;
+    try { localStorage.setItem('hojeMais', hojeMaisAberto ? '1' : '0'); } catch(e) {}
+    aplicaHojeMais();
+  });
+  aplicaHojeMais();
