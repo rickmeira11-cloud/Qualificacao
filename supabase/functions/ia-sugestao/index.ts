@@ -27,6 +27,23 @@ const PROVEDOR = (() => {
 })();
 const MODELO = Deno.env.get('IA_MODELO') || MODELOS[PROVEDOR] || '';
 
+// Groq troca/desativa modelos com frequência: sem IA_MODELO definido, escolhe o primeiro disponível da lista preferida
+// (consulta /models da própria conta); se nenhum da lista existir, usa qualquer modelo de chat.
+async function modeloGroq(key: string): Promise<string> {
+  if (Deno.env.get('IA_MODELO')) return MODELO;
+  try {
+    const r = await fetch('https://api.groq.com/openai/v1/models', { headers: { Authorization: 'Bearer ' + key } });
+    const o = await r.json();
+    const ids: string[] = (o.data || []).map((m: any) => m.id);
+    const pref = ['llama-3.3-70b-versatile', 'openai/gpt-oss-120b', 'openai/gpt-oss-20b', 'llama-3.1-8b-instant', 'meta-llama/llama-4-scout-17b-16e-instruct', 'qwen/qwen3-32b'];
+    const achou = pref.find((p) => ids.includes(p));
+    if (achou) return achou;
+    const chat = ids.find((i) => !/whisper|guard|tts|orpheus|playai|prompt/i.test(i));
+    if (chat) return chat;
+  } catch (_) { /* usa o padrão */ }
+  return MODELO;
+}
+
 async function chamaIA(prompt: string): Promise<string> {
   const key = KEYS[PROVEDOR]!;
   if (PROVEDOR === 'gemini') {
@@ -39,9 +56,10 @@ async function chamaIA(prompt: string): Promise<string> {
     return (o.candidates?.[0]?.content?.parts || []).map((p: any) => p.text || '').join('');
   }
   if (PROVEDOR === 'groq') {
+    const modelo = await modeloGroq(key);
     const r = await fetch('https://api.groq.com/openai/v1/chat/completions', {
       method: 'POST', headers: { Authorization: 'Bearer ' + key, 'content-type': 'application/json' },
-      body: JSON.stringify({ model: MODELO, max_tokens: 700, temperature: 0.4, response_format: { type: 'json_object' }, messages: [{ role: 'user', content: prompt }] }),
+      body: JSON.stringify({ model: modelo, max_tokens: 700, temperature: 0.4, response_format: { type: 'json_object' }, messages: [{ role: 'user', content: prompt }] }),
     });
     const o = await r.json();
     if (!r.ok) throw new Error('IA indisponível: ' + corta(o?.error?.message || r.status, 200));
