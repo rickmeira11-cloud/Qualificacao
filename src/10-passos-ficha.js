@@ -7,15 +7,15 @@
   function mostraPasso(n){
     stepAtual = n;
     atualizaTelaFicha();
-    if (n > 1) { var alvo = document.querySelector('#fichaView [data-step^="' + n + '"]'); if (alvo) setTimeout(function(){ alvo.scrollIntoView({ behavior:'smooth', block:'start' }); }, 30); }
   }
-  // Ficha única: todas as seções na mesma tela, sem bloqueio (Cadastro, Qualificação e Acompanhamento).
+  // Ficha única em abas (Cadastro · Qualificação · Acompanhamento), sem bloqueio (Cadastro, Qualificação e Acompanhamento).
   function atualizaTelaFicha(){
     var tem = !!currentEditId;
-    document.querySelectorAll('#fichaView [data-step]').forEach(function(el){ el.classList.remove('step-hidden'); });
+    document.querySelectorAll('#fichaView [data-step]').forEach(function(el){ el.classList.toggle('step-hidden', el.dataset.step.split(' ').indexOf(String(stepAtual)) < 0); });
+    document.querySelectorAll('#fichaTabs [data-ftab]').forEach(function(b){ var on = Number(b.dataset.ftab) === stepAtual; b.classList.toggle('on', on); b.setAttribute('aria-selected', on ? 'true' : 'false'); });
     $('semCliente').classList.add('hidden');
     $('agendaCard').classList.add('step-hidden');
-    $('timelineCard').classList.toggle('step-hidden', !tem);
+    $('timelineCard').classList.toggle('step-hidden', !tem || stepAtual !== 3);
     $('stepActions').classList.remove('step-hidden');
     var emp = ($('f-empresa').value || '').trim(), cnpj = ($('f-cnpj').value || '').trim();
     $('cbAtual').textContent = tem ? ('Lead: ' + (emp || 'sem nome') + (cnpj ? ' · ' + cnpj : '')) : 'Novo lead (ainda não salvo)';
@@ -26,6 +26,7 @@
     $('cbNovo').classList.remove('hidden');
     aplicaRoteiro();
   }
+  document.querySelectorAll('#fichaTabs [data-ftab]').forEach(function(b){ b.addEventListener('click', function(){ location.hash = '#/' + ROTAS[ROTA_PASSO[Number(b.dataset.ftab)]]; window.scrollTo({ top:0 }); }); });
   ['f-empresa', 'f-cnpj'].forEach(function(id){ $(id).addEventListener('input', atualizaTelaFicha); });
   function focaCampo(id){
     var el = $(id); if (!el) return;

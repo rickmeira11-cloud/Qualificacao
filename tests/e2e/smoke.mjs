@@ -82,7 +82,7 @@ const go = async h => { await pg.evaluate(x => { location.hash = '#/' + x; }, h)
 await go('cadastro');
 ok('cadastro mostra a busca de cliente por CNPJ ou nome', await pg.isVisible('#cbInput'), '');
 await go('qualificacao');
-ok('ficha única: qualificação e cadastro na mesma tela, sem bloqueio', !(await pg.isVisible('#semCliente')) && await pg.isVisible('.crit[data-crit="perfil"]') && await pg.isVisible('#f-empresa'), '');
+ok('ficha em abas: qualificação abre sem bloqueio e cadastro fica a um clique', !(await pg.isVisible('#semCliente')) && await pg.isVisible('.crit[data-crit="perfil"]') && !(await pg.isVisible('#f-empresa')) && (await pg.click('#fichaTabs [data-ftab="1"]'), await pg.waitForTimeout(200), await pg.isVisible('#f-empresa')), '');
 await go('cadastro');
 await pg.fill('#f-empresa', 'Ok SA'); await pg.fill('#f-cnpj', '11.222.333/0001-81');
 await pg.evaluate(() => document.getElementById('stepNext').click()); await pg.waitForTimeout(500);
@@ -95,7 +95,7 @@ ok('barra mostra o cliente selecionado', /Ok SA/.test(await pg.textContent('#cbA
 
 // 2b. Qualificação: resultado ao vivo e roteiro opcional
 await pg.waitForTimeout(300);
-ok('ficha única mostra pontuação junto do cadastro', await pg.isVisible('#resultBox') && await pg.isVisible('#f-empresa'), '');
+ok('aba Qualificação mostra a pontuação e a aba Cadastro mostra a empresa', await pg.isVisible('#resultBox') && (await pg.click('#fichaTabs [data-ftab="1"]'), await pg.waitForTimeout(200), await pg.isVisible('#f-empresa')) && (await pg.click('#fichaTabs [data-ftab="2"]'), await pg.waitForTimeout(200), await pg.isVisible('#resultBox')), '');
 await pg.selectOption('.crit[data-crit="perfil"]', '2');
 const chip = await pg.textContent('#stepScore');
 ok('resultado em tempo real', /\/40/.test(chip) && !/^0\//.test(chip), chip);

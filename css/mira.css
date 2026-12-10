@@ -84,3 +84,11 @@ td.clk{text-decoration:underline;cursor:pointer}
 .ult-atu{ font-size:.72rem; color:var(--text-dim); text-align:center; padding:18px 16px 26px; cursor:pointer; opacity:.8; }
 .ult-atu:hover{ text-decoration:underline; opacity:1; }
 .ult-atu[hidden]{ display:none; }
+
+/* Ficha em abas: barra do lead e abas fixas no topo */
+#fichaView .ficha-sticky{ position:sticky; top:0; z-index:20; background:var(--bg, #fff); }
+#fichaView #clienteBar{ margin-bottom:0 !important; }
+.ficha-tabs{ display:flex; gap:4px; margin:0 0 16px; border-bottom:1px solid var(--border, #e5e7eb); overflow-x:auto; }
+.ficha-tabs button{ flex:0 0 auto; background:none; border:0; border-bottom:3px solid transparent; padding:12px 18px; font:inherit; font-weight:600; color:var(--text-dim, #6b7280); cursor:pointer; }
+.ficha-tabs button.on{ color:var(--accent, #2563eb); border-bottom-color:var(--accent, #2563eb); }
+@media (max-width:700px){ .ficha-tabs button{ padding:10px 14px; } }

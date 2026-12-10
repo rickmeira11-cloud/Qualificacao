@@ -97,6 +97,7 @@
 
   <div class="card hidden" id="timelineCard" style="margin-bottom:18px;"><h2>Linha do tempo</h2><button class="copy-btn" id="regContatoBtn" type="button" style="margin:0 8px 8px 0;">Registrar contato</button><button class="copy-btn" id="msgBtn" type="button" style="margin:0 0 8px;">Mensagem</button><div id="timelineList"></div></div>
 
+  <div class="ficha-sticky">
   <div class="card cliente-bar" id="clienteBar">
     <div class="cb-search">
       <label for="cbInput">Lead (busque por CNPJ ou nome)</label>
@@ -109,6 +110,12 @@
       <button type="button" class="copy-btn hidden" id="roteiroToggle" aria-expanded="false">📖 Mostrar roteiro de apoio</button>
       <button type="button" class="copy-btn" id="cbNovo">+ Novo lead</button>
     </div>
+  </div>
+  <div class="ficha-tabs" id="fichaTabs" role="tablist">
+    <button type="button" role="tab" data-ftab="1">Cadastro</button>
+    <button type="button" role="tab" data-ftab="2">Qualificação</button>
+    <button type="button" role="tab" data-ftab="3">Acompanhamento</button>
+  </div>
   </div>
   <div class="card hidden" id="semCliente"><h2>Selecione um lead</h2><p class="side-note">Esta tela trabalha sobre um lead já cadastrado. Busque o lead por CNPJ ou nome acima, ou cadastre um novo em "Cadastro de Leads".</p><button type="button" class="copy-btn" id="semClienteCad">Ir para o cadastro</button></div>
 
