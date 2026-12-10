@@ -50,3 +50,26 @@
   });
   $('iaFechar').addEventListener('click', iaFecha);
   $('iaCancelar').addEventListener('click', iaFecha);
+
+  // ---------- IA: MENSAGEM DE WHATSAPP ----------
+  // Gera o rascunho no campo da mensagem; o usuário revisa/edita e só então envia (a IA nunca envia nada).
+  $('msgIa').addEventListener('click', async function(){
+    if (!msgRow || !msgRow.id) return;
+    if (!window.confirm('Gerar a mensagem com IA? Serão enviados os dados comerciais deste lead (sem CNPJ, e-mail, telefone nem nome do contato).')) return;
+    if ($('msgTexto').value.trim() && !window.confirm('O texto atual da mensagem será substituído. Continuar?')) return;
+    var b = $('msgIa'), t0 = b.textContent; b.disabled = true; b.textContent = '✨ Gerando…';
+    try {
+      var res = await sb.functions.invoke('ia-sugestao', { body: { leadId: msgRow.id, modo: 'mensagem', etapa: $('msgEtapa').value, vendedor: nomeApp(), marca: typeof marcaDaEmpresa === 'function' ? marcaDaEmpresa() : '' } });
+      var erro = null;
+      if (res.error || !res.data || !res.data.mensagem) {
+        erro = (res.data && res.data.error) || (res.error && res.error.message) || 'Erro desconhecido.';
+        if (res.error && res.error.context && res.error.context.json) { try { var cj = await res.error.context.json(); erro = (cj && (cj.error || cj.message)) || erro; } catch (_) {} }
+      }
+      if (erro) { $('msgAviso').textContent = 'Não foi possível gerar com IA: ' + erro; return; }
+      var txt = String(res.data.mensagem), nome = String(msgRow.contato || '').trim().split(/\s+/)[0];
+      if (nome) txt = txt.replace(/^\s*Ol[áa]!?/i, 'Olá, ' + nome + '!');
+      $('msgTexto').value = txt; atualizaMsgLinks();
+      $('msgAviso').textContent = 'Mensagem gerada por IA. Revise antes de enviar.';
+    } catch (e) { console.error(e); $('msgAviso').textContent = 'Não foi possível gerar com IA agora.'; }
+    finally { b.disabled = false; b.textContent = t0; }
+  });
