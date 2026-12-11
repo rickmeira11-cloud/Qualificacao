@@ -313,3 +313,5 @@ select.crit.hidden-crit{ display:none; }
 .cad-mais > summary::after{ content:' ▾'; }
 .cad-mais[open] > summary::after{ content:' ▴'; }
 @media (max-width:700px){ #fichaView .row2, #fichaView .row3{ grid-template-columns:1fr; } }
+@media (max-width:700px){ #fichaView .score-item .crit-hint{ font-size:.78rem; } #fichaView .step-actions .copy-btn{ flex:1 1 auto; } }
+.wrap input[type=time]{ width:100%; font-family:var(--font-body); font-size:0.92rem; color:var(--text); background:var(--surface-2); border:1px solid var(--border); border-radius:7px; padding:9px 10px; margin-bottom:12px; }

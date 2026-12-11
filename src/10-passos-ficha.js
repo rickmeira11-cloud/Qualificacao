@@ -10,9 +10,12 @@
   }
   // Lead única em abas (Cadastro · Qualificação · Acompanhamento), sem bloqueio (Cadastro, Qualificação e Acompanhamento).
   function atualizaTelaFicha(){
-    var cm = $('cadMais'); if (cm && !cm._ini) { cm._ini = true; cm.open = window.matchMedia('(min-width:901px)').matches; }
-    if (cm && currentEditId && !cm._edit) { cm._edit = true; cm.open = true; }
-    if (cm && !currentEditId) cm._edit = false;
+    ['cadMais', 'acomMais'].forEach(function(id){
+      var cm = $(id); if (!cm) return;
+      if (!cm._ini) { cm._ini = true; cm.open = window.matchMedia('(min-width:901px)').matches; }
+      if (currentEditId && !cm._edit) { cm._edit = true; cm.open = true; }
+      if (!currentEditId) cm._edit = false;
+    });
     var tem = !!currentEditId;
     document.querySelectorAll('#fichaView [data-step]').forEach(function(el){ el.classList.toggle('step-hidden', el.dataset.step.split(' ').indexOf(String(stepAtual)) < 0); });
     document.querySelectorAll('#fichaTabs [data-ftab]').forEach(function(b){ var on = Number(b.dataset.ftab) === stepAtual; b.classList.toggle('on', on); b.setAttribute('aria-selected', on ? 'true' : 'false'); });

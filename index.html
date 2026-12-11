@@ -372,13 +372,8 @@
         <div class="row3">
           <div><label for="f-proxima-tipo">Tipo do próximo contato</label><select id="f-proxima-tipo"><option value="">—</option><option>Visita</option><option>Qualificação</option><option>Demonstração</option><option>Ligação</option><option>Reunião online</option><option>Outro</option></select></div>
           <div><label for="f-proxima-hora">Horário</label><input type="time" id="f-proxima-hora"></div>
-          <div><label for="f-fluxo">Tipo de lead</label><select id="f-fluxo"><option value="">—</option><option>Inbound</option><option>Outbound</option></select></div>
         </div>
-        <div class="row3">
-          <div><label for="f-gatilho">Gatilho de compra (motivo para conversar agora)</label><select id="f-gatilho"><option value="">—</option><option>Expansão / crescimento</option><option>Troca de ERP</option><option>Sucessão</option><option>Dificuldade operacional</option><option>Fim de contrato ou licença</option><option>Nenhum por enquanto</option></select></div>
-        </div>
-        <div class="row2">
-          <div><label for="f-tentativas">Nº de tentativas de contato</label><input type="number" min="0" id="f-tentativas" placeholder="Ex: 2"></div>
+                <div class="row2">
           <div>
             <label for="f-motivo-perda">Motivo (obrigatório se perdida/descartada)</label>
             <select id="f-motivo-perda">
@@ -412,6 +407,18 @@
         </div>
         <div class="row3 row-valor">
           <div><label for="f-valor">Valor da oportunidade (R$)</label><input type="number" min="0" step="0.01" id="f-valor" placeholder="Ex: 85000"></div>
+        </div>
+                <label>Dores do lead: dor, impacto e prioridade</label>
+        <p class="side-note">Registre cada dor que o lead relata, o que ela causa no negócio e a prioridade para ele. Alimenta o diagnóstico e a proposta.</p>
+        <div id="doresLista"></div>
+        <button type="button" class="copy-btn" id="doreAddBtn" style="margin:6px 0 12px;">+ Adicionar dor</button>
+        <label for="f-obs">Observações comerciais</label>
+        <textarea id="f-obs"></textarea>
+        <details class="cad-mais" id="acomMais"><summary>Mais detalhes (tipo de lead, risco, tags, links…)</summary>
+        <div class="row2">
+          <div><label for="f-fluxo">Tipo de lead</label><select id="f-fluxo"><option value="">—</option><option>Inbound</option><option>Outbound</option></select></div>
+          <div><label for="f-gatilho">Gatilho de compra (motivo para conversar agora)</label><select id="f-gatilho"><option value="">—</option><option>Expansão / crescimento</option><option>Troca de ERP</option><option>Sucessão</option><option>Dificuldade operacional</option><option>Fim de contrato ou licença</option><option>Nenhum por enquanto</option></select></div>
+          <div><label for="f-tentativas">Nº de tentativas de contato</label><input type="number" min="0" id="f-tentativas" placeholder="Ex: 2"></div>
           <div><label for="f-risco-motivo">Risco (motivo em uma linha)</label><input type="text" id="f-risco-motivo" maxlength="200" placeholder="Ex: decisor sumiu após demo"></div>
           <div><label for="f-pendencia-interna">Pendência interna (depende do vendedor)</label><input type="text" id="f-pendencia-interna" maxlength="200" placeholder="Ex: montar cronograma de implantação"></div>
         </div>
@@ -419,12 +426,6 @@
           <div><label class="chk" style="display:flex; align-items:center; gap:8px; font-size:0.84rem; cursor:pointer;"><input type="checkbox" id="f-apresentacao-enviada" style="width:16px; height:16px;"> Apresentação enviada <span class="side-note" id="apresentacaoData" style="margin:0;"></span></label></div>
           <div><label class="chk" style="display:flex; align-items:center; gap:8px; font-size:0.84rem; cursor:pointer;"><input type="checkbox" id="f-proposta-enviada" style="width:16px; height:16px;"> Proposta enviada <span class="side-note" id="propostaData" style="margin:0;"></span></label></div>
         </div>
-        <label>Dores do lead: dor, impacto e prioridade</label>
-        <p class="side-note">Registre cada dor que o lead relata, o que ela causa no negócio e a prioridade para ele. Alimenta o diagnóstico e a proposta.</p>
-        <div id="doresLista"></div>
-        <button type="button" class="copy-btn" id="doreAddBtn" style="margin:6px 0 12px;">+ Adicionar dor</button>
-        <label for="f-obs">Observações comerciais</label>
-        <textarea id="f-obs"></textarea>
         <label for="f-tags">Tags / campanha / evento (separe por vírgula)</label>
         <input type="text" id="f-tags" maxlength="200" placeholder="Ex: Feira Fenatec 2026, Indicação parceiro">
         <label for="f-links">Links e anexos (proposta, apresentação, contrato)</label>
@@ -438,6 +439,7 @@
         </div>
         <label for="f-obs-sucessao">Risco de sucessão/família (não pontuado)</label>
         <textarea id="f-obs-sucessao" placeholder="Ex: decisão travada por disputa entre sócios..."></textarea>
+        </details>
         </div>
       </div>
 
