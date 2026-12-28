@@ -362,3 +362,10 @@ tr.grp.vazio td{ opacity:.55; font-weight:600; }
   #comView .toolbar.card > div{ width:100%; }
   tr.grp.vazio td{ padding-top:6px; padding-bottom:6px; font-size:.78rem; }
 }
+
+/* Revisão mobile (baixo): KPIs com número alinhado na base */
+@media (max-width:700px){
+  .kpi-grid .kpi{ display:flex; flex-direction:column; }
+  .kpi-grid .kpi b{ margin-top:auto; padding-top:4px; }
+  #qldView .kpi-grid .kpi > span,#qldView .kpi-grid .kpi .kpi-l{ font-size:.68rem; line-height:1.25; }
+}
