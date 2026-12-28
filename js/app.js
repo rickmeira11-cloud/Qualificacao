@@ -2470,7 +2470,7 @@
     ETAPAS.concat(['']).forEach(function(et){
       var items = abertas.filter(function(r){ return (r.etapa || '') === et; });
       if (!items.length && et === '') return;
-      var g = document.createElement('tr'); g.className = 'grp';
+      var g = document.createElement('tr'); g.className = 'grp' + (items.length ? '' : ' vazio');
       var soma = items.reduce(function(a, r){ return a + (Number(r.valor_oportunidade) || 0); }, 0);
       g.innerHTML = '<td colspan="6">' + escapeHtml(et || 'Sem etapa definida') + ' (' + items.length + ')' + (soma ? ' · ' + escapeHtml(brl(soma)) : '') + '</td>';
       tb.appendChild(g);
@@ -4052,7 +4052,7 @@
       var d = document.createElement('div'); d.className = 'qld-it'; d.tabIndex = 0; d.dataset.id = i.r.id;
       var prim = i.falhas[0];
       d.innerHTML = '<div class="qld-h"><b>' + escapeHtml(i.r.empresa || 'Sem nome') + '</b><span>' + escapeHtml(vn(i.r.vendedor) || '') + ' · ' + escapeHtml(i.r.status || 'Rascunho') + ' · completude ' + i.comp + '%</span></div>' +
-        '<div class="qld-ch">' + i.falhas.map(function(g){ return '<span class="qld-c s' + g.sev + '" title="' + escapeHtml(g.acao) + '">' + escapeHtml(g.nome) + (g.lead ? ' · validar com o lead' : '') + '</span>'; }).join('') + '</div>' +
+        '<div class="qld-ch">' + i.falhas.map(function(g){ return '<span class="qld-c s' + g.sev + '" title="' + escapeHtml(g.acao) + '">' + escapeHtml(g.nome) + '' + '</span>'; }).join('') + '</div>' +
         '<div class="qld-ac">O que fazer: ' + escapeHtml(prim.acao) + '</div>';
       box.appendChild(d);
     });

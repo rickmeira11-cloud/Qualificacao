@@ -144,7 +144,7 @@
     ETAPAS.concat(['']).forEach(function(et){
       var items = abertas.filter(function(r){ return (r.etapa || '') === et; });
       if (!items.length && et === '') return;
-      var g = document.createElement('tr'); g.className = 'grp';
+      var g = document.createElement('tr'); g.className = 'grp' + (items.length ? '' : ' vazio');
       var soma = items.reduce(function(a, r){ return a + (Number(r.valor_oportunidade) || 0); }, 0);
       g.innerHTML = '<td colspan="6">' + escapeHtml(et || 'Sem etapa definida') + ' (' + items.length + ')' + (soma ? ' · ' + escapeHtml(brl(soma)) : '') + '</td>';
       tb.appendChild(g);

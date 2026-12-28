@@ -354,3 +354,11 @@ select.crit.hidden-crit{ display:none; }
   #comRanking .tbl td[data-l="Vendedor"]::before,#comPrevisao .tbl td[data-l="Etapa"]::before{ display:none; }
   #comPrevisao .tbl td[data-l="Etapa"]{ font-weight:700; text-decoration:none; }
 }
+
+/* Revisão mobile (médio): filtros do Comercial e etapas vazias */
+tr.grp.vazio td{ opacity:.55; font-weight:600; }
+@media (max-width:700px){
+  #comView .toolbar.card select,#comView .toolbar.card input{ width:100%; max-width:none; }
+  #comView .toolbar.card > div{ width:100%; }
+  tr.grp.vazio td{ padding-top:6px; padding-bottom:6px; font-size:.78rem; }
+}

@@ -90,7 +90,7 @@
       var d = document.createElement('div'); d.className = 'qld-it'; d.tabIndex = 0; d.dataset.id = i.r.id;
       var prim = i.falhas[0];
       d.innerHTML = '<div class="qld-h"><b>' + escapeHtml(i.r.empresa || 'Sem nome') + '</b><span>' + escapeHtml(vn(i.r.vendedor) || '') + ' · ' + escapeHtml(i.r.status || 'Rascunho') + ' · completude ' + i.comp + '%</span></div>' +
-        '<div class="qld-ch">' + i.falhas.map(function(g){ return '<span class="qld-c s' + g.sev + '" title="' + escapeHtml(g.acao) + '">' + escapeHtml(g.nome) + (g.lead ? ' · validar com o lead' : '') + '</span>'; }).join('') + '</div>' +
+        '<div class="qld-ch">' + i.falhas.map(function(g){ return '<span class="qld-c s' + g.sev + '" title="' + escapeHtml(g.acao) + '">' + escapeHtml(g.nome) + '' + '</span>'; }).join('') + '</div>' +
         '<div class="qld-ac">O que fazer: ' + escapeHtml(prim.acao) + '</div>';
       box.appendChild(d);
     });
