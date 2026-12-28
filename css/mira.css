@@ -338,3 +338,19 @@ select.crit.hidden-crit{ display:none; }
   .dash-tabs{ -webkit-mask-image:linear-gradient(90deg,#000 88%,transparent); mask-image:linear-gradient(90deg,#000 88%,transparent); scroll-snap-type:x proximity; }
   .dash-tab{ scroll-snap-align:start; }
 }
+
+/* Revisão mobile: Qualidade, ranking e previsão */
+@media (max-width:700px){
+  #qldView .bar-row{ grid-template-columns:1fr auto; row-gap:4px; }
+  #qldView .bar-row .bar-label{ grid-column:1; }
+  #qldView .bar-row .bar-val{ grid-column:2; grid-row:1; font-weight:700; }
+  #qldView .bar-row .bar-track{ grid-column:1 / -1; grid-row:2; }
+  #qldTopMais{ margin-top:8px; }
+  #comRanking .tbl tr,#comPrevisao .tbl tr{ display:grid; grid-template-columns:1fr 1fr; gap:2px 12px; border:1px solid var(--border); border-radius:10px; margin:8px 0; padding:8px 4px; }
+  #comRanking .tbl td,#comPrevisao .tbl td{ padding:3px 10px; min-width:0; }
+  #comRanking .tbl td[data-l]::before,#comPrevisao .tbl td[data-l]::before{ content:attr(data-l); display:block; font-size:.7rem; text-transform:uppercase; letter-spacing:.03em; color:var(--text-dim); }
+  #comRanking .tbl td[data-l="#"]{ display:none; }
+  #comRanking .tbl td[data-l="Vendedor"],#comPrevisao .tbl td[data-l="Etapa"]{ grid-column:1 / -1; }
+  #comRanking .tbl td[data-l="Vendedor"]::before,#comPrevisao .tbl td[data-l="Etapa"]::before{ display:none; }
+  #comPrevisao .tbl td[data-l="Etapa"]{ font-weight:700; text-decoration:none; }
+}

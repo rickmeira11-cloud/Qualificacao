@@ -76,6 +76,14 @@
     kp.appendChild(kpi(analisadas ? analisadas - itens.length : 0, 'sem nenhuma pendência', null, false, 'Considera o filtro atual'));
     var ordRegras = QLD_REGRAS.filter(function(g){ return cont[g.id]; }).sort(function(a, b){ return a.sev - b.sev || cont[b.id] - cont[a.id]; });
     renderBars($('qldTop'), ordRegras.map(function(g){ return { label:QLD_SEV[g.sev] + ' · ' + g.nome, value:cont[g.id], cls: g.sev === 1 ? 'C' : (g.sev === 2 ? 'B' : '') }; }));
+    (function(){
+      var top = $('qldTop'), rows = top.querySelectorAll('.bar-row'), old = $('qldTopMais'); if (old) old.remove();
+      if (rows.length <= 5) return;
+      var aberto = false, b = document.createElement('button'); b.type = 'button'; b.className = 'copy-btn'; b.id = 'qldTopMais';
+      function ap(){ rows.forEach(function(r, i){ r.classList.toggle('hidden', !aberto && i >= 5); }); b.textContent = aberto ? 'Ver menos' : 'Ver todas (' + rows.length + ')'; b.setAttribute('aria-expanded', String(aberto)); }
+      b.addEventListener('click', function(){ aberto = !aberto; ap(); });
+      ap(); top.appendChild(b);
+    })();
     var box = $('qldLista'); box.innerHTML = '';
     if (!itens.length) box.textContent = 'Nenhuma inconsistência encontrada.';
     itens.slice(0, 150).forEach(function(i){
