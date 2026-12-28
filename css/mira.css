@@ -369,3 +369,14 @@ tr.grp.vazio td{ opacity:.55; font-weight:600; }
   .kpi-grid .kpi b{ margin-top:auto; padding-top:4px; }
   #qldView .kpi-grid .kpi > span,#qldView .kpi-grid .kpi .kpi-l{ font-size:.68rem; line-height:1.25; }
 }
+
+/* Formulário: CNPJ + botão na mesma linha; ações do rodapé no celular */
+.row3 > .cnpj-linha{ grid-column:1 / 3; display:flex; flex-wrap:wrap; gap:0 8px; align-items:center; }
+.cnpj-linha > label{ flex:1 1 100%; }
+.cnpj-linha > input{ flex:1 1 180px; min-width:0; margin:0; }
+.cnpj-linha > #cnpjBuscaBtn{ margin:0; flex:0 0 auto; white-space:nowrap; }
+@media (max-width:700px){
+  .row3 > .cnpj-linha{ grid-column:auto; }
+  #stepActions #saveBtn{ flex:1 1 100%; min-height:44px; }
+  #stepActions #newBtn,#stepActions #copyBtn{ flex:1 1 calc(50% - 4px); min-height:40px; }
+}

@@ -158,7 +158,7 @@ ok('nada foi gravado ao bloquear', upd === 0, String(upd));
 
 // 2d. Busca de cliente por CNPJ ou nome
 let confirms = 0; pg.on('dialog', () => { confirms++; });
-await go('cadastro'); await pg.click('#cbNovo'); await pg.waitForTimeout(200); confirms = 0;
+await go('cadastro'); await pg.click('#newBtn'); await pg.waitForTimeout(200); confirms = 0;
 await pg.fill('#cbInput', '11222'); await pg.waitForTimeout(700);
 ok('busca lista clientes e opção de novo cadastro', (await pg.locator('#cbRes .hist-item').count()) >= 2, String(await pg.locator('#cbRes .hist-item').count()));
 await pg.locator('#cbRes .hist-item').first().click(); await pg.waitForTimeout(400);
@@ -200,7 +200,7 @@ ok('previsão tem coluna Histórico real', /Histórico real/.test(prev), prev.sl
 await pg.evaluate(() => { location.hash = '#/cadastro'; }); await pg.waitForTimeout(300);
 const cnpjV = await pg.inputValue('#f-cnpj');
 ok('CNPJ carregado com pontuação', /^\d{2}\.\d{3}\.\d{3}\/\d{4}-\d{2}$/.test(cnpjV), cnpjV);
-await pg.click('#cbNovo'); await pg.fill('#f-cnpj', ''); await pg.type('#f-cnpj', '00577158000129');
+await pg.click('#newBtn'); await pg.fill('#f-cnpj', ''); await pg.type('#f-cnpj', '00577158000129');
 ok('máscara do CNPJ ao digitar', (await pg.inputValue('#f-cnpj')) === '00.577.158/0001-29', await pg.inputValue('#f-cnpj'));
 ok('barra mostra "Lead:"', /^Lead:/.test(await pg.textContent('#cbAtual')) || /Novo lead/.test(await pg.textContent('#cbAtual')), await pg.textContent('#cbAtual'));
 
@@ -239,7 +239,7 @@ ok('sem erro de JS no fluxo', errs.length === 0, errs.join(' | '));
 
 // 2f2. Segmento em lista e roteiro por segmento
 {
-  await go('cadastro'); await pg.click('#cbNovo'); await pg.waitForTimeout(200);
+  await go('cadastro'); await pg.click('#newBtn'); await pg.waitForTimeout(200);
   const ops = await pg.$$eval('#f-segmento option', o => o.map(x => x.textContent));
   ok('segmento é lista padronizada', ops.includes('Fiação') && ops.includes('Tecelagem circular') && ops.length === 8, ops.join('|'));
   await pg.fill('#f-empresa', 'Fiadora SA'); await pg.selectOption('#f-segmento', 'Fiação');
@@ -250,7 +250,7 @@ ok('sem erro de JS no fluxo', errs.length === 0, errs.join(' | '));
 
 // 2f3. ERP/Concorrente em lista com "Outro"
 {
-  await go('cadastro'); await pg.click('#cbNovo'); await pg.waitForTimeout(200);
+  await go('cadastro'); await pg.click('#newBtn'); await pg.waitForTimeout(200);
   ok('ERP: caixa de texto oculta por padrão', await pg.$eval('#f-erp', e => e.classList.contains('hidden')));
   await pg.selectOption('#f-erp-sel', '__outro');
   ok('ERP: "Outro" abre a caixa de texto', await pg.$eval('#f-erp', e => !e.classList.contains('hidden')));
@@ -268,7 +268,7 @@ ok('sem erro de JS no fluxo', errs.length === 0, errs.join(' | '));
 
 // 2f4. Atalhos de cadência no Próximo contato
 {
-  await go('cadastro'); await pg.click('#cbNovo'); await pg.waitForTimeout(200);
+  await go('cadastro'); await pg.click('#newBtn'); await pg.waitForTimeout(200);
   await pg.evaluate(() => [...document.querySelectorAll('#f-proxima-contato ~ .cad-btns button')].find(b => b.textContent === '+15 dias').click());
   const d = new Date(); d.setDate(d.getDate() + 15);
   const iso = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');

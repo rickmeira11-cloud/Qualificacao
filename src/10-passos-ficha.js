@@ -29,7 +29,7 @@
     $('stepPrev').classList.add('hidden');
     $('stepNext').classList.add('hidden');
     $('stepScore').classList.toggle('hidden', !tem);
-    $('cbNovo').classList.remove('hidden');
+    $('cbNovo').classList.toggle('hidden', !currentEditId);
     aplicaRoteiro();
     atualizaAcoesRapidas();
     atualizaRascunho();

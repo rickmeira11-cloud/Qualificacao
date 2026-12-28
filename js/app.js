@@ -1914,6 +1914,14 @@
     rows.forEach(function(r){ var s = pos(r.created_at); if (s) s.novas++; if (r.status === 'Ganha') { var g = pos(r.updated_at); if (g) g.ganhas++; } });
     var fmt = function(t){ var d = new Date(t); return String(d.getDate()).padStart(2, '0') + '/' + String(d.getMonth() + 1).padStart(2, '0'); };
     renderBars($('dashSemana'), sem.map(function(s){ return { label:fmt(s.t) + ' · ' + s.ganhas + ' ganha(s)', titulo:'Leads criados na semana de ' + fmt(s.t), value:s.novas, pred:function(r){ return dgSemana(r.created_at).getTime() === s.t; } }; }));
+    (function(){
+      var box = $('dashSemana'), rows = box.querySelectorAll('.bar-row'), old = $('dashSemanaMais'); if (old) old.remove();
+      if (rows.length <= 4) return;
+      var aberto = false, b = document.createElement('button'); b.type = 'button'; b.className = 'copy-btn'; b.id = 'dashSemanaMais'; b.style.marginTop = '8px';
+      function ap(){ rows.forEach(function(r, i){ r.classList.toggle('hidden', !aberto && i < rows.length - 4); }); b.textContent = aberto ? 'Ver só as últimas 4' : 'Ver as ' + rows.length + ' semanas'; b.setAttribute('aria-expanded', String(aberto)); }
+      b.addEventListener('click', function(){ aberto = !aberto; ap(); });
+      ap(); box.appendChild(b);
+    })();
 
     // Idade do pipeline aberto
     var faixas = [['0 a 7 dias', 0, 7], ['8 a 14 dias', 8, 14], ['15 a 30 dias', 15, 30], ['31 a 60 dias', 31, 60], ['Mais de 60 dias', 61, 99999]];
@@ -2830,7 +2838,7 @@
     $('stepPrev').classList.add('hidden');
     $('stepNext').classList.add('hidden');
     $('stepScore').classList.toggle('hidden', !tem);
-    $('cbNovo').classList.remove('hidden');
+    $('cbNovo').classList.toggle('hidden', !currentEditId);
     aplicaRoteiro();
     atualizaAcoesRapidas();
     atualizaRascunho();
