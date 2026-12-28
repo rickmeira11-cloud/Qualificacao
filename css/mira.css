@@ -433,3 +433,16 @@ tr.grp.vazio td{ opacity:.55; font-weight:600; }
   #admView .row-actions{ flex-wrap:nowrap !important; }
   #admNovaBtn{ width:auto !important; flex:none; white-space:nowrap; }
 }
+
+/* Equipe/Admin (baixo): rótulos alinhados, colunas da equipe, espaçamento dos critérios */
+#eqView .row3,#admView .row3{ align-items:end; }
+#eqView .row3 > div > label,#admView .row3 > div > label{ display:block; margin:0 0 6px; font-size:.8rem; line-height:1.2; }
+@media (min-width:701px){
+  #eqTabela th:nth-child(2),#eqTabela td:nth-child(2){ width:210px; }
+  #eqTabela th:nth-child(3),#eqTabela td:nth-child(3){ width:90px; }
+}
+@media (max-width:700px){
+  #eqView label.chk[style]{ margin-top:6px !important; }
+  #eqView .row2{ gap:10px; }
+  .qld-grupo:first-child{ margin-top:14px; }
+}
