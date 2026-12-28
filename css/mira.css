@@ -396,3 +396,9 @@ tr.grp.vazio td{ opacity:.55; font-weight:600; }
   .cb-atual{ font-size:.9rem; }
   .cb-acoes{ flex-wrap:wrap; gap:6px; }
 }
+
+/* Dica do cadastro dispensável */
+.dica-cad{ display:flex; align-items:flex-start; gap:10px; justify-content:space-between; }
+.dica-cad.hidden{ display:none; }
+.dica-x{ flex:none; background:none; border:0; font-size:1.3rem; line-height:1; color:inherit; cursor:pointer; padding:0 4px; opacity:.7; }
+.dica-x:hover{ opacity:1; }

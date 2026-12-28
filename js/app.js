@@ -4183,7 +4183,8 @@
       tile('Perdidos / descartados', a.perdidas.length, 'na semana', dl(a.perdidas.length, b.perdidas.length, true)) +
       tile('Pipeline aberto', A.length, escapeHtml(brl(A.reduce(function(t, r){ return t + v(r); }, 0))), '') + '</div>';
     var extra = [];
-    extra.push('<div class="rs-li ' + (aten.length ? 'warn' : 'ok') + '"><b>Atenção</b> ' + escapeHtml(aten.length ? aten.join(' · ') : 'nada crítico') + '</div>');
+    if (!aten.length) extra.push('<div class="rs-li ok"><b>Atenção</b> nada crítico</div>');
+    if (false) extra.push('<div class="rs-li ' + (aten.length ? 'warn' : 'ok') + '"><b>Atenção</b> ' + escapeHtml(aten.length ? aten.join(' · ') : 'nada crítico') + '</div>');
     if (isGestor && a.ganhas.length) extra.push('<div class="rs-li"><b>Destaque</b> ' + escapeHtml(lin.filter(function(l){ return l.indexOf('• Destaque') === 0; })[0].replace('• Destaque: ', '')) + '</div>');
     if (mk) extra.push('<div class="rs-li"><b>Principal motivo de perda</b> ' + escapeHtml(mk + ' (' + mt[mk] + ')') + '</div>');
     box.innerHTML = html + extra.join('');
@@ -4456,6 +4457,13 @@
     var m = $('histMenu'); if (!m) return;
     m.addEventListener('click', function(e){ if (e.target.closest && e.target.closest('.hist-menu-list button')) setTimeout(function(){ m.open = false; }, 0); });
     document.addEventListener('click', function(e){ if (m.open && !m.contains(e.target)) m.open = false; });
+  })();
+
+  // Dica do cadastro: dispensável (lembra a escolha)
+  (function(){
+    var d = $('dicaCad'), x = $('dicaCadX'); if (!d || !x) return;
+    try { if (localStorage.getItem('dicaCad') === '1') d.classList.add('hidden'); } catch (e) {}
+    x.addEventListener('click', function(){ d.classList.add('hidden'); try { localStorage.setItem('dicaCad', '1'); } catch (e) {} });
   })();
   // ---------- RASCUNHO LOCAL (autosave) + COMPLETUDE ----------
   // Lead novo ainda não salvo: o conteúdo é guardado neste aparelho (nada vai ao banco sem o usuário salvar).

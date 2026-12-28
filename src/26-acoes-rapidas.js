@@ -85,3 +85,10 @@
     m.addEventListener('click', function(e){ if (e.target.closest && e.target.closest('.hist-menu-list button')) setTimeout(function(){ m.open = false; }, 0); });
     document.addEventListener('click', function(e){ if (m.open && !m.contains(e.target)) m.open = false; });
   })();
+
+  // Dica do cadastro: dispensável (lembra a escolha)
+  (function(){
+    var d = $('dicaCad'), x = $('dicaCadX'); if (!d || !x) return;
+    try { if (localStorage.getItem('dicaCad') === '1') d.classList.add('hidden'); } catch (e) {}
+    x.addEventListener('click', function(){ d.classList.add('hidden'); try { localStorage.setItem('dicaCad', '1'); } catch (e) {} });
+  })();

@@ -53,7 +53,8 @@
       tile('Perdidos / descartados', a.perdidas.length, 'na semana', dl(a.perdidas.length, b.perdidas.length, true)) +
       tile('Pipeline aberto', A.length, escapeHtml(brl(A.reduce(function(t, r){ return t + v(r); }, 0))), '') + '</div>';
     var extra = [];
-    extra.push('<div class="rs-li ' + (aten.length ? 'warn' : 'ok') + '"><b>Atenção</b> ' + escapeHtml(aten.length ? aten.join(' · ') : 'nada crítico') + '</div>');
+    if (!aten.length) extra.push('<div class="rs-li ok"><b>Atenção</b> nada crítico</div>');
+    if (false) extra.push('<div class="rs-li ' + (aten.length ? 'warn' : 'ok') + '"><b>Atenção</b> ' + escapeHtml(aten.length ? aten.join(' · ') : 'nada crítico') + '</div>');
     if (isGestor && a.ganhas.length) extra.push('<div class="rs-li"><b>Destaque</b> ' + escapeHtml(lin.filter(function(l){ return l.indexOf('• Destaque') === 0; })[0].replace('• Destaque: ', '')) + '</div>');
     if (mk) extra.push('<div class="rs-li"><b>Principal motivo de perda</b> ' + escapeHtml(mk + ' (' + mt[mk] + ')') + '</div>');
     box.innerHTML = html + extra.join('');
