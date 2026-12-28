@@ -476,3 +476,13 @@ input[type=file]{ font-size:.85rem; color:var(--text-dim); }
   .acoes-sec{ margin-left:0; padding-left:0; border-left:0; border-top:1px solid var(--border); padding-top:8px; width:100%; }
 }
 @media (max-width:700px){ #fichaView .row2 > div,#fichaView .row3 > div{ min-width:0; } .cad-btns{ max-width:100%; } }
+
+/* Ficha (baixo): pontuação compacta, desqualificadores, dica só em lead novo */
+.dica-cad.dica-off{ display:none; }
+.flags-t{ margin:14px 0 8px; font-size:.82rem; text-transform:uppercase; letter-spacing:.04em; color:var(--text-dim); }
+.flags-t small{ text-transform:none; letter-spacing:0; font-weight:400; }
+.flags{ border-top:1px dashed var(--border); margin-top:6px; }
+@media (min-width:701px){
+  .crit-btns button{ padding:6px 8px; gap:0; }
+  .score-item{ padding:8px 0; }
+}

@@ -17,6 +17,7 @@
   // Lead única em abas (Cadastro · Qualificação · Acompanhamento), sem bloqueio (Cadastro, Qualificação e Acompanhamento).
   function atualizaTelaFicha(){
     perdaVisivel();
+    if ($('dicaCad')) $('dicaCad').classList.toggle('dica-off', !!currentEditId);
     ['cadMais', 'acomMais'].forEach(function(id){
       var cm = $(id); if (!cm) return;
       if (!cm._ini) { cm._ini = true; cm.open = window.matchMedia('(min-width:901px)').matches; }
