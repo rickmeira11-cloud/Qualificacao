@@ -419,3 +419,17 @@ tr.grp.vazio td{ opacity:.55; font-weight:600; }
   #eqTabela td:first-child::before,#admTabela td:first-child::before,#eqTabela td[data-l=""]::before{ display:none !important; content:none !important; }
   #eqTabela td:last-child{ text-align:right; }
 }
+
+/* Equipe/Admin (médio): critérios por gravidade, Remover discreto, Nova empresa no cabeçalho */
+.qld-grupo{ margin:10px 0 4px; }
+.qld-grupo-t{ margin:10px 0 6px; font-size:.78rem; text-transform:uppercase; letter-spacing:.04em; color:var(--text-dim); display:flex; align-items:center; gap:8px; }
+.qld-grupo-t::before{ content:''; width:9px; height:9px; border-radius:50%; background:var(--accent); flex:none; }
+.qld-grupo-t.s1::before{ background:var(--bad); }
+.qld-grupo-t.s2::before{ background:var(--warn); }
+.qld-grupo-t.s3::before{ background:#2f6fb0; }
+.eq-rm{ background:none; border-color:transparent; color:var(--text-dim); }
+.eq-rm:hover,.eq-rm:focus-visible{ color:var(--bad); border-color:var(--bad); }
+@media (max-width:700px){
+  #admView .row-actions{ flex-wrap:nowrap !important; }
+  #admNovaBtn{ width:auto !important; flex:none; white-space:nowrap; }
+}

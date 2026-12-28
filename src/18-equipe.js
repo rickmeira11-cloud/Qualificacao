@@ -18,7 +18,7 @@
         if (x.error) loadEquipe(); else logAtividade('equipe', 'alterou o acesso de ' + m.email + ' (' + sel.value + ', ' + (ck.checked ? 'ativo' : 'inativo') + ')');
       };
       sel.addEventListener('change', salvar); ck.addEventListener('change', salvar);
-      var td4 = document.createElement('td'), rm = document.createElement('button'); rm.type = 'button'; rm.className = 'copy-btn'; rm.textContent = 'Remover';
+      var td4 = document.createElement('td'), rm = document.createElement('button'); rm.type = 'button'; rm.className = 'copy-btn eq-rm'; rm.textContent = 'Remover';
       rm.addEventListener('click', async function(){
         if (!window.confirm('Remover o acesso de ' + m.email + ' a esta empresa?')) return;
         var x = await sb.rpc('remover_membro', { p_empresa: EMP.id, p_user: m.user_id });
@@ -89,8 +89,13 @@
     sel.innerHTML = faixasFat().map(function(f, i){ return '<option value="' + i + '">' + (i === 0 ? 'Qualquer faixa' : 'A partir de ' + escapeHtml(f)) + '</option>'; }).join('');
     sel.value = String(cfg.fatMin); $('eq-icp-us').value = cfg.usuarios; $('eq-icp-ufs').value = cfg.ufs.join(', '); $('eq-icp-gat').checked = !!cfg.gatilho;
     var off = (CRIT_CFG && CRIT_CFG.qld_off) || [];
-    $('eqQldRegras').innerHTML = QLD_REGRAS.map(function(g){
-      return '<label class="chk"><input type="checkbox" data-id="' + g.id + '"' + (off.indexOf(g.id) < 0 ? ' checked' : '') + '> ' + escapeHtml(g.nome) + ' <small>(' + QLD_SEV[g.sev] + ')</small></label>';
+    var SEVN = { 1: 'Críticas — travam o processo', 2: 'Importantes — validar com o lead', 3: 'Recomendadas — melhoram a análise' };
+    $('eqQldRegras').innerHTML = [1, 2, 3].map(function(sv){
+      var itens = QLD_REGRAS.filter(function(g){ return g.sev === sv; });
+      if (!itens.length) return '';
+      return '<div class="qld-grupo"><h4 class="qld-grupo-t s' + sv + '">' + SEVN[sv] + '</h4>' + itens.map(function(g){
+        return '<label class="chk"><input type="checkbox" data-id="' + g.id + '"' + (off.indexOf(g.id) < 0 ? ' checked' : '') + '> ' + escapeHtml(g.nome) + '</label>';
+      }).join('') + '</div>';
     }).join('');
   }
   $('eqCritBtn').addEventListener('click', async function(){

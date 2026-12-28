@@ -63,7 +63,7 @@
     admLista.forEach(function(e){
       var tr = document.createElement('tr'); tr.style.cursor = 'pointer';
       var cells = [e.nome, e.codigo, PLANO_NOME[e.plano] || e.plano, e.status, e.membros, e.online + ' / ' + (e.limite == null ? '∞' : e.limite), e.leads, dataBr(e.contrato_fim), brl(e.valor_mensal)];
-      cells.forEach(function(c){ var td = document.createElement('td'); td.textContent = c; tr.appendChild(td); });
+      cells.forEach(function(c, i){ var td = document.createElement('td'); if (i === 3) { var sp = document.createElement('span'); sp.className = 'hist-pill ' + (c === 'ativa' ? 'A' : (c === 'suspensa' ? 'B' : 'C')); sp.textContent = c; td.appendChild(sp); } else td.textContent = c; tr.appendChild(td); });
       tr.addEventListener('click', function(){ abreEmpresa(e); });
       tb.appendChild(tr);
     });
