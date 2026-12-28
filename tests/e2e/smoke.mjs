@@ -147,7 +147,7 @@ ok('roteiro pode ser ocultado de novo', !(await pg.isVisible('#fichaSide')), '')
 
 // 2c. Acompanhamento Comercial: status exige campos ao sair de Rascunho
 await go('acompanhamento');
-ok('acompanhamento mostra o resultado em tempo real', await pg.isVisible('#resultBox') && /\/40/.test(await pg.textContent('#stepScore')), '');
+ok('acompanhamento mostra o resultado em tempo real', await pg.isVisible('#notaMini') && /\/40/.test(await pg.textContent('#stepScore')), '');
 await pg.selectOption('#f-status', 'Em andamento');
 await go('qualificacao'); await pg.click('#saveBtn'); await pg.waitForTimeout(300);
 const msg = await pg.textContent('#saveStatus');

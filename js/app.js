@@ -2825,8 +2825,15 @@
     stepAtual = n;
     atualizaTelaFicha();
   }
+ function perdaVisivel(){
+    var st = $('f-status').value, perdeu = st === 'Perdida' || st === 'Descartada';
+    var mostra = perdeu || !!$('f-motivo-perda').value || !!$('f-concorrente').value;
+    $('rowMotivo').classList.toggle('hidden', !mostra); $('boxConcorrente').classList.toggle('hidden', !mostra);
+  }
+  $('f-status').addEventListener('change', perdaVisivel);
   // Lead única em abas (Cadastro · Qualificação · Acompanhamento), sem bloqueio (Cadastro, Qualificação e Acompanhamento).
   function atualizaTelaFicha(){
+    perdaVisivel();
     ['cadMais', 'acomMais'].forEach(function(id){
       var cm = $(id); if (!cm) return;
       if (!cm._ini) { cm._ini = true; cm.open = window.matchMedia('(min-width:901px)').matches; }
@@ -4485,6 +4492,24 @@
       new MutationObserver(rotula).observe(tb, { childList: true });
       rotula();
     });
+  })();
+
+  // Linha do tempo recolhível; nota compacta sincronizada com o Resultado
+  (function(){
+    var tl = $('timelineCard'), h = tl && tl.querySelector('h2');
+    if (h) {
+      var alterna = function(){ var c = tl.classList.toggle('colapsado'); h.setAttribute('aria-expanded', String(!c)); };
+      h.addEventListener('click', alterna);
+      h.addEventListener('keydown', function(e){ if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); alterna(); } });
+    }
+    var rb = $('resultBox'); if (!rb || !window.MutationObserver) return;
+    function sync(){
+      $('nmScore').textContent = $('scoreBig').textContent;
+      $('nmPill').textContent = $('pill').textContent; $('nmPill').className = $('pill').className;
+      $('nmTxt').textContent = $('actionText').textContent;
+    }
+    new MutationObserver(sync).observe(rb, { childList: true, subtree: true, characterData: true, attributes: true });
+    sync();
   })();
   // ---------- RASCUNHO LOCAL (autosave) + COMPLETUDE ----------
   // Lead novo ainda não salvo: o conteúdo é guardado neste aparelho (nada vai ao banco sem o usuário salvar).

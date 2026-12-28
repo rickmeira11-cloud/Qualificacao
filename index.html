@@ -102,7 +102,7 @@
 
   <div class="card hidden" id="agendaCard" style="margin-bottom:18px;"><h2>Contatos pendentes</h2><p class="side-note">Leads em aberto com próximo contato vencido ou para hoje.</p><div id="agendaList"></div></div>
 
-  <div class="card hidden" id="timelineCard" style="margin-bottom:18px;"><h2>Linha do tempo</h2><button class="copy-btn" id="regContatoBtn" type="button" style="margin:0 8px 8px 0;">Registrar contato</button><button class="copy-btn" id="msgBtn" type="button" style="margin:0 0 8px;">Mensagem</button><div id="timelineList"></div></div>
+  <div class="card hidden colapsavel colapsado" id="timelineCard" style="margin-bottom:18px;"><h2 tabindex="0" role="button" aria-expanded="false">Linha do tempo</h2><button class="copy-btn" id="regContatoBtn" type="button" style="margin:0 8px 8px 0;">Registrar contato</button><button class="copy-btn" id="msgBtn" type="button" style="margin:0 0 8px;">Mensagem</button><div id="timelineList"></div></div>
 
   <div class="ficha-sticky">
   <div class="card cliente-bar" id="clienteBar">
@@ -257,6 +257,8 @@
               </details>
       </div>
 
+      <div class="nota-mini" data-step="2 3" id="notaMini" aria-live="polite"><span class="nm-num"><b id="nmScore">0</b> / 40</span><span class="pill" id="nmPill">—</span><span class="nm-txt" id="nmTxt"></span></div>
+
       <div class="card" data-step="2">
         <h2><span class="n">2</span>Pontuação do lead</h2>
         <p class="side-note">0 = baixo · 1 = médio · 2 = alto, em cada critério.</p>
@@ -340,7 +342,7 @@
         </div>
       </div>
 
-      <div class="card" data-step="2 3">
+      <div class="card" data-step="2">
         <h2>Resultado</h2>
         <div class="result" id="resultBox">
           <div><span class="score-big" id="scoreBig">0</span><span class="score-max" id="scoreMax"> / 40</span></div>
@@ -374,7 +376,7 @@
           <div><label for="f-proxima-tipo">Tipo do próximo contato</label><select id="f-proxima-tipo"><option value="">—</option><option>Visita</option><option>Qualificação</option><option>Demonstração</option><option>Ligação</option><option>Reunião online</option><option>Outro</option></select></div>
           <div><label for="f-proxima-hora">Horário</label><input type="time" id="f-proxima-hora"></div>
         </div>
-                <div class="row2">
+        <div class="row2" id="rowMotivo">
           <div>
             <label for="f-motivo-perda">Motivo (obrigatório se perdida/descartada)</label>
             <select id="f-motivo-perda">
@@ -390,7 +392,7 @@
             </select>
           </div>
         </div>
-        <div><label for="f-concorrente">Concorrente (se perdeu para concorrente)</label><input type="text" id="f-concorrente" maxlength="120" placeholder="Ex: TOTVS, Senior, ERP próprio"></div>
+        <div id="boxConcorrente"><label for="f-concorrente">Concorrente (se perdeu para concorrente)</label><input type="text" id="f-concorrente" maxlength="120" placeholder="Ex: TOTVS, Senior, ERP próprio"></div>
         <div class="row2">
           <div>
             <label for="f-etapa">Etapa do pipeline</label>

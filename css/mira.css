@@ -446,3 +446,16 @@ tr.grp.vazio td{ opacity:.55; font-weight:600; }
   #eqView .row2{ gap:10px; }
   .qld-grupo:first-child{ margin-top:14px; }
 }
+
+/* Ficha: nota compacta fixa na Qualificação; linha do tempo recolhível */
+.nota-mini{ display:flex; align-items:center; gap:12px; position:sticky; top:66px; z-index:14; background:var(--surface,#fff); border:1px solid var(--border); border-radius:10px; padding:8px 14px; margin-bottom:14px; box-shadow:0 2px 8px rgba(0,0,0,.06); }
+.nota-mini .nm-num{ font-size:.95rem; white-space:nowrap; } .nota-mini .nm-num b{ font-size:1.4rem; }
+.nota-mini .nm-txt{ font-size:.82rem; color:var(--text-dim); min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.nota-mini.step-hidden{ display:none; }
+.colapsavel > h2{ cursor:pointer; display:flex; align-items:center; justify-content:space-between; }
+.colapsavel > h2::after{ content:'▾'; font-size:.8rem; color:var(--text-dim); }
+.colapsavel.colapsado > h2::after{ content:'▸'; }
+.colapsavel.colapsado > :not(h2){ display:none; }
+@media (max-width:900px){ .nota-mini{ top:108px; } .nota-mini .nm-txt{ display:none; } }
+.colapsavel > h2{ justify-content:flex-start; } .colapsavel > h2::after{ margin-left:auto; }
+@media (max-width:900px){ .nota-mini{ top:112px; } }

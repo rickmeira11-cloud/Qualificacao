@@ -8,8 +8,15 @@
     stepAtual = n;
     atualizaTelaFicha();
   }
+ function perdaVisivel(){
+    var st = $('f-status').value, perdeu = st === 'Perdida' || st === 'Descartada';
+    var mostra = perdeu || !!$('f-motivo-perda').value || !!$('f-concorrente').value;
+    $('rowMotivo').classList.toggle('hidden', !mostra); $('boxConcorrente').classList.toggle('hidden', !mostra);
+  }
+  $('f-status').addEventListener('change', perdaVisivel);
   // Lead única em abas (Cadastro · Qualificação · Acompanhamento), sem bloqueio (Cadastro, Qualificação e Acompanhamento).
   function atualizaTelaFicha(){
+    perdaVisivel();
     ['cadMais', 'acomMais'].forEach(function(id){
       var cm = $(id); if (!cm) return;
       if (!cm._ini) { cm._ini = true; cm.open = window.matchMedia('(min-width:901px)').matches; }

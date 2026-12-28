@@ -108,3 +108,21 @@
       rotula();
     });
   })();
+
+  // Linha do tempo recolhível; nota compacta sincronizada com o Resultado
+  (function(){
+    var tl = $('timelineCard'), h = tl && tl.querySelector('h2');
+    if (h) {
+      var alterna = function(){ var c = tl.classList.toggle('colapsado'); h.setAttribute('aria-expanded', String(!c)); };
+      h.addEventListener('click', alterna);
+      h.addEventListener('keydown', function(e){ if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); alterna(); } });
+    }
+    var rb = $('resultBox'); if (!rb || !window.MutationObserver) return;
+    function sync(){
+      $('nmScore').textContent = $('scoreBig').textContent;
+      $('nmPill').textContent = $('pill').textContent; $('nmPill').className = $('pill').className;
+      $('nmTxt').textContent = $('actionText').textContent;
+    }
+    new MutationObserver(sync).observe(rb, { childList: true, subtree: true, characterData: true, attributes: true });
+    sync();
+  })();
