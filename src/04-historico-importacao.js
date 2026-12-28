@@ -380,7 +380,7 @@
           '<div class="hist-meta">' + escapeHtml('Atualizado ' + fmtDate(row.updated_at || row.created_at)) + escapeHtml(vendedorTxt) + escapeHtml(proximoTxt) + '</div>' +
         '</div>' +
         '<div class="hist-right">' +
-          '<span class="hist-score">' + escapeHtml(row.total != null ? row.total : '–') + '</span>' +
+          (row.total != null ? '<span class="hist-score">' + escapeHtml(row.total) + '</span>' : '') +
           '<span class="hist-pill ' + cls + '">' + escapeHtml(row.classificacao_label || row.classificacao || '') + '</span>' +
           '<span class="hist-pill" style="background:var(--surface-2); color:var(--text-dim);">' + escapeHtml(row.status || 'Rascunho') + '</span>' +
           (isGestor ? '<button class="hist-del" type="button">' + (row.deleted_at ? 'Restaurar' : 'Excluir') + '</button>' : '') +

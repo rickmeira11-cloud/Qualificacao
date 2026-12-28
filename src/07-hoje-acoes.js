@@ -48,7 +48,7 @@
   }
   function addLote(el, rows){
     var items = el.querySelectorAll(':scope > .hist-item');
-    if (!rows.length || items.length !== rows.length) return;
+    if (rows.length < 2 || items.length !== rows.length) return;
     var bar = document.createElement('div'); bar.className = 'lote-bar';
     bar.innerHTML = '<label class="chk"><input type="checkbox" id="loteTodos"> Selecionar todos</label>' +
       '<select id="loteDias" aria-label="Reagendar para"><option value="1">+1 dia útil</option><option value="2" selected>+2 dias úteis</option><option value="3">+3 dias úteis</option><option value="5">+5 dias úteis</option></select>' +

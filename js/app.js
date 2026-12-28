@@ -1195,7 +1195,7 @@
           '<div class="hist-meta">' + escapeHtml('Atualizado ' + fmtDate(row.updated_at || row.created_at)) + escapeHtml(vendedorTxt) + escapeHtml(proximoTxt) + '</div>' +
         '</div>' +
         '<div class="hist-right">' +
-          '<span class="hist-score">' + escapeHtml(row.total != null ? row.total : '–') + '</span>' +
+          (row.total != null ? '<span class="hist-score">' + escapeHtml(row.total) + '</span>' : '') +
           '<span class="hist-pill ' + cls + '">' + escapeHtml(row.classificacao_label || row.classificacao || '') + '</span>' +
           '<span class="hist-pill" style="background:var(--surface-2); color:var(--text-dim);">' + escapeHtml(row.status || 'Rascunho') + '</span>' +
           (isGestor ? '<button class="hist-del" type="button">' + (row.deleted_at ? 'Restaurar' : 'Excluir') + '</button>' : '') +
@@ -2129,7 +2129,7 @@
   }
   function addLote(el, rows){
     var items = el.querySelectorAll(':scope > .hist-item');
-    if (!rows.length || items.length !== rows.length) return;
+    if (rows.length < 2 || items.length !== rows.length) return;
     var bar = document.createElement('div'); bar.className = 'lote-bar';
     bar.innerHTML = '<label class="chk"><input type="checkbox" id="loteTodos"> Selecionar todos</label>' +
       '<select id="loteDias" aria-label="Reagendar para"><option value="1">+1 dia útil</option><option value="2" selected>+2 dias úteis</option><option value="3">+3 dias úteis</option><option value="5">+5 dias úteis</option></select>' +
