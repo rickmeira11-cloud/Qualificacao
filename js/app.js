@@ -3413,7 +3413,7 @@
     admEmpresaId = e ? e.id : null;
     $('admForm').classList.remove('hidden');
     ['admDadosBox','admMembrosCorpo'].forEach(function(id){ $(id).classList.remove('hidden'); });
-    $('admDadosToggle').textContent = 'Minimizar'; $('admMembrosToggle').textContent = 'Minimizar';
+    $('admDadosToggle').textContent = 'Recolher'; $('admMembrosToggle').textContent = 'Recolher';
     $('admFormTitulo').textContent = e ? 'Editar empresa' : 'Nova empresa';
     $('adm-nome').value = e ? e.nome : ''; $('adm-codigo').value = e ? e.codigo : ''; $('adm-codigo').disabled = !!e;
     $('adm-status').value = e ? e.status : 'ativa'; $('adm-vertical').value = e ? (e.vertical || 'textil') : 'textil'; $('adm-plano').value = e ? e.plano : 'person';
@@ -3491,7 +3491,7 @@
   function ligaToggle(btnId, corpoId){
     $(btnId).addEventListener('click', function(){
       var oculto = $(corpoId).classList.toggle('hidden');
-      this.textContent = oculto ? 'Expandir' : 'Minimizar'; this.setAttribute('aria-expanded', String(!oculto));
+      this.textContent = oculto ? 'Expandir' : 'Recolher'; this.setAttribute('aria-expanded', String(!oculto));
     });
   }
   ligaToggle('admDadosToggle', 'admDadosBox'); ligaToggle('admMembrosToggle', 'admMembrosCorpo');

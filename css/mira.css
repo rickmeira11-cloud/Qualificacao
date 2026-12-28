@@ -499,3 +499,15 @@ input[type=file]{ font-size:.85rem; color:var(--text-dim); }
   #admMembros select{ width:100%; min-width:0; max-width:none; }
 }
 @media (max-width:700px){ #admVertTabela td[colspan],#admMembros td[colspan]{ white-space:normal; font-weight:400; grid-column:1 / -1; } }
+
+/* Administração (médio): recolher discreto, cabeçalho de tipos, tabela de acessos */
+.adm-head .copy-btn{ background:none; border-color:transparent; color:var(--text-dim); font-size:.8rem; }
+.adm-head .copy-btn:hover{ color:var(--text); background:var(--surface-2); }
+#admForm input,#admForm select{ height:40px; box-sizing:border-box; }
+#admForm textarea{ box-sizing:border-box; }
+@media (min-width:701px){
+  #admMembros td select{ max-width:200px; }
+  #admMembros th:nth-child(2),#admMembros td:nth-child(2){ width:220px; }
+  #admMembros th:nth-child(3),#admMembros td:nth-child(3){ width:90px; }
+}
+@media (max-width:700px){ #admVertCard > div:first-child{ gap:8px !important; margin-bottom:4px; } }
