@@ -511,3 +511,6 @@ input[type=file]{ font-size:.85rem; color:var(--text-dim); }
   #admMembros th:nth-child(3),#admMembros td:nth-child(3){ width:90px; }
 }
 @media (max-width:700px){ #admVertCard > div:first-child{ gap:8px !important; margin-bottom:4px; } }
+
+.adm-sec{ margin:14px 0 6px; font-size:.75rem; text-transform:uppercase; letter-spacing:.05em; color:var(--text-dim); }
+.adm-sec:first-of-type{ margin-top:4px; }

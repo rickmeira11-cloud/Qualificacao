@@ -35,7 +35,7 @@
   function abreVert(v){
     admVertCodigo = v ? v.codigo : null; $('admVertForm').classList.remove('hidden');
     $('admv-nome').value = v ? v.nome : ''; $('admv-codigo').value = v ? v.codigo : ''; $('admv-codigo').disabled = !!v;
-    $('admv-desc').value = v ? v.descricao : ''; $('admv-segs').value = v ? (v.segmentos || []).join('\n') : 'Outro'; $('admv-ativo').checked = v ? v.ativo : true;
+    $('admv-desc').value = v ? v.descricao : ''; $('admv-segs').value = v ? (v.segmentos || []).join('\n') : ''; $('admv-ativo').checked = v ? v.ativo : true;
     $('admvMsg').textContent = '';
   }
   $('admVertNovoBtn').addEventListener('click', function(){ abreVert(null); });

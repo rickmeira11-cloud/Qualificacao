@@ -788,11 +788,13 @@
     <div class="card hidden" id="admForm">
       <div class="adm-head"><h2 id="admFormTitulo">Nova empresa</h2><button type="button" class="copy-btn" id="admDadosToggle" aria-expanded="true">Recolher</button></div>
       <div id="admDadosBox">
+      <h3 class="adm-sec">Dados da empresa</h3>
       <div class="row3">
         <div><label for="adm-nome">Nome</label><input type="text" id="adm-nome" maxlength="80"></div>
         <div><label for="adm-codigo">Código de acesso</label><input type="text" id="adm-codigo" maxlength="40" placeholder="ex: acme"></div>
         <div><label for="adm-status">Status</label><select id="adm-status"><option value="ativa">Ativa</option><option value="suspensa">Suspensa</option><option value="cancelada">Cancelada</option></select></div>
       </div>
+      <h3 class="adm-sec">Plano e contrato</h3>
       <div class="row3">
         <div><label for="adm-plano">Plano</label><select id="adm-plano"><option value="person">Person (1 acesso)</option><option value="enterprise">Enterprise (até 5 acessos)</option><option value="custom">Custom (definir acessos)</option></select></div>
         <div><label for="adm-max">Acessos simultâneos</label><input type="number" min="1" id="adm-max" placeholder="sem limite"></div>
@@ -803,6 +805,7 @@
         <div><label for="adm-ini">Início do contrato</label><input type="date" id="adm-ini"></div>
         <div><label for="adm-fim">Fim do contrato</label><input type="date" id="adm-fim"></div>
       </div>
+      <h3 class="adm-sec">Observações</h3>
       <div><label for="adm-obs">Observações financeiras / contrato</label><textarea id="adm-obs" rows="2"></textarea></div>
       <div class="seg-btns" style="margin-top:12px;"><button type="button" class="login-submit" id="admSalvarBtn" style="width:auto; padding:9px 18px;">Salvar empresa</button><button type="button" class="copy-btn" id="admCancelaBtn">Fechar</button></div>
       <p class="side-note" id="admFormMsg" aria-live="polite"></p>
