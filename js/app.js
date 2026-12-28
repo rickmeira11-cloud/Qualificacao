@@ -1853,7 +1853,15 @@
     });
     if (!nomes.length) { var t0 = document.createElement('tr'), c0 = document.createElement('td'); c0.colSpan = 5; c0.textContent = 'Sem leads no período.'; t0.appendChild(c0); tb.appendChild(t0); }
   }
+  function dgRotulos(id){
+    var t = $(id); if (!t) return;
+    var th = [].map.call(t.querySelectorAll('thead th'), function(x){ return x.textContent; });
+    t.querySelectorAll('tbody tr').forEach(function(tr){ [].forEach.call(tr.children, function(td, i){ if (th[i] && !td.colSpan || td.colSpan === 1) td.setAttribute('data-l', th[i] || ''); }); });
+  }
   function renderDashGestor(rows, ctx){
+    try { renderDashGestor0(rows, ctx); } finally { dgRotulos('dashAdocao'); dgRotulos('dashDisc'); }
+  }
+  function renderDashGestor0(rows, ctx){
     try { dgAdocao(rows); } catch (e) { console.error(e); }
     var hoje = new Date(); hoje.setHours(0,0,0,0);
     var abertas = rows.filter(dgAberta);

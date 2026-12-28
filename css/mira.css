@@ -380,3 +380,19 @@ tr.grp.vazio td{ opacity:.55; font-weight:600; }
   #stepActions #saveBtn{ flex:1 1 100%; min-height:44px; }
   #stepActions #newBtn,#stepActions #copyBtn{ flex:1 1 calc(50% - 4px); min-height:40px; }
 }
+
+/* Revisão (médio): tabelas do gestor em cartões no celular, ficha sem coluna vazia, abas e barra do lead */
+@media (max-width:700px){
+  #dashAdocao thead,#dashDisc thead{ display:none; }
+  #dashAdocao,#dashDisc,#dashAdocao tbody,#dashDisc tbody{ display:block; width:100%; }
+  #dashAdocao tr,#dashDisc tr{ display:grid; grid-template-columns:1fr 1fr; gap:2px 12px; border:1px solid var(--border); border-radius:10px; margin:8px 0; padding:8px 4px; }
+  #dashAdocao td,#dashDisc td{ display:block; border:0; padding:3px 10px; min-width:0; }
+  #dashAdocao td[data-l]::before,#dashDisc td[data-l]::before{ content:attr(data-l); display:block; font-size:.7rem; text-transform:uppercase; letter-spacing:.03em; color:var(--text-dim); }
+  #dashAdocao td:first-child,#dashDisc td:first-child{ grid-column:1 / -1; font-weight:700; }
+  #dashAdocao td:first-child::before,#dashDisc td:first-child::before{ display:none; }
+  .kpi-grid .kpi::before{ display:none; }
+  .ficha-tabs{ -webkit-mask-image:linear-gradient(90deg,#000 90%,transparent); mask-image:linear-gradient(90deg,#000 90%,transparent); }
+  .cliente-bar{ gap:8px; margin-bottom:10px; }
+  .cb-atual{ font-size:.9rem; }
+  .cb-acoes{ flex-wrap:wrap; gap:6px; }
+}
