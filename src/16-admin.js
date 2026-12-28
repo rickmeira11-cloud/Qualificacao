@@ -26,6 +26,7 @@
       tr.addEventListener('click', function(){ abreVert(v); });
       tb.appendChild(tr);
     });
+    if (!admVerts.length) { var t0 = document.createElement('tr'), c0 = document.createElement('td'); c0.colSpan = 4; c0.textContent = 'Nenhum tipo de negócio cadastrado ainda.'; t0.appendChild(c0); tb.appendChild(t0); }
     var sel = $('adm-vertical'), cur = sel.value;
     sel.innerHTML = admVerts.filter(function(v){ return v.ativo; }).map(function(v){ return '<option value="' + escapeHtml(v.codigo) + '">' + escapeHtml(v.nome) + '</option>'; }).join('') || '<option value="textil">Indústria têxtil</option>';
     if (cur) sel.value = cur;
@@ -115,7 +116,7 @@
         if (x.error) loadMembros(); else loadAdm();
       };
       sel.addEventListener('change', salvar); ck.addEventListener('change', salvar);
-      var td4 = document.createElement('td'), rm = document.createElement('button'); rm.type = 'button'; rm.className = 'copy-btn'; rm.textContent = 'Remover';
+      var td4 = document.createElement('td'), rm = document.createElement('button'); rm.type = 'button'; rm.className = 'copy-btn eq-rm'; rm.textContent = 'Remover';
       rm.addEventListener('click', async function(){
         if (!window.confirm('Remover o acesso de ' + m.email + ' a esta empresa?')) return;
         var x = await sb.rpc('remover_membro', { p_empresa: admEmpresaId, p_user: m.user_id });

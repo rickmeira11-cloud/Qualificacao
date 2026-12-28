@@ -95,7 +95,7 @@
 
   // Tabelas de Equipe/Administração: rótulos por célula (cartões no celular)
   (function(){
-    ['eqTabela', 'admTabela'].forEach(function(id){
+    ['eqTabela', 'admTabela', 'admMembros', 'admVertTabela'].forEach(function(id){
       var t = $(id); if (!t || !window.MutationObserver) return;
       var tb = t.querySelector('tbody'), ocupado = false;
       function rotula(){

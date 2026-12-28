@@ -405,7 +405,7 @@ tr.grp.vazio td{ opacity:.55; font-weight:600; }
 
 /* Equipe e Administração: tabelas em cartões no celular */
 @media (max-width:700px){
-  #eqTabela thead,#admTabela thead{ display:none; }
+  #eqTabela thead,#admTabela thead,#admMembros thead,#admVertTabela thead{ display:none; }
   #eqTabela,#admTabela,#eqTabela tbody,#admTabela tbody{ display:block; width:100%; }
   #eqTabela tr,#admTabela tr{ display:grid; grid-template-columns:1fr 1fr; gap:4px 12px; align-items:center; border:1px solid var(--border); border-radius:10px; margin:8px 0; padding:10px 6px; }
   #eqTabela td,#admTabela td{ display:block; border:0; padding:3px 10px; min-width:0; overflow-wrap:anywhere; }
@@ -486,3 +486,16 @@ input[type=file]{ font-size:.85rem; color:var(--text-dim); }
   .crit-btns button{ padding:6px 8px; gap:0; }
   .score-item{ padding:8px 0; }
 }
+
+/* Administração: acessos e tipos de negócio em cartões no celular */
+@media (max-width:700px){
+  #admMembros,#admVertTabela,#admMembros tbody,#admVertTabela tbody{ display:block; width:100%; }
+  #admMembros tr,#admVertTabela tr{ display:grid; grid-template-columns:1fr 1fr; gap:4px 12px; align-items:center; border:1px solid var(--border); border-radius:10px; margin:8px 0; padding:10px 6px; }
+  #admMembros td,#admVertTabela td{ display:block; border:0; padding:3px 10px; min-width:0; overflow-wrap:anywhere; }
+  #admMembros td[data-l]:not([data-l=""])::before,#admVertTabela td[data-l]:not([data-l=""])::before{ content:attr(data-l); display:block; font-size:.7rem; text-transform:uppercase; letter-spacing:.03em; color:var(--text-dim); margin-bottom:2px; }
+  #admMembros td:first-child,#admVertTabela td:first-child{ grid-column:1 / -1; font-weight:700; }
+  #admMembros td:first-child::before,#admVertTabela td:first-child::before,#admMembros td[data-l=""]::before{ display:none !important; content:none !important; }
+  #admMembros td:last-child{ grid-column:1 / -1; text-align:right; }
+  #admMembros select{ width:100%; min-width:0; max-width:none; }
+}
+@media (max-width:700px){ #admVertTabela td[colspan],#admMembros td[colspan]{ white-space:normal; font-weight:400; grid-column:1 / -1; } }
