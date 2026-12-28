@@ -402,3 +402,20 @@ tr.grp.vazio td{ opacity:.55; font-weight:600; }
 .dica-cad.hidden{ display:none; }
 .dica-x{ flex:none; background:none; border:0; font-size:1.3rem; line-height:1; color:inherit; cursor:pointer; padding:0 4px; opacity:.7; }
 .dica-x:hover{ opacity:1; }
+
+/* Equipe e Administração: tabelas em cartões no celular */
+@media (max-width:700px){
+  #eqTabela thead,#admTabela thead{ display:none; }
+  #eqTabela,#admTabela,#eqTabela tbody,#admTabela tbody{ display:block; width:100%; }
+  #eqTabela tr,#admTabela tr{ display:grid; grid-template-columns:1fr 1fr; gap:4px 12px; align-items:center; border:1px solid var(--border); border-radius:10px; margin:8px 0; padding:10px 6px; }
+  #eqTabela td,#admTabela td{ display:block; border:0; padding:3px 10px; min-width:0; overflow-wrap:anywhere; }
+  #eqTabela td[data-l]:not([data-l=""])::before,#admTabela td[data-l]::before{ content:attr(data-l); display:block; font-size:.7rem; text-transform:uppercase; letter-spacing:.03em; color:var(--text-dim); margin-bottom:2px; }
+  #eqTabela td:first-child,#admTabela td:first-child{ grid-column:1 / -1; font-weight:700; }
+  #eqTabela td:first-child::before,#admTabela td:first-child::before{ display:none; }
+  #eqTabela td:last-child{ grid-column:1 / -1; }
+  #eqTabela select{ width:100%; min-width:0; }
+}
+@media (max-width:700px){
+  #eqTabela td:first-child::before,#admTabela td:first-child::before,#eqTabela td[data-l=""]::before{ display:none !important; content:none !important; }
+  #eqTabela td:last-child{ text-align:right; }
+}

@@ -92,3 +92,19 @@
     try { if (localStorage.getItem('dicaCad') === '1') d.classList.add('hidden'); } catch (e) {}
     x.addEventListener('click', function(){ d.classList.add('hidden'); try { localStorage.setItem('dicaCad', '1'); } catch (e) {} });
   })();
+
+  // Tabelas de Equipe/Administração: rótulos por célula (cartões no celular)
+  (function(){
+    ['eqTabela', 'admTabela'].forEach(function(id){
+      var t = $(id); if (!t || !window.MutationObserver) return;
+      var tb = t.querySelector('tbody'), ocupado = false;
+      function rotula(){
+        if (ocupado) return; ocupado = true;
+        var th = [].map.call(t.querySelectorAll('thead th'), function(x){ return x.textContent; });
+        [].forEach.call(tb.rows, function(tr){ [].forEach.call(tr.cells, function(td, i){ if (td.colSpan === 1 && !td.hasAttribute('data-l')) td.setAttribute('data-l', th[i] || ''); }); });
+        ocupado = false;
+      }
+      new MutationObserver(rotula).observe(tb, { childList: true });
+      rotula();
+    });
+  })();
