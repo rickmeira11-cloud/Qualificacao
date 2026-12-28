@@ -2843,6 +2843,8 @@
     var tem = !!currentEditId;
     document.querySelectorAll('#fichaView [data-step]').forEach(function(el){ el.classList.toggle('step-hidden', el.dataset.step.split(' ').indexOf(String(stepAtual)) < 0); });
     document.querySelectorAll('#fichaTabs [data-ftab]').forEach(function(b){ var on = Number(b.dataset.ftab) === stepAtual; b.classList.toggle('on', on); b.setAttribute('aria-selected', on ? 'true' : 'false'); });
+    var tabOn = document.querySelector('#fichaTabs [data-ftab].on'), tabBox = $('fichaTabs');
+    if (tabOn && tabBox && tabBox.scrollWidth > tabBox.clientWidth) tabBox.scrollTo({ left: tabOn.offsetLeft - (tabBox.clientWidth - tabOn.offsetWidth) / 2, behavior: 'smooth' });
     $('semCliente').classList.add('hidden');
     $('agendaCard').classList.add('step-hidden');
     $('timelineCard').classList.toggle('step-hidden', !tem || stepAtual !== 3);

@@ -372,7 +372,7 @@
           </div>
           <div><label for="f-proxima-contato">Próximo contato</label><input type="date" id="f-proxima-contato"></div>
         </div>
-        <div class="row3">
+        <div class="row3 row-prox">
           <div><label for="f-proxima-tipo">Tipo do próximo contato</label><select id="f-proxima-tipo"><option value="">—</option><option>Visita</option><option>Qualificação</option><option>Demonstração</option><option>Ligação</option><option>Reunião online</option><option>Outro</option></select></div>
           <div><label for="f-proxima-hora">Horário</label><input type="time" id="f-proxima-hora"></div>
         </div>
@@ -455,9 +455,9 @@
           <button class="copy-btn" id="saveBtn" type="button" style="border-color:var(--accent); color:var(--accent); font-weight:600;">Salvar no histórico</button>
           <button class="copy-btn" id="newBtn" type="button">Novo lead</button>
           <button class="copy-btn" id="copyBtn" type="button">Copiar lead</button>
-          <button class="copy-btn hidden" id="auditBtn" type="button">Histórico de alterações</button>
+          <span class="acoes-sec"><button class="copy-btn hidden" id="auditBtn" type="button">Histórico de alterações</button>
           <button class="copy-btn hidden" id="mergeBtn" type="button">Mesclar duplicado</button>
-          <button class="copy-btn hidden" id="rdSyncBtn" type="button">Enviar para RD CRM</button>
+          <button class="copy-btn hidden" id="rdSyncBtn" type="button">Enviar para RD CRM</button></span>
         </div>
         <p class="side-note" id="cnpjStatus" aria-live="polite" style="margin-top:6px;"></p>
         <p class="side-note" id="saveStatus" style="margin-top:8px;" aria-live="polite"></p>
