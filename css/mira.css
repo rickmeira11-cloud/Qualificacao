@@ -327,3 +327,14 @@ select.crit.hidden-crit{ display:none; }
   .hist-del{ min-height:36px; padding:6px 12px; }
   #hojeAgora .hist-item .hist-right .copy-btn{ min-height:40px; }
 }
+
+/* Revisão UX (médio): ações alinhadas, selo abaixo do nome, abas com pista de rolagem */
+#hojePlano .hist-item{ flex-wrap:wrap; }
+#hojePlano .hist-item > .hist-right:last-child:not(:first-of-type){ flex-basis:100%; justify-content:flex-start; gap:6px; }
+@media (max-width:700px){
+  #hojeAgora .hist-item > .hist-main,#hojePlano .hist-item > .hist-main{ flex:1 1 100%; }
+  #hojeAgora .hist-item:has(> .lote-cb) > .hist-right:not(:last-child){ grid-column:2; justify-self:start; }
+  #hojeAgora .hist-item .hist-right .copy-btn{ min-width:40px; }
+  .dash-tabs{ -webkit-mask-image:linear-gradient(90deg,#000 88%,transparent); mask-image:linear-gradient(90deg,#000 88%,transparent); scroll-snap-type:x proximity; }
+  .dash-tab{ scroll-snap-align:start; }
+}
