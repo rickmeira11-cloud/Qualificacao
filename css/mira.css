@@ -566,3 +566,15 @@ input[type=file]{ font-size:.85rem; color:var(--text-dim); }
 #fichaView .file-btn{ text-transform:none; letter-spacing:0; font-size:.85rem; font-weight:500; }
 @media (min-width:901px){ #resultBox > div:first-child{ display:none; } }
 @media (min-width:901px){ #fichaView .cad-btns{ flex-wrap:nowrap; gap:6px; } #fichaView .cad-btns .copy-btn{ padding:5px 9px; font-size:.78rem; white-space:nowrap; } }
+
+/* Ficha desktop (médio): subtítulos, valor mais estreito, Salvar em destaque */
+.sub-t{ margin:16px 0 4px; font-size:.75rem; text-transform:uppercase; letter-spacing:.05em; color:var(--text-dim); font-weight:700; }
+.entregas-t{ margin-top:16px; }
+#f-pendencia-interna{ width:100%; }
+@media (min-width:901px){
+  #fichaView .row-valor{ grid-template-columns:minmax(0,1fr) minmax(0,2fr); }
+  #fichaView .row-valor > div{ grid-column:1; }
+  #fichaView .row2 > div:has(> #f-pendencia-interna){ grid-column:1 / -1; }
+  #stepActions #saveBtn{ padding:11px 26px !important; font-size:.95rem; min-height:44px; }
+}
+@media (min-width:901px){ #fichaView #f-valor{ max-width:320px; } }
