@@ -600,3 +600,8 @@ input[type=file]{ font-size:.85rem; color:var(--text-dim); }
   #hojeSla .tbl td:last-child .copy-btn{ width:100%; }
   #hojeSla .tbl td:empty{ display:none; }
 }
+@media (max-width:900px){
+  .bottom-nav button{ justify-content:flex-start; }
+  .bottom-nav button svg{ width:24px; height:24px; flex:none; }
+  .bottom-nav .bn-novo svg{ width:34px; height:34px; margin:-5px 0 -5px; transform:translateY(-8px); }
+}
