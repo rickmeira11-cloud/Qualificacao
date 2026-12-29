@@ -533,3 +533,11 @@ input[type=file]{ font-size:.85rem; color:var(--text-dim); }
 
 /* Números clicáveis do Painel: seta indica que abre a lista */
 #dashDisc td.clk::after,#dashAdocao td.clk::after{ content:" ›"; text-decoration:none; display:inline-block; font-weight:700; }
+
+/* Ficha (alto): linha do tempo recolhida compacta; botão Salvar flutuante no celular */
+.colapsavel.colapsado{ padding-top:12px; padding-bottom:12px; }
+.colapsavel.colapsado > h2{ margin-bottom:0; padding-bottom:0; border-bottom:0; }
+#saveFab{ display:none; }
+@media (max-width:900px){
+  #saveFab:not(.hidden){ display:block; position:fixed; left:14px; bottom:84px; z-index:40; background:var(--mira,#ff5a3c); color:#fff; border:0; border-radius:999px; padding:12px 22px; font-weight:700; box-shadow:0 6px 18px rgba(0,0,0,.25); }
+}

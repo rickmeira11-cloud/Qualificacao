@@ -126,3 +126,14 @@
     new MutationObserver(sync).observe(rb, { childList: true, subtree: true, characterData: true, attributes: true });
     sync();
   })();
+
+// Botão flutuante "Salvar" no celular enquanto o botão principal está fora da tela
+(function(){
+  var fab = $('saveFab'), alvo = $('saveBtn'), vis = false;
+  if (!fab || !alvo || !window.IntersectionObserver) return;
+  function mostra(){ fab.classList.toggle('hidden', !(currentEditId && !vis && !$('fichaView').classList.contains('hidden') && window.matchMedia('(max-width:900px)').matches)); }
+  new IntersectionObserver(function(e){ vis = e[0].isIntersecting; mostra(); }).observe(alvo);
+  window.addEventListener('hashchange', function(){ setTimeout(mostra, 50); });
+  window.addEventListener('scroll', mostra, { passive: true });
+  fab.addEventListener('click', function(){ alvo.click(); });
+})();

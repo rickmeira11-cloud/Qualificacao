@@ -2840,7 +2840,7 @@
     ['cadMais', 'acomMais'].forEach(function(id){
       var cm = $(id); if (!cm) return;
       if (!cm._ini) { cm._ini = true; cm.open = window.matchMedia('(min-width:901px)').matches; }
-      if (currentEditId && !cm._edit) { cm._edit = true; cm.open = true; }
+      if (currentEditId && !cm._edit) { cm._edit = true; if (id === 'cadMais' || window.matchMedia('(min-width:901px)').matches) cm.open = true; }
       if (!currentEditId) cm._edit = false;
     });
     var tem = !!currentEditId;
@@ -4517,6 +4517,17 @@
     new MutationObserver(sync).observe(rb, { childList: true, subtree: true, characterData: true, attributes: true });
     sync();
   })();
+
+// Botão flutuante "Salvar" no celular enquanto o botão principal está fora da tela
+(function(){
+  var fab = $('saveFab'), alvo = $('saveBtn'), vis = false;
+  if (!fab || !alvo || !window.IntersectionObserver) return;
+  function mostra(){ fab.classList.toggle('hidden', !(currentEditId && !vis && !$('fichaView').classList.contains('hidden') && window.matchMedia('(max-width:900px)').matches)); }
+  new IntersectionObserver(function(e){ vis = e[0].isIntersecting; mostra(); }).observe(alvo);
+  window.addEventListener('hashchange', function(){ setTimeout(mostra, 50); });
+  window.addEventListener('scroll', mostra, { passive: true });
+  fab.addEventListener('click', function(){ alvo.click(); });
+})();
   // ---------- RASCUNHO LOCAL (autosave) + COMPLETUDE ----------
   // Lead novo ainda não salvo: o conteúdo é guardado neste aparelho (nada vai ao banco sem o usuário salvar).
   // Ao voltar (F5, aba fechada, queda de sinal) pergunta se quer restaurar.

@@ -21,7 +21,7 @@
     ['cadMais', 'acomMais'].forEach(function(id){
       var cm = $(id); if (!cm) return;
       if (!cm._ini) { cm._ini = true; cm.open = window.matchMedia('(min-width:901px)').matches; }
-      if (currentEditId && !cm._edit) { cm._edit = true; cm.open = true; }
+      if (currentEditId && !cm._edit) { cm._edit = true; if (id === 'cadMais' || window.matchMedia('(min-width:901px)').matches) cm.open = true; }
       if (!currentEditId) cm._edit = false;
     });
     var tem = !!currentEditId;
