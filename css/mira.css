@@ -638,3 +638,18 @@ input[type=file]{ font-size:.85rem; color:var(--text-dim); }
 #comPrevisao input[type=number], #comView .prev-grid input[type=number]{ border:1px solid var(--border); background:var(--surface); }
 #comView .prev-grid th{ white-space:nowrap; }
 #qldTop .bar-label .sev{ min-width:104px; margin-right:6px; }
+
+/* Revisão geral (alto): alvos de toque, atalhos de data, Excluir discreto */
+@media (max-width:700px){
+  .cad-btns{ flex-wrap:wrap; overflow:visible; }
+  .cad-btns .copy-btn{ min-height:40px; }
+  .hoje-mais-bar .copy-btn, #hojePlano .copy-btn, #hojeContatos .copy-btn, #hojeSla .copy-btn,
+  #doreAddBtn, #histNovoBtn, #hfOpenBtn, #hfExportBtn, #hfImportBtn, #hfBackupBtn,
+  #resumoCopiaBtn, #dashSemanaMais, #dashMaisBtn, #comMaisBtn, #hojeMaisBtn{ min-height:40px; }
+  #gsearchInput, .dash-periodo{ min-height:40px; }
+  .dica-x{ min-width:40px; min-height:40px; display:inline-flex; align-items:center; justify-content:center; margin:-10px -10px -10px 0; }
+}
+@media (min-width:901px) and (hover:hover){
+  #historyList .hist-del{ opacity:0; transition:opacity .15s; }
+  #historyList .hist-item:hover .hist-del, #historyList .hist-del:focus-visible{ opacity:1; }
+}
