@@ -554,3 +554,9 @@ input[type=file]{ font-size:.85rem; color:var(--text-dim); }
   #fichaView .score-item .crit-hint{ margin-bottom:4px; }
 }
 .file-btn{ text-transform:none; letter-spacing:0; font-size:.85rem; font-weight:500; }
+
+/* Ficha (baixo): pendência em âmbar, resultado sem nota repetida, dica de rolagem nas ações */
+@media (max-width:900px){
+  #resultBox > div:first-child{ display:none; }
+  .cb-quick::after{ content:"›"; position:sticky; right:0; flex:0 0 auto; align-self:center; padding:0 6px; font-size:1.3rem; font-weight:700; color:var(--text-dim); }
+}

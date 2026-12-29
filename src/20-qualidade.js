@@ -125,5 +125,5 @@
     var pct = Math.round((1 - peso(falhas) / peso(aplic)) * 100);
     var crit = falhas.filter(function(g){ return g.sev === 1; });
     chip.textContent = 'Completude da ficha: ' + pct + '%' + (falhas.length ? ' · falta: ' + falhas.slice(0, 3).map(function(g){ return g.nome.toLowerCase(); }).join('; ') + (falhas.length > 3 ? ' (+' + (falhas.length - 3) + ')' : '') : ' · lead completo');
-    chip.style.color = crit.length ? 'var(--bad, #b3361f)' : '';
+    chip.style.color = crit.length ? '#a85a00' : '';
   }
