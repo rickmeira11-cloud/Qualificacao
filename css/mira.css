@@ -586,3 +586,17 @@ input[type=file]{ font-size:.85rem; color:var(--text-dim); }
   #fichaView .card:has(> .score-item) > .score-item{ border-top:1px solid var(--border); padding:10px 0 12px; }
 }
 #fichaView .card:has(> .score-item) > h2 + .side-note{ margin:0 0 14px; color:var(--text-dim); font-size:.8rem; }
+
+/* Hoje: SLA por vendedor em cartão no celular (rótulos e números lado a lado) */
+@media (max-width:700px){
+  #hojeSla .tbl,#hojeSla .tbl tbody{ display:block; width:100%; }
+  #hojeSla .tbl thead{ display:none; }
+  #hojeSla .tbl tr{ display:grid; grid-template-columns:1fr 1fr; gap:2px 12px; border:1px solid var(--border); border-radius:10px; margin:8px 0; padding:10px 6px; }
+  #hojeSla .tbl td{ display:block; width:auto !important; border:0; padding:3px 10px; text-align:left !important; }
+  #hojeSla .tbl td[data-l]:not(:first-child)::before{ content:attr(data-l); display:block; font-size:.7rem; text-transform:uppercase; letter-spacing:.03em; color:var(--text-dim); font-weight:600; margin-bottom:2px; }
+  #hojeSla .tbl td:first-child{ grid-column:1 / -1; font-size:1rem; }
+  #hojeSla .tbl td:first-child::before{ content:none !important; }
+  #hojeSla .tbl td:last-child{ grid-column:1 / -1; padding-top:6px; }
+  #hojeSla .tbl td:last-child .copy-btn{ width:100%; }
+  #hojeSla .tbl td:empty{ display:none; }
+}
