@@ -172,9 +172,10 @@
     total:'Pontuação', classificacao:'Classificação', classificacao_label:'Classificação (texto)', deleted_at:'Exclusão', vendedor:'Vendedor', perfil_contato:'Perfil do contato',
     flag_financeiro:'Corte financeiro', flag_aderencia:'Corte de aderência', apresentacao_enviada_em:'Apresentação enviada', proposta_enviada_em:'Proposta enviada' };
   var AUDIT_ACAO = { INSERT:'Criou o lead', UPDATE:'Alterou', DELETE:'Excluiu' };
-  function auditNome(k){ if (AUDIT_LABELS[k]) return AUDIT_LABELS[k]; if (k.indexOf('crit_') === 0) return 'Nota: ' + k.slice(5); return k; }
+  function auditNome(k){ if (AUDIT_LABELS[k]) return AUDIT_LABELS[k]; if (k.indexOf('crit_') === 0) return 'Nota: ' + k.slice(5).replace(/_/g, ' '); return k; }
   function auditVal(v){
-    var t = v == null ? '—' : String(v);
+    var t = v == null || v === '' ? '—' : v === true ? 'Sim' : v === false ? 'Não' : String(v);
+    if (/^\d{4}-\d{2}-\d{2}/.test(t)) { var d = new Date(t); if (!isNaN(d)) t = /T/.test(t) ? d.toLocaleString('pt-BR') : t.slice(8, 10) + '/' + t.slice(5, 7) + '/' + t.slice(0, 4); }
     return t.length > 80 ? t.slice(0, 77) + '...' : t;
   }
   async function openAudit(){
@@ -185,21 +186,22 @@
     var res = await sb.from('lead_audit').select('*').eq('lead_id', currentEditId)
       .order('changed_at', { ascending:false }).limit(100);
     if (res.error) { console.error(res.error); list.textContent = 'Não foi possível carregar as alterações.'; return; }
-    if (!res.data.length) { list.textContent = 'Sem alterações registradas.'; return; }
+    if (!res.data.length) { list.textContent = 'Nenhuma alteração ainda. As mudanças aparecem aqui depois que o lead é salvo.'; return; }
     list.innerHTML = '';
     res.data.forEach(function(a){
       var box = document.createElement('div');
-      box.style.cssText = 'padding:10px 0; border-top:1px solid var(--border);';
+      box.className = 'aud-item';
       var head = document.createElement('div');
-      head.style.fontWeight = '600';
-      head.textContent = fmtDate(a.changed_at) + ' · ' + (a.changed_by_email || 'desconhecido').split('@')[0] + ' · ' + (AUDIT_ACAO[a.action] || a.action);
+      head.className = 'aud-head';
+      head.textContent = (AUDIT_ACAO[a.action] || a.action) + ' · ' + (a.changed_by_email || 'desconhecido').split('@')[0] + ' · ' + fmtDate(a.changed_at);
       box.appendChild(head);
       if (a.action === 'UPDATE' && a.old_data && a.new_data) {
         Object.keys(a.new_data).forEach(function(k){
           if (AUDIT_IGNORE[k] || JSON.stringify(a.old_data[k]) === JSON.stringify(a.new_data[k])) return;
           var line = document.createElement('div');
-          line.className = 'hist-meta';
-          line.textContent = auditNome(k) + ': ' + auditVal(a.old_data[k]) + ' → ' + auditVal(a.new_data[k]);
+          line.className = 'hist-meta aud-linha';
+          var nm = document.createElement('b'); nm.textContent = auditNome(k); line.appendChild(nm);
+          line.appendChild(document.createTextNode(': ' + auditVal(a.old_data[k]) + ' → ' + auditVal(a.new_data[k])));
           box.appendChild(line);
         });
       }

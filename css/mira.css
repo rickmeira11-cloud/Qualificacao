@@ -514,3 +514,10 @@ input[type=file]{ font-size:.85rem; color:var(--text-dim); }
 
 .adm-sec{ margin:14px 0 6px; font-size:.75rem; text-transform:uppercase; letter-spacing:.05em; color:var(--text-dim); }
 .adm-sec:first-of-type{ margin-top:4px; }
+
+/* Histórico de alterações */
+#auditModal .modal-box{ max-height:85vh; overflow-y:auto; }
+.aud-item{ padding:10px 0; border-top:1px solid var(--border); }
+.aud-head{ font-weight:700; font-size:.88rem; }
+.aud-linha{ margin-top:2px; overflow-wrap:anywhere; }
+.aud-linha b{ color:var(--text); font-weight:600; }
