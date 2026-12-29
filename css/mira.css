@@ -615,3 +615,6 @@ input[type=file]{ font-size:.85rem; color:var(--text-dim); }
   #eqTabela td:first-child{ grid-column:1 / -1; padding-right:90px; }
   #eqTabela td:last-child{ position:absolute; top:6px; right:6px; grid-column:auto; padding:0; }
 }
+
+.btn-quieto{ background:none; border-color:transparent; color:var(--text-dim); }
+.btn-quieto:hover{ background:var(--surface-2); color:var(--text); }
