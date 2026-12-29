@@ -618,3 +618,8 @@ input[type=file]{ font-size:.85rem; color:var(--text-dim); }
 
 .btn-quieto{ background:none; border-color:transparent; color:var(--text-dim); }
 .btn-quieto:hover{ background:var(--surface-2); color:var(--text); }
+
+/* Comercial/Qualidade (alto): cartões lado a lado alinhados ao topo; barras iguais escondidas */
+@media (min-width:901px){ #comView .grid2{ align-items:start; } }
+#qldTop.sem-barras .bar-track{ display:none; }
+#qldTop.sem-barras .bar-row{ grid-template-columns:1fr auto; }

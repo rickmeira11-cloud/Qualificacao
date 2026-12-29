@@ -1767,7 +1767,7 @@
     if (isGestor && lista.length > 1) {
       var tg = lista.reduce(function(t, n){ return t + (ganho[n] || 0); }, 0), tm = lista.reduce(function(t, n){ return t + (metas[n] || 0); }, 0), tp = tm ? Math.min(100, Math.round(tg / tm * 100)) : 0;
       var tot = document.createElement('div'); tot.style.cssText = 'margin:6px 0 14px; padding-bottom:10px; border-bottom:1px solid var(--border,#e2e2ee);';
-      tot.innerHTML = '<div style="display:flex; justify-content:space-between; gap:10px; flex-wrap:wrap; font-size:0.92rem;"><b>Equipe</b><span>' + escapeHtml(brl(tg)) + ' de ' + (tm ? escapeHtml(brl(tm)) + ' (' + tp + '%)' : 'sem meta definida') + '</span></div><div class="bar-track" style="margin:6px 0;"><div class="bar-fill A" style="width:' + tp + '%"></div></div>' + ritmoMeta(tg, tm) + projecaoMeta(tg, tm);
+      tot.innerHTML = '<div style="display:flex; justify-content:space-between; gap:10px; flex-wrap:wrap; font-size:0.92rem;"><b>Equipe</b><span>' + escapeHtml(brl(tg)) + (tm ? ' de ' + escapeHtml(brl(tm)) + ' (' + tp + '%)' : ' · sem meta definida') + '</span></div><div class="bar-track" style="margin:6px 0;"><div class="bar-fill A" style="width:' + tp + '%"></div></div>' + ritmoMeta(tg, tm) + projecaoMeta(tg, tm);
       tornaClicavel(tot.firstChild, 'Ganhas no mês · equipe', function(r){ return r.status === 'Ganha' && new Date(r.updated_at || r.created_at) >= ini; }, allRaw);
       box.appendChild(tot);
     }
@@ -1775,7 +1775,7 @@
       var g = ganho[nome] || 0, m = metas[nome] || 0, pct = m ? Math.min(100, Math.round(g / m * 100)) : 0;
       var row = document.createElement('div'); row.style.cssText = 'margin:10px 0;';
       row.innerHTML = '<div style="display:flex; justify-content:space-between; gap:10px; flex-wrap:wrap; font-size:0.88rem;"><b>' + escapeHtml(vn(nome)) + '</b><span>' +
-        escapeHtml(brl(g)) + ' de ' + (m ? escapeHtml(brl(m)) + ' (' + pct + '%)' : 'sem meta definida') + '</span></div>' +
+        escapeHtml(brl(g)) + (m ? ' de ' + escapeHtml(brl(m)) + ' (' + pct + '%)' : ' · sem meta definida') + '</span></div>' +
         '<div class="bar-track" style="margin:6px 0;"><div class="bar-fill A" style="width:' + pct + '%"></div></div>' + ritmoMeta(g, m) + projecaoMeta(g, m);
       tornaClicavel(row.firstChild, 'Ganhas no mês · ' + vn(nome), function(r){ return r.status === 'Ganha' && (r.vendedor || '—') === nome && new Date(r.updated_at || r.created_at) >= ini; }, allRaw);
       if (isGestor) {
@@ -2484,11 +2484,12 @@
     var pw = $('comPipeline'); pw.innerHTML = '';
     var tbl = document.createElement('table'); tbl.className = 'tbl';
     tbl.innerHTML = '<thead><tr><th>Empresa</th><th>Vendedor</th><th>Próximo passo</th><th>Próx. contato</th><th>Valor</th><th>Na etapa</th></tr></thead>';
-    var tb = document.createElement('tbody');
+    var tb = document.createElement('tbody'), vazias = [];
     ETAPAS.concat(['']).forEach(function(et){
       var items = abertas.filter(function(r){ return (r.etapa || '') === et; });
       if (!items.length && et === '') return;
-      var g = document.createElement('tr'); g.className = 'grp' + (items.length ? '' : ' vazio');
+      if (!items.length) { vazias.push(et); return; }
+      var g = document.createElement('tr'); g.className = 'grp';
       var soma = items.reduce(function(a, r){ return a + (Number(r.valor_oportunidade) || 0); }, 0);
       g.innerHTML = '<td colspan="6">' + escapeHtml(et || 'Sem etapa definida') + ' (' + items.length + ')' + (soma ? ' · ' + escapeHtml(brl(soma)) : '') + '</td>';
       tb.appendChild(g);
@@ -2501,6 +2502,7 @@
         tb.appendChild(tr);
       });
     });
+    if (vazias.length) { var gv = document.createElement('tr'); gv.className = 'grp vazio'; gv.innerHTML = '<td colspan="6">Sem leads em: ' + escapeHtml(vazias.join(', ')) + '</td>'; tb.appendChild(gv); }
     tbl.appendChild(tb); pw.appendChild(tbl);
     if (!abertas.length) pw.innerHTML = '<p class="side-note">Nenhum lead em aberto.</p>';
 
@@ -4072,6 +4074,7 @@
     kp.appendChild(kpi(analisadas ? analisadas - itens.length : 0, 'sem nenhuma pendência', null, false, 'Considera o filtro atual'));
     var ordRegras = QLD_REGRAS.filter(function(g){ return cont[g.id]; }).sort(function(a, b){ return a.sev - b.sev || cont[b.id] - cont[a.id]; });
     renderBars($('qldTop'), ordRegras.map(function(g){ return { label:QLD_SEV[g.sev] + ' · ' + g.nome, value:cont[g.id], cls: g.sev === 1 ? 'C' : (g.sev === 2 ? 'B' : '') }; }));
+    $('qldTop').classList.toggle('sem-barras', ordRegras.length > 1 && ordRegras.every(function(g){ return cont[g.id] === cont[ordRegras[0].id]; }));
     (function(){
       var top = $('qldTop'), rows = top.querySelectorAll('.bar-row'), old = $('qldTopMais'); if (old) old.remove();
       if (rows.length <= 5) return;

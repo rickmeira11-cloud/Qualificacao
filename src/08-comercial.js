@@ -140,11 +140,12 @@
     var pw = $('comPipeline'); pw.innerHTML = '';
     var tbl = document.createElement('table'); tbl.className = 'tbl';
     tbl.innerHTML = '<thead><tr><th>Empresa</th><th>Vendedor</th><th>Próximo passo</th><th>Próx. contato</th><th>Valor</th><th>Na etapa</th></tr></thead>';
-    var tb = document.createElement('tbody');
+    var tb = document.createElement('tbody'), vazias = [];
     ETAPAS.concat(['']).forEach(function(et){
       var items = abertas.filter(function(r){ return (r.etapa || '') === et; });
       if (!items.length && et === '') return;
-      var g = document.createElement('tr'); g.className = 'grp' + (items.length ? '' : ' vazio');
+      if (!items.length) { vazias.push(et); return; }
+      var g = document.createElement('tr'); g.className = 'grp';
       var soma = items.reduce(function(a, r){ return a + (Number(r.valor_oportunidade) || 0); }, 0);
       g.innerHTML = '<td colspan="6">' + escapeHtml(et || 'Sem etapa definida') + ' (' + items.length + ')' + (soma ? ' · ' + escapeHtml(brl(soma)) : '') + '</td>';
       tb.appendChild(g);
@@ -157,6 +158,7 @@
         tb.appendChild(tr);
       });
     });
+    if (vazias.length) { var gv = document.createElement('tr'); gv.className = 'grp vazio'; gv.innerHTML = '<td colspan="6">Sem leads em: ' + escapeHtml(vazias.join(', ')) + '</td>'; tb.appendChild(gv); }
     tbl.appendChild(tb); pw.appendChild(tbl);
     if (!abertas.length) pw.innerHTML = '<p class="side-note">Nenhum lead em aberto.</p>';
 
