@@ -4432,7 +4432,7 @@
   function aplicaHojeMais(){
     $('hojeMais').classList.toggle('hidden', !hojeMaisAberto);
     $('hojeMaisBtn').setAttribute('aria-expanded', hojeMaisAberto ? 'true' : 'false');
-    $('hojeMaisBtn').textContent = hojeMaisAberto ? 'Ver menos ▴' : 'Ver mais (indicadores, SLA, riscos e pendências) ▾';
+    $('hojeMaisBtn').textContent = hojeMaisAberto ? 'Ver menos ▴' : 'Ver mais ▾';
   }
   $('hojeMaisBtn').addEventListener('click', function(){
     hojeMaisAberto = !hojeMaisAberto;
@@ -4528,6 +4528,18 @@
   window.addEventListener('hashchange', function(){ setTimeout(mostra, 50); });
   window.addEventListener('scroll', mostra, { passive: true });
   fab.addEventListener('click', function(){ alvo.click(); });
+})();
+
+// Abas roláveis (.dash-tabs): centraliza a aba ativa depois do toque
+(function(){
+  document.addEventListener('click', function(e){
+    var tab = e.target.closest && e.target.closest('.dash-tabs .dash-tab'); if (!tab) return;
+    var box = tab.parentElement;
+    setTimeout(function(){
+      var on = box.querySelector('.dash-tab.active, [aria-selected="true"]') || tab;
+      if (box.scrollWidth > box.clientWidth) box.scrollTo({ left: on.offsetLeft - (box.clientWidth - on.offsetWidth) / 2, behavior: 'smooth' });
+    }, 30);
+  });
 })();
   // ---------- RASCUNHO LOCAL (autosave) + COMPLETUDE ----------
   // Lead novo ainda não salvo: o conteúdo é guardado neste aparelho (nada vai ao banco sem o usuário salvar).

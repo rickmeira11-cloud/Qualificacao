@@ -608,3 +608,10 @@ input[type=file]{ font-size:.85rem; color:var(--text-dim); }
 
 /* Equipe: bloco 'Adicionar pessoa' separado da lista */
 .eq-add-t{ margin:18px 0 8px; padding-top:14px; border-top:1px solid var(--border); font-size:.8rem; text-transform:uppercase; letter-spacing:.05em; color:var(--text-dim); }
+
+/* Equipe (médio): Remover no canto do cartão, ao lado do nome */
+@media (max-width:700px){
+  #eqTabela tr{ position:relative; }
+  #eqTabela td:first-child{ grid-column:1 / -1; padding-right:90px; }
+  #eqTabela td:last-child{ position:absolute; top:6px; right:6px; grid-column:auto; padding:0; }
+}
