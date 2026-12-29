@@ -530,3 +530,6 @@ input[type=file]{ font-size:.85rem; color:var(--text-dim); }
   #dashAdocao td:last-child{ grid-column:auto; }
 }
 @media (max-width:700px){ #dashAdocao td[data-l]::before,#dashDisc td[data-l]::before{ white-space:normal; overflow:visible; text-overflow:clip; line-height:1.15; min-height:2.3em; } }
+
+/* Números clicáveis do Painel: seta indica que abre a lista */
+#dashDisc td.clk::after,#dashAdocao td.clk::after{ content:" ›"; text-decoration:none; display:inline-block; font-weight:700; }

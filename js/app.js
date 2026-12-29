@@ -4446,7 +4446,7 @@
   function aplicaDashMais(){
     $('dashMais').classList.toggle('hidden', !dashMaisAberto);
     $('dashMaisBtn').setAttribute('aria-expanded', dashMaisAberto ? 'true' : 'false');
-    $('dashMaisBtn').textContent = dashMaisAberto ? 'Ver menos ▴' : 'Ver análises detalhadas (canal, porte, segmento, perdas, vendedores) ▾';
+    $('dashMaisBtn').textContent = dashMaisAberto ? 'Ver menos ▴' : 'Ver análises detalhadas ▾';
   }
   $('dashMaisBtn').addEventListener('click', function(){
     dashMaisAberto = !dashMaisAberto;
@@ -4461,7 +4461,7 @@
   function aplicaComMais(){
     $('comMais').classList.toggle('hidden', !comMaisAberto);
     $('comMaisBtn').setAttribute('aria-expanded', comMaisAberto ? 'true' : 'false');
-    $('comMaisBtn').textContent = comMaisAberto ? 'Ver menos ▴' : 'Ver análises detalhadas (conversão, tempo por etapa, pendências, agenda, leads frios, funil) ▾';
+    $('comMaisBtn').textContent = comMaisAberto ? 'Ver menos ▴' : 'Ver análises detalhadas ▾';
   }
   $('comMaisBtn').addEventListener('click', function(){
     comMaisAberto = !comMaisAberto;
