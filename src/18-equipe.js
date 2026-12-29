@@ -67,7 +67,7 @@
   async function loadPlanoAcessos(){
     var r = await sb.rpc('plano_acessos', { p_empresa: EMP.id });
     var box = $('eqPlano'); box.innerHTML = '';
-    if (r.error || !r.data) { $('eqOnline').textContent = 'Plano indisponível (rode migration_plano_acessos.sql).'; return; }
+    if (r.error || !r.data) { $('eqOnline').textContent = 'Plano indisponível no momento. Tente atualizar ou fale com o suporte.'; return; }
     var d = r.data, on = d.online || [], lim = d.limite;
     eqOnlineIds = {}; on.forEach(function(x){ eqOnlineIds[x.user_id] = 1; });
     box.appendChild(kpi(PLANO_NOMES[d.plano] || d.plano, 'plano'));

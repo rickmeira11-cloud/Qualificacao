@@ -172,7 +172,7 @@
     comList($('hojePlano'), plano, function(r){ return { alerta: r.__m.some(function(x){ return /atrasado/.test(x); }), meta: r.__m.join(' · ') + (r.vendedor ? ' · ' + vn(r.vendedor) : ''), tag: r.etapa || r.status || 'Rascunho' }; }, 'Nenhum lead aberta.', true);
     comList($('hojeAgora'), agora, function(r){
       var n = atras(r);
-      return { alerta: n > 0, meta: (n > 0 ? '⚠ Atrasado há ' + n + ' dia(s)' : 'Hoje') + (r.proximo_passo ? ' · ' + r.proximo_passo : '') + (r.vendedor ? ' · ' + r.vendedor : ''), tag: r.etapa || r.status || 'Rascunho' };
+      return { alerta: n > 0, meta: (n > 0 ? '⚠ Atrasado há ' + n + (n === 1 ? ' dia' : ' dias') : 'Hoje') + (r.proximo_passo ? ' · ' + r.proximo_passo : '') + (r.vendedor ? ' · ' + r.vendedor : ''), tag: r.etapa || r.status || 'Rascunho' };
     }, 'Nenhum contato para hoje. 🎉', true);
     addLote($('hojeAgora'), agora);
     renderAgenda(abertas, hoje);

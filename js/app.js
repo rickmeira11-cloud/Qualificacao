@@ -2271,7 +2271,7 @@
     comList($('hojePlano'), plano, function(r){ return { alerta: r.__m.some(function(x){ return /atrasado/.test(x); }), meta: r.__m.join(' · ') + (r.vendedor ? ' · ' + vn(r.vendedor) : ''), tag: r.etapa || r.status || 'Rascunho' }; }, 'Nenhum lead aberta.', true);
     comList($('hojeAgora'), agora, function(r){
       var n = atras(r);
-      return { alerta: n > 0, meta: (n > 0 ? '⚠ Atrasado há ' + n + ' dia(s)' : 'Hoje') + (r.proximo_passo ? ' · ' + r.proximo_passo : '') + (r.vendedor ? ' · ' + r.vendedor : ''), tag: r.etapa || r.status || 'Rascunho' };
+      return { alerta: n > 0, meta: (n > 0 ? '⚠ Atrasado há ' + n + (n === 1 ? ' dia' : ' dias') : 'Hoje') + (r.proximo_passo ? ' · ' + r.proximo_passo : '') + (r.vendedor ? ' · ' + r.vendedor : ''), tag: r.etapa || r.status || 'Rascunho' };
     }, 'Nenhum contato para hoje. 🎉', true);
     addLote($('hojeAgora'), agora);
     renderAgenda(abertas, hoje);
@@ -2508,7 +2508,7 @@
       return { meta: r.risco_motivo || ('Contato atrasado desde ' + fmtDay(r.proxima_contato)), tag: r.etapa || r.status || 'Rascunho' };
     }, 'Nenhum risco registrado.');
     comList($('comFollow'), follow, function(r){
-      return { alerta: diasSem(r) >= 7, meta: (diasSem(r) >= 7 ? '⚠ ' : '') + diasSem(r) + ' dia(s) sem retorno' + (r.proxima_contato ? ' · próx. contato ' + fmtDay(r.proxima_contato) : '') + (r.vendedor ? ' · ' + r.vendedor : ''), tag: r.status || 'Rascunho' };
+      return { alerta: diasSem(r) >= 7, meta: (diasSem(r) >= 7 ? '⚠ ' : '') + diasSem(r) + (diasSem(r) === 1 ? ' dia' : ' dias') + ' sem retorno' + (r.proxima_contato ? ' · próx. contato ' + fmtDay(r.proxima_contato) : '') + (r.vendedor ? ' · ' + r.vendedor : ''), tag: r.status || 'Rascunho' };
     }, 'Nenhum follow-up pendente.', true);
     comList($('comPend'), abertas.filter(function(r){ return r.pendencia_interna; }), function(r){
       return { meta: r.pendencia_interna + (r.vendedor ? ' · ' + r.vendedor : ''), tag: r.etapa || r.status || 'Rascunho' };
@@ -3829,7 +3829,7 @@
   async function loadPlanoAcessos(){
     var r = await sb.rpc('plano_acessos', { p_empresa: EMP.id });
     var box = $('eqPlano'); box.innerHTML = '';
-    if (r.error || !r.data) { $('eqOnline').textContent = 'Plano indisponível (rode migration_plano_acessos.sql).'; return; }
+    if (r.error || !r.data) { $('eqOnline').textContent = 'Plano indisponível no momento. Tente atualizar ou fale com o suporte.'; return; }
     var d = r.data, on = d.online || [], lim = d.limite;
     eqOnlineIds = {}; on.forEach(function(x){ eqOnlineIds[x.user_id] = 1; });
     box.appendChild(kpi(PLANO_NOMES[d.plano] || d.plano, 'plano'));
@@ -4234,6 +4234,7 @@
     chips.push(['A qualificar', qual.length]);
     if (!chips.some(function(c){ return c[0] === agendaSel; })) agendaSel = 'Todos';
     var f = $('agendaFiltro'); f.innerHTML = '';
+    f.classList.toggle('hidden', !itens.length && !qual.length);
     chips.forEach(function(c){
       var b = document.createElement('button'); b.type = 'button'; b.className = 'dash-tab' + (c[0] === agendaSel ? ' active' : '');
       b.textContent = c[0] + ' (' + c[1] + ')';

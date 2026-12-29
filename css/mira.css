@@ -605,3 +605,6 @@ input[type=file]{ font-size:.85rem; color:var(--text-dim); }
   .bottom-nav button svg{ width:24px; height:24px; flex:none; }
   .bottom-nav .bn-novo svg{ width:34px; height:34px; margin:-5px 0 -5px; transform:translateY(-8px); }
 }
+
+/* Equipe: bloco 'Adicionar pessoa' separado da lista */
+.eq-add-t{ margin:18px 0 8px; padding-top:14px; border-top:1px solid var(--border); font-size:.8rem; text-transform:uppercase; letter-spacing:.05em; color:var(--text-dim); }

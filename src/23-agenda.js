@@ -21,6 +21,7 @@
     chips.push(['A qualificar', qual.length]);
     if (!chips.some(function(c){ return c[0] === agendaSel; })) agendaSel = 'Todos';
     var f = $('agendaFiltro'); f.innerHTML = '';
+    f.classList.toggle('hidden', !itens.length && !qual.length);
     chips.forEach(function(c){
       var b = document.createElement('button'); b.type = 'button'; b.className = 'dash-tab' + (c[0] === agendaSel ? ' active' : '');
       b.textContent = c[0] + ' (' + c[1] + ')';

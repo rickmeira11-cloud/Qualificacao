@@ -164,7 +164,7 @@
       return { meta: r.risco_motivo || ('Contato atrasado desde ' + fmtDay(r.proxima_contato)), tag: r.etapa || r.status || 'Rascunho' };
     }, 'Nenhum risco registrado.');
     comList($('comFollow'), follow, function(r){
-      return { alerta: diasSem(r) >= 7, meta: (diasSem(r) >= 7 ? '⚠ ' : '') + diasSem(r) + ' dia(s) sem retorno' + (r.proxima_contato ? ' · próx. contato ' + fmtDay(r.proxima_contato) : '') + (r.vendedor ? ' · ' + r.vendedor : ''), tag: r.status || 'Rascunho' };
+      return { alerta: diasSem(r) >= 7, meta: (diasSem(r) >= 7 ? '⚠ ' : '') + diasSem(r) + (diasSem(r) === 1 ? ' dia' : ' dias') + ' sem retorno' + (r.proxima_contato ? ' · próx. contato ' + fmtDay(r.proxima_contato) : '') + (r.vendedor ? ' · ' + r.vendedor : ''), tag: r.status || 'Rascunho' };
     }, 'Nenhum follow-up pendente.', true);
     comList($('comPend'), abertas.filter(function(r){ return r.pendencia_interna; }), function(r){
       return { meta: r.pendencia_interna + (r.vendedor ? ' · ' + r.vendedor : ''), tag: r.etapa || r.status || 'Rascunho' };
