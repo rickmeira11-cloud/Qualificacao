@@ -427,7 +427,8 @@
           <div><label for="f-risco-motivo">Risco (motivo em uma linha)</label><input type="text" id="f-risco-motivo" maxlength="200" placeholder="Ex: decisor sumiu após demo"></div>
           <div><label for="f-pendencia-interna">Pendência interna (depende do vendedor)</label><input type="text" id="f-pendencia-interna" maxlength="200" placeholder="Ex: montar cronograma de implantação"></div>
         </div>
-        <div class="row2">
+        <label class="entregas-t">Entregas ao lead</label>
+        <div class="row2 entregas">
           <div><label class="chk" style="display:flex; align-items:center; gap:8px; font-size:0.84rem; cursor:pointer;"><input type="checkbox" id="f-apresentacao-enviada" style="width:16px; height:16px;"> Apresentação enviada <span class="side-note" id="apresentacaoData" style="margin:0;"></span></label></div>
           <div><label class="chk" style="display:flex; align-items:center; gap:8px; font-size:0.84rem; cursor:pointer;"><input type="checkbox" id="f-proposta-enviada" style="width:16px; height:16px;"> Proposta enviada <span class="side-note" id="propostaData" style="margin:0;"></span></label></div>
         </div>
@@ -438,7 +439,7 @@
         <div class="link-list" id="linksPreview"></div>
         <div id="anexosBox" class="hidden" style="margin-top:12px">
           <label for="anexoFile">Arquivos (PDF, imagem, Office, até 10 MB)</label>
-          <input type="file" id="anexoFile" accept=".pdf,.png,.jpg,.jpeg,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.csv,.txt">
+          <input type="file" id="anexoFile" class="file-nativo" accept=".pdf,.png,.jpg,.jpeg,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.csv,.txt"><label for="anexoFile" class="copy-btn file-btn">Escolher arquivo</label>
           <div class="side-note" id="anexoMsg"></div>
           <div class="link-list" id="anexoList"></div>
         </div>
