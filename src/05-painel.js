@@ -222,7 +222,7 @@
       return { row:r, porte:porte, diasParado:diasParado, limiteDias:limiteDias };
     }).filter(function(x){ return x.diasParado >= x.limiteDias; });
     cont.innerHTML = '';
-    if (!rows.length) { cont.textContent = 'Nenhum lead frio no momento.'; return; }
+    if (!rows.length) { cont.innerHTML = '<p class="side-note">Nenhum lead frio no momento.</p>'; return; }
     rows.forEach(function(x){
       var row = x.row;
       var sugestao = (row.status === 'Em andamento' && x.diasParado >= 15) ? ' · sugestão: mover para Em nutrição' : '';

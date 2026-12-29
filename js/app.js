@@ -1634,7 +1634,7 @@
       return { row:r, porte:porte, diasParado:diasParado, limiteDias:limiteDias };
     }).filter(function(x){ return x.diasParado >= x.limiteDias; });
     cont.innerHTML = '';
-    if (!rows.length) { cont.textContent = 'Nenhum lead frio no momento.'; return; }
+    if (!rows.length) { cont.innerHTML = '<p class="side-note">Nenhum lead frio no momento.</p>'; return; }
     rows.forEach(function(x){
       var row = x.row;
       var sugestao = (row.status === 'Em andamento' && x.diasParado >= 15) ? ' · sugestão: mover para Em nutrição' : '';
@@ -4075,6 +4075,10 @@
     var ordRegras = QLD_REGRAS.filter(function(g){ return cont[g.id]; }).sort(function(a, b){ return a.sev - b.sev || cont[b.id] - cont[a.id]; });
     renderBars($('qldTop'), ordRegras.map(function(g){ return { label:QLD_SEV[g.sev] + ' · ' + g.nome, value:cont[g.id], cls: g.sev === 1 ? 'C' : (g.sev === 2 ? 'B' : '') }; }));
     $('qldTop').classList.toggle('sem-barras', ordRegras.length > 1 && ordRegras.every(function(g){ return cont[g.id] === cont[ordRegras[0].id]; }));
+    $('qldTop').querySelectorAll('.bar-label').forEach(function(l){
+      var m = /^(Crítico|Importante|Recomendado) · (.*)$/.exec(l.textContent); if (!m) return;
+      l.textContent = ''; var sv = document.createElement('small'); sv.className = 'sev'; sv.textContent = m[1]; l.appendChild(sv); l.appendChild(document.createTextNode(m[2]));
+    });
     (function(){
       var top = $('qldTop'), rows = top.querySelectorAll('.bar-row'), old = $('qldTopMais'); if (old) old.remove();
       if (rows.length <= 5) return;
@@ -4091,6 +4095,13 @@
       d.innerHTML = '<div class="qld-h"><b>' + escapeHtml(i.r.empresa || 'Sem nome') + '</b><span>' + escapeHtml(vn(i.r.vendedor) || '') + ' · ' + escapeHtml(i.r.status || 'Rascunho') + ' · completude ' + i.comp + '%</span></div>' +
         '<div class="qld-ch">' + i.falhas.map(function(g){ return '<span class="qld-c s' + g.sev + '" title="' + escapeHtml(g.acao) + '">' + escapeHtml(g.nome) + '' + '</span>'; }).join('') + '</div>' +
         '<div class="qld-ac">O que fazer: ' + escapeHtml(prim.acao) + '</div>';
+      var ch = d.querySelector('.qld-ch'), cs = ch.querySelectorAll('.qld-c');
+      if (cs.length > 4) {
+        for (var q = 4; q < cs.length; q++) cs[q].classList.add('hidden');
+        var mb = document.createElement('button'); mb.type = 'button'; mb.className = 'qld-mais'; mb.textContent = '+' + (cs.length - 4);
+        mb.addEventListener('click', function(ev){ ev.stopPropagation(); var abre = ch.classList.toggle('aberto'); cs.forEach(function(c, k){ if (k >= 4) c.classList.toggle('hidden', !abre); }); mb.textContent = abre ? 'menos' : '+' + (cs.length - 4); });
+        ch.appendChild(mb);
+      }
       box.appendChild(d);
     });
     if (itens.length > 150) { var m = document.createElement('p'); m.className = 'side-note'; m.textContent = 'Mostrando as 150 com mais pendências de ' + itens.length + '.'; box.appendChild(m); }
@@ -4465,7 +4476,7 @@
   function aplicaComMais(){
     $('comMais').classList.toggle('hidden', !comMaisAberto);
     $('comMaisBtn').setAttribute('aria-expanded', comMaisAberto ? 'true' : 'false');
-    $('comMaisBtn').textContent = comMaisAberto ? 'Ver menos ▴' : 'Ver análises detalhadas ▾';
+    $('comMaisBtn').textContent = comMaisAberto ? 'Ver menos análises ▴' : 'Ver análises detalhadas ▾';
   }
   $('comMaisBtn').addEventListener('click', function(){
     comMaisAberto = !comMaisAberto;

@@ -623,3 +623,18 @@ input[type=file]{ font-size:.85rem; color:var(--text-dim); }
 @media (min-width:901px){ #comView .grid2{ align-items:start; } }
 #qldTop.sem-barras .bar-track{ display:none; }
 #qldTop.sem-barras .bar-row{ grid-template-columns:1fr auto; }
+
+/* Comercial/Qualidade (restante) */
+@media (min-width:901px){
+  #comView .prev-grid{ align-items:start; }
+  #comView .kpi b{ font-size:1.45rem; white-space:nowrap; }
+  #comKpis .kpi{ min-height:88px; }
+  #qldView .toolbar{ padding:10px 16px; }
+}
+#qldTop .bar-label .sev{ display:inline-block; min-width:78px; font-size:.7rem; text-transform:uppercase; letter-spacing:.04em; color:var(--text-dim); font-weight:700; }
+.qld-mais{ border:0; background:var(--surface-2); color:var(--text-dim); border-radius:999px; padding:2px 10px; font-size:.75rem; font-weight:700; cursor:pointer; }
+.qld-det > summary{ cursor:pointer; font-size:.9rem; color:var(--text-dim); margin-top:6px; }
+.qld-ch{ align-items:center; }
+#comPrevisao input[type=number], #comView .prev-grid input[type=number]{ border:1px solid var(--border); background:var(--surface); }
+#comView .prev-grid th{ white-space:nowrap; }
+#qldTop .bar-label .sev{ min-width:104px; margin-right:6px; }

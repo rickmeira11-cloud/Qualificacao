@@ -70,7 +70,7 @@
   function aplicaComMais(){
     $('comMais').classList.toggle('hidden', !comMaisAberto);
     $('comMaisBtn').setAttribute('aria-expanded', comMaisAberto ? 'true' : 'false');
-    $('comMaisBtn').textContent = comMaisAberto ? 'Ver menos ▴' : 'Ver análises detalhadas ▾';
+    $('comMaisBtn').textContent = comMaisAberto ? 'Ver menos análises ▴' : 'Ver análises detalhadas ▾';
   }
   $('comMaisBtn').addEventListener('click', function(){
     comMaisAberto = !comMaisAberto;
