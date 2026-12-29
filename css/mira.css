@@ -653,3 +653,12 @@ input[type=file]{ font-size:.85rem; color:var(--text-dim); }
   #historyList .hist-del{ opacity:0; transition:opacity .15s; }
   #historyList .hist-item:hover .hist-del, #historyList .hist-del:focus-visible{ opacity:1; }
 }
+
+/* Revisão geral (médio): Hoje sem vazio no topo; Remover junto da linha em Equipe */
+#hojeView .side-note#hojeStatus:empty{ display:none; }
+@media (min-width:901px){
+  #eqTabela td:nth-child(2){ width:210px; }
+  #eqTabela td:nth-child(3){ width:80px; }
+  #eqTabela td:last-child{ text-align:left; }
+  #eqTabela th:last-child{ text-align:left; }
+}

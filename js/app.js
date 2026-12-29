@@ -150,7 +150,7 @@
   var STEP_DE = { cad:1, qual:2, acom:3 };
   function isFichaView(){ return !!STEP_DE[currentView]; }
   var currentView = null;
-  var TITULOS = { hoje:['Dashboard','Hoje'], dash:['Dashboard','Visão Geral'], cad:['Leads','Cadastro de Leads'], qual:['Leads','Qualificação'], acom:['Leads','Acompanhamento Comercial'], hist:['Leads','Lista de Leads'], com:['Dashboard','Comercial'], qld:['Dashboard','Qualidade dos dados'], adm:['Plataforma','Administração'], eq:['Empresa','Equipe'] };
+  var TITULOS = { hoje:['Painel','Hoje'], dash:['Painel','Visão Geral'], cad:['Leads','Cadastro de Leads'], qual:['Leads','Qualificação'], acom:['Leads','Acompanhamento Comercial'], hist:['Leads','Lista de Leads'], com:['Painel','Comercial'], qld:['Painel','Qualidade dos dados'], adm:['Plataforma','Administração'], eq:['Empresa','Equipe'] };
   function showView(which){
     currentView = which;
     $('viewEyebrow').textContent = TITULOS[which][0];
