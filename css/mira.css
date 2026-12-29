@@ -521,3 +521,12 @@ input[type=file]{ font-size:.85rem; color:var(--text-dim); }
 .aud-head{ font-weight:700; font-size:.88rem; }
 .aud-linha{ margin-top:2px; overflow-wrap:anywhere; }
 .aud-linha b{ color:var(--text); font-weight:600; }
+
+/* Painel (médio): cartões lado a lado com mesma altura; rótulos curtos no celular */
+@media (min-width:901px){ #dashView .grid2{ align-items:stretch; } #dashView .grid2 > .card{ margin-bottom:0; } }
+@media (max-width:700px){
+  #dashAdocao td[data-l]::before,#dashDisc td[data-l]::before{ font-size:.66rem; letter-spacing:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  #dashAdocao tr,#dashDisc tr{ grid-template-columns:repeat(3,minmax(0,1fr)); }
+  #dashAdocao td:last-child{ grid-column:auto; }
+}
+@media (max-width:700px){ #dashAdocao td[data-l]::before,#dashDisc td[data-l]::before{ white-space:normal; overflow:visible; text-overflow:clip; line-height:1.15; min-height:2.3em; } }
