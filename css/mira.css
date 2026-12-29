@@ -560,3 +560,9 @@ input[type=file]{ font-size:.85rem; color:var(--text-dim); }
   #resultBox > div:first-child{ display:none; }
   .cb-quick::after{ content:"›"; position:sticky; right:0; flex:0 0 auto; align-self:center; padding:0 6px; font-size:1.3rem; font-weight:700; color:var(--text-dim); }
 }
+
+/* Ficha desktop (alto): atalhos de data em linha própria, botão de arquivo, resultado sem repetição */
+.cad-btns{ grid-column:1 / -1; }
+#fichaView .file-btn{ text-transform:none; letter-spacing:0; font-size:.85rem; font-weight:500; }
+@media (min-width:901px){ #resultBox > div:first-child{ display:none; } }
+@media (min-width:901px){ #fichaView .cad-btns{ flex-wrap:nowrap; gap:6px; } #fichaView .cad-btns .copy-btn{ padding:5px 9px; font-size:.78rem; white-space:nowrap; } }
