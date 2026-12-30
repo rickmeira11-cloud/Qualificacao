@@ -13,7 +13,7 @@ declare l public.leads; r jsonb;
 begin
   select * into l from public.leads where id = p_id;
   if not found then raise exception 'lead não encontrado'; end if;
-  if not (public.is_gestor_em(l.empresa_id) or (l.created_by = auth.uid() and public.is_membro_em(l.empresa_id))) then
+  if not (public.is_gestor_em(l.empresa_id) or (l.created_by = auth.uid() and l.empresa_id in (select public.minhas_empresas()))) then
     raise exception 'sem permissão';
   end if;
   r := jsonb_build_object(
@@ -42,4 +42,3 @@ begin
 end $$;
 revoke all on function public.apagar_lead_definitivo(uuid) from public, anon;
 grant execute on function public.apagar_lead_definitivo(uuid) to authenticated;
--- Requer migration_rls_endurece.sql (função is_membro_em).
