@@ -36,7 +36,7 @@ begin
   select * into l from public.leads where id = p_id;
   if not found then raise exception 'lead não encontrado'; end if;
   if not public.is_gestor_em(l.empresa_id) then raise exception 'sem permissão'; end if;
-  delete from storage.objects where bucket_id = 'anexos' and name in (select path from public.lead_arquivos where lead_id = p_id);
+  -- Os arquivos do Storage são removidos pelo app (API do Storage) antes desta chamada: o Supabase bloqueia DELETE direto em storage.objects.
   delete from public.leads where id = p_id; -- contatos, etapas, arquivos e alterações saem por cascade
   insert into public.log_atividade(empresa_id, tela, acao) values (l.empresa_id, 'lgpd', 'Lead apagado definitivamente (LGPD)');
 end $$;

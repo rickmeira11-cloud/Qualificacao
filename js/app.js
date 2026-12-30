@@ -962,6 +962,12 @@
   async function apagarDeVez(row){
     if (!window.confirm('Apagar DEFINITIVAMENTE o lead de "' + (row.empresa || 'sem nome') + '", com contatos, histórico e anexos? Não dá para desfazer.')) return;
     if (!window.confirm('Confirma? Exporte os dados antes se precisar guardar uma cópia.')) return;
+    var ar = await sb.from('lead_arquivos').select('path').eq('lead_id', row.id);
+    var paths = (ar.data || []).map(function(x){ return x.path; }).filter(Boolean);
+    if (paths.length) {
+      var rm = await sb.storage.from('anexos').remove(paths);
+      if (rm.error) { console.error(rm.error); window.alert('Não foi possível apagar os anexos do lead. Nada foi apagado.'); return; }
+    }
     var res = await sb.rpc('apagar_lead_definitivo', { p_id: row.id });
     if (res.error) { console.error(res.error); window.alert('Não foi possível apagar o lead.' + (res.error.code ? ' (código ' + res.error.code + ')' : '')); return; }
     loadHistory(false);
