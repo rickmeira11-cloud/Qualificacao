@@ -422,6 +422,12 @@
           <div><label for="f-fluxo">Tipo de lead</label><select id="f-fluxo"><option value="">—</option><option>Inbound</option><option>Outbound</option></select></div>
           <div><label for="f-gatilho">Gatilho de compra (motivo para conversar agora)</label><select id="f-gatilho"><option value="">—</option><option>Expansão / crescimento</option><option>Troca de ERP</option><option>Sucessão</option><option>Dificuldade operacional</option><option>Fim de contrato ou licença</option><option>Nenhum por enquanto</option></select></div>
         </div>
+        <h4 class="sub-t">Consentimento (LGPD)</h4>
+        <div class="row2">
+          <div><label for="f-consent">O lead autorizou o contato e o uso dos dados?</label><select id="f-consent"><option value="">Não informado</option><option value="concedido">Sim, autorizou</option><option value="negado">Não autorizou</option></select></div>
+          <div><label for="f-consent-origem">Como foi autorizado</label><select id="f-consent-origem"><option value="">—</option><option>Verbal (ligação)</option><option>Formulário / site</option><option>E-mail</option><option>WhatsApp</option><option>Presencial</option></select></div>
+        </div>
+        <div class="row2"><div><label for="f-consent-em">Data da autorização</label><input type="date" id="f-consent-em"></div></div>
         <h4 class="sub-t">Risco e pendências</h4>
         <div class="row2">
           <div><label for="f-tentativas">Nº de tentativas de contato</label><input type="number" min="0" id="f-tentativas" placeholder="Ex: 2"></div>

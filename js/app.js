@@ -6,7 +6,7 @@
   var sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
   var ids = ['f-empresa','f-contato','f-contato-email','f-contato-telefone','f-canal','f-cargo','f-cidade','f-uf','f-perfil-contato','f-segmento','f-erp','f-produto','f-timeline','f-concorrencia',
-    'f-faturamento','f-num-usuarios','f-sazonalidade','f-stack','f-obs','f-obs-sucessao','f-status','f-proxima-contato','f-tentativas','f-motivo-perda','f-etapa','f-proximo-passo','f-risco-motivo','f-pendencia-interna','f-valor','f-concorrente','f-cnpj','f-links','f-tags','f-cep','f-endereco','f-proxima-tipo','f-proxima-hora','f-fluxo','f-gatilho'];
+    'f-faturamento','f-num-usuarios','f-sazonalidade','f-stack','f-obs','f-obs-sucessao','f-status','f-proxima-contato','f-tentativas','f-motivo-perda','f-etapa','f-proximo-passo','f-risco-motivo','f-pendencia-interna','f-valor','f-concorrente','f-cnpj','f-links','f-tags','f-cep','f-endereco','f-proxima-tipo','f-proxima-hora','f-fluxo','f-gatilho','f-consent','f-consent-em','f-consent-origem'];
   var crits = ['perfil','complexidade','dor','momento','decisor','investimento','maturidade','porte'];
   var CUT_A = 33, CUT_B = 23;
   var PRECO = { implantacao:'R$200 mil', mensal:'R$6 mil', acessos:10 };
@@ -286,7 +286,7 @@
   var AUDIT_IGNORE = { updated_at:1, updated_by:1 };
   var AUDIT_LABELS = { empresa:'Empresa', contato:'Contato', contato_email:'E-mail', contato_telefone:'Telefone', canal:'Canal', cargo:'Cargo', cidade:'Cidade', uf:'UF', segmento:'Segmento', erp:'ERP atual',
     produto:'Produto', timeline:'Prazo', concorrencia:'Avaliando outra solução', faturamento_faixa:'Faturamento', num_usuarios:'Nº de usuários', sazonalidade:'Sazonalidade', stack_atual:'Sistemas complementares',
-    obs:'Observações', obs_sucessao:'Risco de sucessão', status:'Status', proxima_contato:'Próximo contato', proxima_tipo:'Tipo do próximo contato', proxima_hora:'Horário', fluxo:'Inbound/Outbound', gatilho:'Gatilho de compra', tentativas:'Tentativas', motivo_perda:'Motivo da perda', etapa:'Etapa',
+    obs:'Observações', obs_sucessao:'Risco de sucessão', status:'Status', consentimento:'Consentimento (LGPD)', consentimento_em:'Data do consentimento', consentimento_origem:'Origem do consentimento', proxima_contato:'Próximo contato', proxima_tipo:'Tipo do próximo contato', proxima_hora:'Horário', fluxo:'Inbound/Outbound', gatilho:'Gatilho de compra', tentativas:'Tentativas', motivo_perda:'Motivo da perda', etapa:'Etapa',
     proximo_passo:'Próximo passo', risco_motivo:'Risco', pendencia_interna:'Pendência interna', valor_oportunidade:'Valor da oportunidade', concorrente:'Concorrente', cnpj:'CNPJ', links:'Links', tags:'Tags',
     total:'Pontuação', classificacao:'Classificação', classificacao_label:'Classificação (texto)', deleted_at:'Exclusão', vendedor:'Vendedor', perfil_contato:'Perfil do contato',
     flag_financeiro:'Corte financeiro', flag_aderencia:'Corte de aderência', apresentacao_enviada_em:'Apresentação enviada', proposta_enviada_em:'Proposta enviada' };
@@ -590,7 +590,7 @@
     'f-faturamento':'faturamento_faixa', 'f-num-usuarios':'num_usuarios', 'f-sazonalidade':'sazonalidade',
     'f-stack':'stack_atual', 'f-obs':'obs', 'f-obs-sucessao':'obs_sucessao', 'f-status':'status',
     'f-proxima-contato':'proxima_contato', 'f-tentativas':'tentativas', 'f-motivo-perda':'motivo_perda',
-    'f-etapa':'etapa', 'f-proximo-passo':'proximo_passo', 'f-risco-motivo':'risco_motivo', 'f-pendencia-interna':'pendencia_interna', 'f-valor':'valor_oportunidade', 'f-concorrente':'concorrente', 'f-cnpj':'cnpj', 'f-links':'links', 'f-tags':'tags', 'f-cep':'cep', 'f-endereco':'endereco', 'f-proxima-tipo':'proxima_tipo', 'f-proxima-hora':'proxima_hora', 'f-fluxo':'fluxo', 'f-gatilho':'gatilho'
+    'f-etapa':'etapa', 'f-proximo-passo':'proximo_passo', 'f-risco-motivo':'risco_motivo', 'f-pendencia-interna':'pendencia_interna', 'f-valor':'valor_oportunidade', 'f-concorrente':'concorrente', 'f-cnpj':'cnpj', 'f-links':'links', 'f-tags':'tags', 'f-cep':'cep', 'f-endereco':'endereco', 'f-proxima-tipo':'proxima_tipo', 'f-proxima-hora':'proxima_hora', 'f-fluxo':'fluxo', 'f-gatilho':'gatilho', 'f-consent':'consentimento', 'f-consent-em':'consentimento_em', 'f-consent-origem':'consentimento_origem'
   };
 
   // Porte estimado: por faturamento anual (faixa) e, na falta, pelo nº de usuários previstos.
@@ -2744,7 +2744,7 @@
       if (cepNum || currentEditId) record.cep = cepNum || null;
       var endTxt = (d['f-endereco'] || '').trim();
       if (endTxt || currentEditId) record.endereco = endTxt || null;
-      [['f-proxima-tipo','proxima_tipo'],['f-proxima-hora','proxima_hora'],['f-fluxo','fluxo'],['f-gatilho','gatilho']].forEach(function(p){
+      [['f-proxima-tipo','proxima_tipo'],['f-proxima-hora','proxima_hora'],['f-fluxo','fluxo'],['f-gatilho','gatilho'],['f-consent','consentimento'],['f-consent-em','consentimento_em'],['f-consent-origem','consentimento_origem']].forEach(function(p){
         var val = d[p[0]] || null;
         if (val || (currentRow && currentRow[p[1]])) record[p[1]] = val;
       });
