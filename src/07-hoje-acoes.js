@@ -134,6 +134,12 @@
     reloadOps();
   });
 
+  var RASCUNHO_PARADO_DIAS = 14;
+  function rascunhoParado(r){
+    if ((r.status || 'Rascunho') !== 'Rascunho') return false;
+    var ref = r.updated_at || r.created_at; if (!ref) return false;
+    return (Date.now() - new Date(ref).getTime()) / 86400000 >= RASCUNHO_PARADO_DIAS;
+  }
   async function loadHoje(){
     var st = $('hojeStatus'); st.textContent = 'Carregando...';
     var res = await sb.from('leads').select('*').is('deleted_at', null).not('status', 'in', '(Ganha,Perdida,Descartada)').order('proxima_contato', { ascending:true }).limit(5000);
@@ -153,6 +159,7 @@
      [semAgenda.length, 'Sem próximo contato', function(r){ return !r.proxima_contato; }],
      [pend.length, 'Pendências internas', function(r){ return !!r.pendencia_interna; }],
      [agendaCont(abertas, hoje, 'Visita'), 'Visitas pendentes', function(r){ return r.proxima_tipo === 'Visita' && r.proxima_contato && r.proxima_contato <= agendaLimite(hoje); }],
+     [abertas.filter(rascunhoParado).length, 'Rascunhos parados', rascunhoParado],
      [abertas.filter(aQualificar).length, 'A qualificar', aQualificar]].forEach(function(k){
       var d = document.createElement('div'); d.className = 'kpi';
       d.innerHTML = '<b>' + escapeHtml(String(k[0])) + '</b><span>' + escapeHtml(k[1]) + '</span>'; tornaClicavel(d, k[1], k[2], abertas); kEl.appendChild(d);
