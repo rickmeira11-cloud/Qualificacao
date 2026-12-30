@@ -18,3 +18,11 @@ select l.empresa, coalesce(nullif(l.vendedor, ''), '(sem vendedor)') as vendedor
 from public.leads l
 where l.deleted_at is null and l.status = 'Rascunho' and l.updated_at < now() - interval '14 days'
 order by dias_parado desc;
+
+-- D) Retomar após as férias: rascunhos parados com contato, telefone e e-mail (do mais antigo ao mais recente).
+select l.empresa, l.contato, l.cargo, l.contato_telefone as telefone, l.contato_email as email,
+       l.proxima_contato, l.proximo_passo, l.updated_at::date as ultima_atualizacao
+from public.leads l
+where l.deleted_at is null and l.status = 'Rascunho' and l.updated_at < now() - interval '14 days'
+  and coalesce(l.vendedor, '') = 'Ricardo'
+order by l.updated_at;
