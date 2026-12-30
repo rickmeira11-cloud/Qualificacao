@@ -141,6 +141,25 @@
     loadAgenda();
   }
 
+  async function apagarDeVez(row){
+    if (!window.confirm('Apagar DEFINITIVAMENTE o lead de "' + (row.empresa || 'sem nome') + '", com contatos, histórico e anexos? Não dá para desfazer.')) return;
+    if (!window.confirm('Confirma? Exporte os dados antes se precisar guardar uma cópia.')) return;
+    var res = await sb.rpc('apagar_lead_definitivo', { p_id: row.id });
+    if (res.error) { console.error(res.error); window.alert('Não foi possível apagar o lead.' + (res.error.code ? ' (código ' + res.error.code + ')' : '')); return; }
+    loadHistory(false);
+  }
+
+  async function exportarDadosLead(){
+    if (!currentEditId) return;
+    if (!window.confirm('Baixar todos os dados deste lead em um arquivo JSON?')) return;
+    var res = await sb.rpc('exportar_dados_lead', { p_id: currentEditId });
+    if (res.error) { console.error(res.error); window.alert('Não foi possível exportar os dados.' + (res.error.code ? ' (código ' + res.error.code + ')' : '')); return; }
+    var blob = new Blob([JSON.stringify(res.data, null, 2)], { type:'application/json' });
+    var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'lead-' + currentEditId + '-dados.json';
+    document.body.appendChild(a); a.click(); a.remove(); setTimeout(function(){ URL.revokeObjectURL(a.href); }, 1000);
+  }
+  $('lgpdBtn').addEventListener('click', exportarDadosLead);
+
   async function restoreLead(row){
     if (!window.confirm('Restaurar o lead de "' + (row.empresa || 'sem nome') + '"?')) return;
     var res = await sb.rpc('restore_lead', { p_id: row.id });
@@ -384,6 +403,7 @@
           '<span class="hist-pill ' + cls + '">' + escapeHtml(row.classificacao_label || row.classificacao || '') + '</span>' +
           '<span class="hist-pill" style="background:var(--surface-2); color:var(--text-dim);">' + escapeHtml(row.status || 'Rascunho') + '</span>' +
           (isGestor ? '<button class="hist-del" type="button">' + (row.deleted_at ? 'Restaurar' : 'Excluir') + '</button>' : '') +
+          (isGestor && row.deleted_at ? '<button class="hist-del hist-purge" type="button">Apagar de vez</button>' : '') +
         '</div>';
       var excluida = !!row.deleted_at;
       if (excluida) item.style.opacity = '0.7';
@@ -393,6 +413,8 @@
       });
       var del = item.querySelector('.hist-del');
       if (del) del.addEventListener('click', function(e){ e.stopPropagation(); if (excluida) restoreLead(row); else deleteLead(row); });
+      var purge = item.querySelector('.hist-purge');
+      if (purge) purge.addEventListener('click', function(e){ e.stopPropagation(); apagarDeVez(row); });
       addSelecao(item, row);
       container.appendChild(item);
     });
