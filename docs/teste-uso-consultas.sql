@@ -45,13 +45,16 @@ join auth.users u on u.id = c.created_by, periodo p
 where c.created_at::date between p.ini and p.fim
 group by 1, 2 order by 2, 1;
 
--- 3) Leads em aberto com próximo contato vencido, por vendedor (disciplina de follow-up).
-select coalesce(l.vendedor, '(sem vendedor)') as vendedor,
-       count(*) filter (where l.proxima_contato < current_date) as vencidos,
-       count(*) as em_aberto
+-- 3) Follow-up por vendedor: rascunhos separados dos leads em trabalho (status reais: Rascunho, Em andamento,
+--    Aguardando retorno cliente, Em nutrição, Perdida).
+select coalesce(nullif(l.vendedor, ''), '(sem vendedor)') as vendedor,
+       count(*) filter (where l.status <> 'Rascunho')                                   as em_trabalho,
+       count(*) filter (where l.status <> 'Rascunho' and l.proxima_contato < current_date) as vencidos_em_trabalho,
+       count(*) filter (where l.status = 'Rascunho')                                    as rascunhos,
+       count(*) filter (where l.status = 'Rascunho' and l.proxima_contato < current_date)  as rascunhos_vencidos
 from public.leads l
-where l.deleted_at is null and coalesce(l.status, '') not in ('Ganha', 'Perdida', 'Descartado')
-group by 1 order by vencidos desc;
+where l.deleted_at is null and l.status <> 'Perdida'
+group by 1 order by vencidos_em_trabalho desc;
 
 -- 4) Campos mais deixados em branco (onde a ficha trava). Só leads criados no período.
 with periodo as (select date '2026-01-05' as ini, date '2026-01-19' as fim),
