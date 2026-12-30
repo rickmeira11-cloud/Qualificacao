@@ -291,6 +291,9 @@ components:
         proxima_hora: { type: string, pattern: "^([01][0-9]|2[0-3]):[0-5][0-9]$" }
         proximo_passo: { type: string }
         gatilho: { type: string, enum: [Expansão / crescimento, Troca de ERP, Sucessão, Dificuldade operacional, Fim de contrato ou licença, Nenhum por enquanto] }
+        consentimento: { type: string, enum: [concedido, negado], description: "Consentimento LGPD do lead." }
+        consentimento_em: { type: string, format: date }
+        consentimento_origem: { type: string, description: "Como foi autorizado (verbal, formulário, e-mail...)." }
         flag_financeiro: { type: boolean }
         flag_aderencia: { type: boolean }
         criterios: { $ref: "#/components/schemas/Criterios" }

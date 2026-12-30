@@ -37,12 +37,12 @@ const CAMPOS: Record<string, { t: Tipo; enum?: string[]; max?: number }> = {
   obs: { t: 'texto', max: 4000 }, tags: { t: 'texto', max: 500 }, valor_oportunidade: { t: 'numero' },
   status: { t: 'texto', enum: STATUS }, etapa: { t: 'texto', enum: ETAPAS }, motivo_perda: { t: 'texto', max: 120 },
   proxima_contato: { t: 'data' }, proxima_tipo: { t: 'texto', enum: TIPOS_CONTATO }, proxima_hora: { t: 'hora' }, proximo_passo: { t: 'texto', max: 200 },
-  gatilho: { t: 'texto', enum: GATILHOS }, flag_financeiro: { t: 'bool' }, flag_aderencia: { t: 'bool' }, ids_externos: { t: 'json' },
+  gatilho: { t: 'texto', enum: GATILHOS }, consentimento: { t: 'texto', enum: ['concedido', 'negado'] }, consentimento_em: { t: 'data' }, consentimento_origem: { t: 'texto', max: 80 }, flag_financeiro: { t: 'bool' }, flag_aderencia: { t: 'bool' }, ids_externos: { t: 'json' },
 };
 const SO_CRIACAO = ['vendedor_email'];
 const SAIDA = ['id', 'empresa', 'contato', 'contato_email', 'contato_telefone', 'cargo', 'cidade', 'uf', 'cnpj', 'canal', 'fluxo', 'segmento', 'erp', 'concorrente',
   'produto', 'timeline', 'faturamento_faixa', 'num_usuarios', 'obs', 'tags', 'valor_oportunidade', 'status', 'etapa', 'motivo_perda', 'proxima_contato',
-  'proxima_tipo', 'proxima_hora', 'proximo_passo', 'gatilho', 'vendedor', 'total', 'classificacao', 'classificacao_label', 'flag_financeiro', 'flag_aderencia',
+  'proxima_tipo', 'proxima_hora', 'proximo_passo', 'gatilho', 'consentimento', 'consentimento_em', 'consentimento_origem', 'vendedor', 'total', 'classificacao', 'classificacao_label', 'flag_financeiro', 'flag_aderencia',
   'dores', 'ids_externos', 'created_at', 'updated_at'];
 export const COLUNAS_CRITERIOS = Object.keys(CRITERIOS).map((c) => 'crit_' + c);
 

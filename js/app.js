@@ -1062,7 +1062,7 @@
     row.push(cur); if (row.some(function(x){ return x.trim(); })) rows.push(row);
     return rows;
   }
-  var IMPORT_COLS = { empresa:'empresa', contato:'contato', email:'contato_email', 'e-mail':'contato_email', telefone:'contato_telefone', cnpj:'cnpj', cidade:'cidade', uf:'uf', canal:'canal', segmento:'segmento', erp:'erp', cargo:'cargo', valor:'valor_oportunidade', tags:'tags', tag:'tags', campanha:'tags' };
+  var IMPORT_COLS = { empresa:'empresa', contato:'contato', email:'contato_email', 'e-mail':'contato_email', telefone:'contato_telefone', cnpj:'cnpj', cidade:'cidade', uf:'uf', canal:'canal', segmento:'segmento', erp:'erp', cargo:'cargo', valor:'valor_oportunidade', tags:'tags', tag:'tags', campanha:'tags', consentimento:'consentimento', lgpd:'consentimento', 'data do consentimento':'consentimento_em', 'origem do consentimento':'consentimento_origem' };
   var importPend = [];
   function semAcento(s){ return String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim(); }
   $('hfImportBtn').addEventListener('click', function(){ $('hfImportFile').value = ''; $('hfImportFile').click(); });
@@ -1087,6 +1087,8 @@
       if (rec.segmento) rec.segmento = normSegmento(rec.segmento) || 'Outro';
       if (rec.uf) rec.uf = rec.uf.toUpperCase().slice(0, 2);
       if (rec.tags) rec.tags = normTags(rec.tags);
+      if (rec.consentimento) { var cs = semAcento(rec.consentimento); rec.consentimento = /^(sim|s|concedido|autorizou|autorizado|true|1)$/.test(cs) ? 'concedido' : (/^(nao|n|negado|false|0)$/.test(cs) ? 'negado' : null); if (!rec.consentimento) delete rec.consentimento; }
+      if (rec.consentimento_em) { var dm = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(rec.consentimento_em); if (dm) rec.consentimento_em = dm[3] + '-' + dm[2] + '-' + dm[1]; if (!/^\d{4}-\d{2}-\d{2}$/.test(rec.consentimento_em)) delete rec.consentimento_em; }
       if (rec.valor_oportunidade) { var v = Number(String(rec.valor_oportunidade).replace(/[^\d,.-]/g, '').replace(/\.(?=\d{3}\b)/g, '').replace(',', '.')); if (isFinite(v) && v >= 0) rec.valor_oportunidade = v; else delete rec.valor_oportunidade; }
       var nk = semAcento(rec.empresa);
       if ((rec.cnpj && cnpjs[rec.cnpj]) || nomes[nk] || vistos[nk]) { dup++; return; }
