@@ -37,8 +37,21 @@ begin
   if not found then raise exception 'lead não encontrado'; end if;
   if not public.is_gestor_em(l.empresa_id) then raise exception 'sem permissão'; end if;
   -- Os arquivos do Storage são removidos pelo app (API do Storage) antes desta chamada: o Supabase bloqueia DELETE direto em storage.objects.
+  perform set_config('mira.apagando_lead', 'on', true); -- leads_audit não registra esta exclusão (nem guarda cópia do lead)
   delete from public.leads where id = p_id; -- contatos, etapas, arquivos e alterações saem por cascade
   insert into public.log_atividade(empresa_id, tela, acao) values (l.empresa_id, 'lgpd', 'Lead apagado definitivamente (LGPD)');
 end $$;
 revoke all on function public.apagar_lead_definitivo(uuid) from public, anon;
 grant execute on function public.apagar_lead_definitivo(uuid) to authenticated;
+
+-- Histórico de alterações: ignora a exclusão definitiva (LGPD). Resto igual ao original.
+create or replace function public.leads_audit() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  if tg_op = 'DELETE' and coalesce(current_setting('mira.apagando_lead', true), '') = 'on' then return null; end if;
+  insert into public.lead_audit(lead_id, changed_by, changed_by_email, action, old_data, new_data)
+  values (coalesce(new.id, old.id), auth.uid(), auth.jwt()->>'email', tg_op,
+          case when tg_op in ('UPDATE','DELETE') then to_jsonb(old) end,
+          case when tg_op in ('INSERT','UPDATE') then to_jsonb(new) end);
+  return null;
+end $$;
