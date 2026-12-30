@@ -10,7 +10,7 @@ import { createClient } from 'npm:@supabase/supabase-js@2.45.4';
 const SUPABASE_URL = Deno.env.get('SUPABASE_URL')!;
 const SERVICE_ROLE_KEY = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
 const CRON_SECRET = Deno.env.get('CRON_SECRET');
-const TABELAS = ['leads', 'lead_contatos', 'lead_etapa_hist', 'lead_audit', 'lead_arquivos', 'metas', 'config_comercial'];
+const TABELAS = ['empresas', 'empresa_membros', 'lista_opcoes', 'leads', 'lead_contatos', 'lead_etapa_hist', 'lead_audit', 'lead_arquivos', 'metas', 'config_comercial'];
 const RETENCAO_DIAS = 30;
 
 Deno.serve(async (req) => {

@@ -3,11 +3,17 @@
 //   node scripts/restaurar-backup.mjs 2026-12-29.json                 -> só mostra o que seria restaurado
 //   SUPABASE_URL=https://<ref>.supabase.co SUPABASE_SERVICE_ROLE_KEY=... node scripts/restaurar-backup.mjs 2026-12-29.json --aplicar
 // Restaura por UPSERT (id): recria o que foi apagado e volta o que foi alterado; não apaga nada que exista hoje.
-// Cobre só as tabelas do backup: leads, lead_contatos, lead_etapa_hist, lead_audit, lead_arquivos, metas, config_comercial.
+// Cobre as tabelas do backup: empresas, empresa_membros, lista_opcoes, leads, contatos, etapas, alterações, arquivos, metas e config. comercial.
+// Backups antigos (só 7 tabelas) também funcionam: as tabelas ausentes são ignoradas.
 // Arquivos anexos (Storage) não fazem parte do backup.
 import { readFileSync } from 'node:fs';
 
-export const ORDEM = ['leads', 'lead_contatos', 'lead_etapa_hist', 'lead_audit', 'lead_arquivos', 'metas', 'config_comercial'];
+// Ordem de dependência (empresas antes de tudo) e a chave usada no upsert de cada tabela.
+export const CHAVES = {
+  empresas: 'id', empresa_membros: 'empresa_id,user_id', lista_opcoes: 'id', leads: 'id', lead_contatos: 'id',
+  lead_etapa_hist: 'id', lead_audit: 'id', lead_arquivos: 'id', metas: 'empresa_id,vendedor,mes', config_comercial: 'empresa_id,key',
+};
+export const ORDEM = Object.keys(CHAVES);
 
 export function planejar(backup) {
   if (!backup || typeof backup !== 'object' || !backup.dados) throw new Error('Arquivo inválido: falta "dados".');
@@ -29,7 +35,7 @@ async function main() {
   for (const p of plano) {
     const linhas = backup.dados[p.tabela];
     for (let i = 0; i < linhas.length; i += 500) {
-      const r = await sb.from(p.tabela).upsert(linhas.slice(i, i + 500), { onConflict: 'id' });
+      const r = await sb.from(p.tabela).upsert(linhas.slice(i, i + 500), { onConflict: CHAVES[p.tabela] });
       if (r.error) { console.error('Falhou em', p.tabela, '-', r.error.message); process.exit(1); }
     }
     console.log('Restaurado:', p.tabela, linhas.length);
