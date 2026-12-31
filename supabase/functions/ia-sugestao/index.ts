@@ -1,81 +1,59 @@
 // Edge Function: sugere a próxima ação comercial de um lead usando IA.
-// Provedores (a chave fica como secret — nunca no navegador). Usa o primeiro configurado, nesta ordem,
-// ou o definido em IA_PROVEDOR (gemini | groq | anthropic):
-//   GEMINI_API_KEY    -> Google Gemini (tem plano gratuito com limite de uso)   modelo padrão: gemini-2.0-flash
-//   GROQ_API_KEY      -> Groq (tem plano gratuito com limite de uso)             modelo padrão: llama-3.3-70b-versatile
-//   ANTHROPIC_API_KEY -> Anthropic (pago)                                        modelo padrão: claude-haiku-5-5
-// Opcional: IA_MODELO para trocar o modelo do provedor escolhido.
+// Provedores (a chave fica como secret — nunca no navegador).
+//
+// Fallback automático da plataforma (quando a empresa não escolheu um provedor fixo em
+// Equipe > Integrações, e IA_PROVEDOR não foi definido): tenta, nesta ordem, o primeiro
+// provedor com chave configurada e, se ele falhar (erro temporário, limite de requisições
+// ou indisponibilidade) mesmo após as tentativas com espera crescente, cai para o próximo:
+//   1) ANTHROPIC_API_KEY -> Anthropic (pago)        modelo padrão: claude-haiku-5-5
+//   2) OPENAI_API_KEY    -> OpenAI (pago)            modelo padrão: gpt-4.1
+//      (OpenAI não tinha integração nesta função antes; gpt-4.1 é o modelo de chat
+//      "flagship" de uso geral da OpenAI no momento em que isto foi escrito — troque
+//      IA_MODELO/MODELOS.openai abaixo se preferir outro.)
+//   3) GEMINI_API_KEY    -> Google Gemini (tem plano gratuito com limite de uso)  modelo padrão: gemini-2.0-flash
+//   4) GROQ_API_KEY       -> Groq (último recurso)    modelo: escolhido dinamicamente (ver modeloGroq)
+//      (Groq só entra aqui se 1-3 falharem todas; por padrão de qualidade de texto ele
+//      continua fora da frente da cascata. Para usá-lo como provedor PRINCIPAL de uma
+//      empresa específica, continue usando IA_PROVEDOR=groq ou a escolha em Equipe > Integrações,
+//      que ignora esta ordem e chama só o Groq.)
+//
+// IA_FALLBACK_EXTERNO=true: sem isso (padrão), a cascata automática NÃO passa de anthropic
+// pros demais — se ele falhar, a chamada falha, sem mandar os dados do lead pra mais
+// provedores. Com IA_FALLBACK_EXTERNO=true, a cascata completa (1-4 acima) entra em ação.
+// Não afeta o provedor fixo da empresa nem IA_PROVEDOR (são escolha explícita).
+//
+// IA_PROVEDOR (anthropic | openai | gemini | groq): força um único provedor (sem cascata),
+// só com novas tentativas em caso de erro temporário. IA_MODELO: troca o modelo desse provedor forçado.
 // Por empresa: o gestor pode escolher provedor/modelo (e chave própria) em Equipe > Integrações (tabela empresa_ia).
-// 'padrao' usa a configuração da plataforma acima. Requer a migration migration_empresa_ia.sql.
+// 'padrao' usa a cascata da plataforma acima. Requer a migration migration_empresa_ia.sql
+// (+ migration_empresa_ia_openai.sql para liberar 'openai' como opção).
+//
+// Confiabilidade: cada chamada tem timeout (20s), até 3 tentativas com espera exponencial +
+// jitter em erro temporário (5xx, timeout, falha de rede) e respeita o cabeçalho Retry-After
+// quando o provedor retorna 429 (limite de requisições). Erros de configuração/chave (4xx que
+// não seja 429) não são repetidos — nesses casos a cascata já pula direto para o próximo provedor.
 //
 // Deploy: Dashboard > Edge Functions > Create a new function > "ia-sugestao" > colar este código > Deploy
-// (Verify JWT LIGADO). Depois, em Edge Functions > Secrets, adicionar a chave do provedor escolhido.
+// (Verify JWT LIGADO). Depois, em Edge Functions > Secrets, adicionar a(s) chave(s) do(s) provedor(es) escolhido(s).
 //
 // Privacidade: só vão para a IA dados comerciais do lead (segmento, etapa, pontuação, dores, observações,
 // últimos contatos). NÃO vão CNPJ, e-mail, telefone nem nome do contato.
+// Isso vale pra qualquer provedor da cascata — por isso IA_FALLBACK_EXTERNO continua opt-in:
+// controla quantos provedores recebem esses dados, não o que é enviado a cada um.
 //
 // Chamado pelo app via: sb.functions.invoke('ia-sugestao', { body: { leadId } })
 
 import { createClient } from 'npm:@supabase/supabase-js@2.45.4';
+import { type Provedor, type Cfg, MODELOS, ORDEM_FALLBACK, corta, chamaIAComFallback, fallbackExternoAtivo } from './ia-fallback.ts';
 
-const KEYS: Record<string, string | undefined> = {
-  gemini: Deno.env.get('GEMINI_API_KEY'), groq: Deno.env.get('GROQ_API_KEY'), anthropic: Deno.env.get('ANTHROPIC_API_KEY'),
+const KEYS: Record<Provedor, string | undefined> = {
+  anthropic: Deno.env.get('ANTHROPIC_API_KEY'),
+  openai: Deno.env.get('OPENAI_API_KEY'),
+  gemini: Deno.env.get('GEMINI_API_KEY'),
+  groq: Deno.env.get('GROQ_API_KEY'),
 };
-const MODELOS: Record<string, string> = { gemini: 'gemini-2.0-flash', groq: 'llama-3.3-70b-versatile', anthropic: 'claude-haiku-5-5' };
-const PROVEDOR = (() => {
-  const p = (Deno.env.get('IA_PROVEDOR') || '').toLowerCase();
-  if (p && KEYS[p]) return p;
-  return ['gemini', 'groq', 'anthropic'].find((k) => KEYS[k]) || '';
-})();
-const MODELO = Deno.env.get('IA_MODELO') || MODELOS[PROVEDOR] || '';
+const ENV = { IA_FALLBACK_EXTERNO: Deno.env.get('IA_FALLBACK_EXTERNO') };
 
-// Groq troca/desativa modelos com frequência: sem IA_MODELO definido, escolhe o primeiro disponível da lista preferida
-// (consulta /models da própria conta); se nenhum da lista existir, usa qualquer modelo de chat.
-async function modeloGroq(key: string, escolhido: string, fixo: boolean): Promise<string> {
-  if (fixo) return escolhido;
-  try {
-    const r = await fetch('https://api.groq.com/openai/v1/models', { headers: { Authorization: 'Bearer ' + key } });
-    const o = await r.json();
-    const ids: string[] = (o.data || []).map((m: any) => m.id);
-    const pref = ['llama-3.3-70b-versatile', 'openai/gpt-oss-120b', 'openai/gpt-oss-20b', 'llama-3.1-8b-instant', 'meta-llama/llama-4-scout-17b-16e-instruct', 'qwen/qwen3-32b'];
-    const achou = pref.find((p) => ids.includes(p));
-    if (achou) return achou;
-    const chat = ids.find((i) => !/whisper|guard|tts|orpheus|playai|prompt/i.test(i));
-    if (chat) return chat;
-  } catch (_) { /* usa o padrão */ }
-  return escolhido;
-}
-
-type Cfg = { provedor: string; key: string; modelo: string; fixo: boolean };
-async function chamaIA(prompt: string, cfg: Cfg): Promise<string> {
-  const { provedor, key, modelo: MODELO } = cfg;
-  if (provedor === 'gemini') {
-    const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(MODELO)}:generateContent`, {
-      method: 'POST', headers: { 'x-goog-api-key': key, 'content-type': 'application/json' },
-      body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }], generationConfig: { responseMimeType: 'application/json', maxOutputTokens: 1500, temperature: 0.2 } }),
-    });
-    const o = await r.json();
-    if (!r.ok) throw new Error('IA indisponível: ' + corta(o?.error?.message || r.status, 200));
-    return (o.candidates?.[0]?.content?.parts || []).map((p: any) => p.text || '').join('');
-  }
-  if (provedor === 'groq') {
-    const modelo = await modeloGroq(key, MODELO, cfg.fixo);
-    const r = await fetch('https://api.groq.com/openai/v1/chat/completions', {
-      method: 'POST', headers: { Authorization: 'Bearer ' + key, 'content-type': 'application/json' },
-      body: JSON.stringify({ model: modelo, max_tokens: 1500, temperature: 0.2, response_format: { type: 'json_object' }, messages: [{ role: 'user', content: prompt }] }),
-    });
-    const o = await r.json();
-    if (!r.ok) throw new Error('IA indisponível: ' + corta(o?.error?.message || r.status, 200));
-    return o.choices?.[0]?.message?.content || '';
-  }
-  const r = await fetch('https://api.anthropic.com/v1/messages', {
-    method: 'POST', headers: { 'x-api-key': key, 'anthropic-version': '2023-06-01', 'content-type': 'application/json' },
-    body: JSON.stringify({ model: MODELO, max_tokens: 1500, messages: [{ role: 'user', content: prompt }] }),
-  });
-  const o = await r.json();
-  if (!r.ok) throw new Error('IA indisponível: ' + corta(o?.error?.message || r.status, 200));
-  return (o.content || []).map((p: any) => p.text || '').join('');
-}
 const SUPABASE_URL = Deno.env.get('SUPABASE_URL');
 const ANON_KEY = Deno.env.get('SUPABASE_ANON_KEY');
 const SERVICE_ROLE_KEY = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
@@ -85,7 +63,6 @@ const corsHeaders = {
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
 };
 const json = (o: unknown, status = 200) => new Response(JSON.stringify(o), { status, headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
-const corta = (s: unknown, n: number) => String(s ?? '').slice(0, n);
 
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders });
@@ -140,20 +117,31 @@ Regras: não invente dados que não estão abaixo; se faltarem informações imp
 Dados do lead:
 ${JSON.stringify(dados)}`;
 
-    // Configuração da empresa (escolhida pelo gestor); 'padrao' = IA da plataforma.
-    let cfg: Cfg | null = PROVEDOR ? { provedor: PROVEDOR, key: KEYS[PROVEDOR]!, modelo: MODELO, fixo: !!Deno.env.get('IA_MODELO') } : null;
+    // Configuração da empresa (escolhida pelo gestor) ou de IA_PROVEDOR: fixa um único provedor,
+    // sem cascata (só novas tentativas no mesmo provedor). 'padrao'/nada = cascata automática.
+    const provedorForcado = (Deno.env.get('IA_PROVEDOR') || '').toLowerCase() as Provedor | '';
+    let cfgFixo: Cfg | null = (provedorForcado && KEYS[provedorForcado])
+      ? { provedor: provedorForcado, key: KEYS[provedorForcado]!, modelo: Deno.env.get('IA_MODELO') || MODELOS[provedorForcado], fixo: !!Deno.env.get('IA_MODELO') }
+      : null;
     if (SERVICE_ROLE_KEY && lead.empresa_id) {
       const adm = createClient(SUPABASE_URL, SERVICE_ROLE_KEY, { auth: { persistSession: false } });
       const ec = await adm.from('empresa_ia').select('provedor,modelo,api_key').eq('empresa_id', lead.empresa_id).maybeSingle();
       const e = ec.data;
       if (e && e.provedor && e.provedor !== 'padrao') {
-        const key = e.api_key || KEYS[e.provedor];
+        const prov = e.provedor as Provedor;
+        const key = e.api_key || KEYS[prov];
         if (!key) throw new Error('A IA escolhida pela empresa (' + e.provedor + ') está sem chave. Informe a chave em Equipe > Integrações ou escolha o padrão da plataforma.');
-        cfg = { provedor: e.provedor, key, modelo: e.modelo || MODELOS[e.provedor], fixo: !!e.modelo };
+        cfgFixo = { provedor: prov, key, modelo: e.modelo || MODELOS[prov], fixo: !!e.modelo };
       }
     }
-    if (!cfg) throw new Error('Nenhuma IA configurada (defina GEMINI_API_KEY, GROQ_API_KEY ou ANTHROPIC_API_KEY em Edge Functions > Secrets, ou uma IA própria em Equipe > Integrações).');
-    const texto = await chamaIA(prompt, cfg);
+    const ordemDisponivel = fallbackExternoAtivo(ENV) ? ORDEM_FALLBACK : ORDEM_FALLBACK.slice(0, 1);
+    if (!cfgFixo && !ordemDisponivel.some((p) => KEYS[p])) {
+      const dica = fallbackExternoAtivo(ENV)
+        ? 'defina ANTHROPIC_API_KEY, OPENAI_API_KEY, GEMINI_API_KEY e/ou GROQ_API_KEY em Edge Functions > Secrets — a plataforma tenta nessa ordem automaticamente'
+        : 'defina ANTHROPIC_API_KEY em Edge Functions > Secrets (ou IA_FALLBACK_EXTERNO=true pra liberar os demais provedores como fallback)';
+      throw new Error('Nenhuma IA configurada (' + dica + '), ou uma IA própria em Equipe > Integrações.');
+    }
+    const { texto } = await chamaIAComFallback(prompt, cfgFixo, KEYS, ENV);
     const m = texto.match(/\{[\s\S]*\}/);
     if (!m) throw new Error('Resposta da IA fora do formato esperado.');
     const s = JSON.parse(m[0]);

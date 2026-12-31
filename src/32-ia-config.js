@@ -4,7 +4,8 @@
     padrao: 'Usa a IA da plataforma, sem custo de configuração para a empresa.',
     groq: 'Groq tem plano gratuito com limite de uso. Modelo sugerido: llama-3.1-8b-instant.',
     gemini: 'Google Gemini. Modelo sugerido: gemini-2.0-flash. O plano gratuito depende do projeto/região.',
-    anthropic: 'Anthropic (Claude), pago. Modelo sugerido: claude-haiku-5-5.'
+    anthropic: 'Anthropic (Claude), pago. Modelo sugerido: claude-haiku-5-5.',
+    openai: 'OpenAI, pago. Modelo sugerido: gpt-4.1.'
   };
   function iaCfgDica(){ $('eqIaDica').textContent = IA_DICA[$('eqIaProv').value] || ''; }
   async function loadIaConfig(){
