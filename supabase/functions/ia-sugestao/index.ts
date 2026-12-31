@@ -11,9 +11,11 @@
 //      "flagship" de uso geral da OpenAI no momento em que isto foi escrito — troque
 //      IA_MODELO/MODELOS.openai abaixo se preferir outro.)
 //   3) GEMINI_API_KEY    -> Google Gemini (tem plano gratuito com limite de uso)  modelo padrão: gemini-2.0-flash
-// GROQ_API_KEY (modelo padrão: llama-3.3-70b-versatile) continua disponível, mas só é usado
-// se IA_PROVEDOR=groq for definido explicitamente ou se a empresa escolher Groq em Equipe > Integrações
-// (não entra na cascata automática acima).
+//   4) GROQ_API_KEY       -> Groq (último recurso)    modelo: escolhido dinamicamente (ver modeloGroq)
+//      (Groq só entra aqui se 1-3 falharem todas; por padrão de qualidade de texto ele
+//      continua fora da frente da cascata. Para usá-lo como provedor PRINCIPAL de uma
+//      empresa específica, continue usando IA_PROVEDOR=groq ou a escolha em Equipe > Integrações,
+//      que ignora esta ordem e chama só o Groq.)
 //
 // IA_PROVEDOR (anthropic | openai | gemini | groq): força um único provedor (sem cascata),
 // só com novas tentativas em caso de erro temporário. IA_MODELO: troca o modelo desse provedor forçado.
@@ -51,7 +53,8 @@ const MODELOS: Record<Provedor, string> = {
   groq: 'llama-3.3-70b-versatile',
 };
 // Ordem da cascata automática da plataforma (ver comentário no topo do arquivo).
-const ORDEM_FALLBACK: Provedor[] = ['anthropic', 'openai', 'gemini'];
+// Groq entra como último recurso (só se anthropic/openai/gemini falharem todas as tentativas).
+const ORDEM_FALLBACK: Provedor[] = ['anthropic', 'openai', 'gemini', 'groq'];
 
 const TIMEOUT_MS = 20_000;
 const MAX_TENTATIVAS = 3; // por provedor
