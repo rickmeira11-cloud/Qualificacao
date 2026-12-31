@@ -37,8 +37,7 @@
 // Chamado pelo app via: sb.functions.invoke('ia-sugestao', { body: { leadId } })
 
 import { createClient } from 'npm:@supabase/supabase-js@2.45.4';
-
-type Provedor = 'anthropic' | 'openai' | 'gemini' | 'groq';
+import { type Provedor, type Cfg, MODELOS, ORDEM_FALLBACK, corta, chamaIAComFallback } from './ia-fallback.ts';
 
 const KEYS: Record<Provedor, string | undefined> = {
   anthropic: Deno.env.get('ANTHROPIC_API_KEY'),
@@ -46,167 +45,6 @@ const KEYS: Record<Provedor, string | undefined> = {
   gemini: Deno.env.get('GEMINI_API_KEY'),
   groq: Deno.env.get('GROQ_API_KEY'),
 };
-const MODELOS: Record<Provedor, string> = {
-  anthropic: 'claude-haiku-5-5',
-  openai: 'gpt-4.1',
-  gemini: 'gemini-2.0-flash',
-  groq: 'llama-3.3-70b-versatile',
-};
-// Ordem da cascata automática da plataforma (ver comentário no topo do arquivo).
-// Groq entra como último recurso (só se anthropic/openai/gemini falharem todas as tentativas).
-const ORDEM_FALLBACK: Provedor[] = ['anthropic', 'openai', 'gemini', 'groq'];
-
-const TIMEOUT_MS = 20_000;
-const MAX_TENTATIVAS = 3; // por provedor
-
-class ErroIA extends Error {
-  retryable: boolean;
-  esperaMs?: number;
-  constructor(msg: string, retryable: boolean, esperaMs?: number) {
-    super(msg);
-    this.retryable = retryable;
-    this.esperaMs = esperaMs;
-  }
-}
-
-function dormir(ms: number): Promise<void> {
-  return new Promise((r) => setTimeout(r, ms));
-}
-
-async function fetchComTimeout(url: string, opts: RequestInit, timeoutMs = TIMEOUT_MS): Promise<Response> {
-  const ctrl = new AbortController();
-  const t = setTimeout(() => ctrl.abort(), timeoutMs);
-  try {
-    return await fetch(url, { ...opts, signal: ctrl.signal });
-  } catch (e) {
-    if ((e as Error).name === 'AbortError') throw new ErroIA('tempo limite da IA excedido', true);
-    throw new ErroIA('falha de rede ao chamar a IA: ' + corta((e as Error).message, 150), true);
-  } finally {
-    clearTimeout(t);
-  }
-}
-
-function lerRetryAfterMs(r: Response): number | undefined {
-  const ra = r.headers.get('retry-after');
-  if (!ra) return undefined;
-  const segs = Number(ra);
-  if (Number.isFinite(segs)) return Math.max(0, segs * 1000);
-  const t = new Date(ra).getTime();
-  return Number.isFinite(t) ? Math.max(0, t - Date.now()) : undefined;
-}
-
-// Classifica a resposta de erro de um provedor: 429 e 5xx são temporários (repetir/cair para o
-// próximo provedor); os demais 4xx (chave inválida, requisição malformada etc.) não são repetidos.
-function classificaErro(r: Response, msg: unknown): ErroIA {
-  const texto = corta(msg ?? r.status, 200);
-  if (r.status === 429) return new ErroIA('limite de requisições da IA atingido: ' + texto, true, lerRetryAfterMs(r));
-  if (r.status >= 500) return new ErroIA('IA indisponível (' + r.status + '): ' + texto, true);
-  return new ErroIA('IA retornou erro (' + r.status + '): ' + texto, false);
-}
-
-// Groq troca/desativa modelos com frequência: sem IA_MODELO definido, escolhe o primeiro disponível da lista preferida
-// (consulta /models da própria conta); se nenhum da lista existir, usa qualquer modelo de chat.
-async function modeloGroq(key: string, escolhido: string, fixo: boolean): Promise<string> {
-  if (fixo) return escolhido;
-  try {
-    const r = await fetchComTimeout('https://api.groq.com/openai/v1/models', { headers: { Authorization: 'Bearer ' + key } }, 8_000);
-    const o = await r.json();
-    const ids: string[] = (o.data || []).map((m: any) => m.id);
-    const pref = ['llama-3.3-70b-versatile', 'openai/gpt-oss-120b', 'openai/gpt-oss-20b', 'llama-3.1-8b-instant', 'meta-llama/llama-4-scout-17b-16e-instruct', 'qwen/qwen3-32b'];
-    const achou = pref.find((p) => ids.includes(p));
-    if (achou) return achou;
-    const chat = ids.find((i) => !/whisper|guard|tts|orpheus|playai|prompt/i.test(i));
-    if (chat) return chat;
-  } catch (_) { /* usa o padrão */ }
-  return escolhido;
-}
-
-type Cfg = { provedor: Provedor; key: string; modelo: string; fixo: boolean };
-
-async function chamaGemini(prompt: string, cfg: Cfg): Promise<string> {
-  const r = await fetchComTimeout(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(cfg.modelo)}:generateContent`, {
-    method: 'POST', headers: { 'x-goog-api-key': cfg.key, 'content-type': 'application/json' },
-    body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }], generationConfig: { responseMimeType: 'application/json', maxOutputTokens: 1500, temperature: 0.2 } }),
-  });
-  const o = await r.json().catch(() => ({}));
-  if (!r.ok) throw classificaErro(r, o?.error?.message);
-  return (o.candidates?.[0]?.content?.parts || []).map((p: any) => p.text || '').join('');
-}
-
-async function chamaGroq(prompt: string, cfg: Cfg): Promise<string> {
-  const modelo = await modeloGroq(cfg.key, cfg.modelo, cfg.fixo);
-  const r = await fetchComTimeout('https://api.groq.com/openai/v1/chat/completions', {
-    method: 'POST', headers: { Authorization: 'Bearer ' + cfg.key, 'content-type': 'application/json' },
-    body: JSON.stringify({ model: modelo, max_tokens: 1500, temperature: 0.2, response_format: { type: 'json_object' }, messages: [{ role: 'user', content: prompt }] }),
-  });
-  const o = await r.json().catch(() => ({}));
-  if (!r.ok) throw classificaErro(r, o?.error?.message);
-  return o.choices?.[0]?.message?.content || '';
-}
-
-async function chamaOpenAI(prompt: string, cfg: Cfg): Promise<string> {
-  const r = await fetchComTimeout('https://api.openai.com/v1/chat/completions', {
-    method: 'POST', headers: { Authorization: 'Bearer ' + cfg.key, 'content-type': 'application/json' },
-    body: JSON.stringify({ model: cfg.modelo, max_tokens: 1500, temperature: 0.2, response_format: { type: 'json_object' }, messages: [{ role: 'user', content: prompt }] }),
-  });
-  const o = await r.json().catch(() => ({}));
-  if (!r.ok) throw classificaErro(r, o?.error?.message);
-  return o.choices?.[0]?.message?.content || '';
-}
-
-async function chamaAnthropic(prompt: string, cfg: Cfg): Promise<string> {
-  const r = await fetchComTimeout('https://api.anthropic.com/v1/messages', {
-    method: 'POST', headers: { 'x-api-key': cfg.key, 'anthropic-version': '2023-06-01', 'content-type': 'application/json' },
-    body: JSON.stringify({ model: cfg.modelo, max_tokens: 1500, messages: [{ role: 'user', content: prompt }] }),
-  });
-  const o = await r.json().catch(() => ({}));
-  if (!r.ok) throw classificaErro(r, o?.error?.message);
-  return (o.content || []).map((p: any) => p.text || '').join('');
-}
-
-async function chamaProvedor(prompt: string, cfg: Cfg): Promise<string> {
-  if (cfg.provedor === 'gemini') return chamaGemini(prompt, cfg);
-  if (cfg.provedor === 'groq') return chamaGroq(prompt, cfg);
-  if (cfg.provedor === 'openai') return chamaOpenAI(prompt, cfg);
-  return chamaAnthropic(prompt, cfg);
-}
-
-// Tenta um único provedor até MAX_TENTATIVAS vezes, com espera exponencial + jitter entre
-// tentativas (ou o Retry-After do provedor, quando informado), só para erros temporários.
-async function chamaComRetry(prompt: string, cfg: Cfg): Promise<string> {
-  let ultimoErro: Error = new Error('erro desconhecido ao chamar a IA');
-  for (let tentativa = 0; tentativa < MAX_TENTATIVAS; tentativa++) {
-    try {
-      return await chamaProvedor(prompt, cfg);
-    } catch (e) {
-      ultimoErro = e as Error;
-      const retryable = e instanceof ErroIA ? e.retryable : true; // falha inesperada: vale repetir
-      if (!retryable || tentativa === MAX_TENTATIVAS - 1) break;
-      const espera = (e instanceof ErroIA && e.esperaMs) || Math.min(8_000, 400 * 2 ** tentativa) + Math.round(Math.random() * 250);
-      await dormir(espera);
-    }
-  }
-  throw ultimoErro;
-}
-
-// Orquestra a chamada: se a empresa (ou IA_PROVEDOR) fixou um provedor, só repete nele.
-// Caso contrário, percorre ORDEM_FALLBACK e cai para o próximo provedor configurado quando
-// o anterior esgota as tentativas.
-async function chamaIAComFallback(prompt: string, cfgFixo: Cfg | null): Promise<{ texto: string; provedor: string }> {
-  if (cfgFixo) return { texto: await chamaComRetry(prompt, cfgFixo), provedor: cfgFixo.provedor };
-  const erros: string[] = [];
-  for (const provedor of ORDEM_FALLBACK) {
-    const key = KEYS[provedor];
-    if (!key) continue;
-    try {
-      const texto = await chamaComRetry(prompt, { provedor, key, modelo: MODELOS[provedor], fixo: false });
-      return { texto, provedor };
-    } catch (e) {
-      erros.push(provedor + ': ' + (e as Error).message);
-    }
-  }
-  throw new Error('Nenhum provedor de IA respondeu. ' + (erros.join(' | ') || 'Nenhuma chave configurada.'));
-}
 
 const SUPABASE_URL = Deno.env.get('SUPABASE_URL');
 const ANON_KEY = Deno.env.get('SUPABASE_ANON_KEY');
@@ -217,7 +55,6 @@ const corsHeaders = {
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
 };
 const json = (o: unknown, status = 200) => new Response(JSON.stringify(o), { status, headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
-const corta = (s: unknown, n: number) => String(s ?? '').slice(0, n);
 
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders });
@@ -292,7 +129,7 @@ ${JSON.stringify(dados)}`;
     if (!cfgFixo && !ORDEM_FALLBACK.some((p) => KEYS[p])) {
       throw new Error('Nenhuma IA configurada (defina ANTHROPIC_API_KEY, OPENAI_API_KEY e/ou GEMINI_API_KEY em Edge Functions > Secrets — a plataforma tenta nessa ordem automaticamente —, ou uma IA própria em Equipe > Integrações).');
     }
-    const { texto } = await chamaIAComFallback(prompt, cfgFixo);
+    const { texto } = await chamaIAComFallback(prompt, cfgFixo, KEYS);
     const m = texto.match(/\{[\s\S]*\}/);
     if (!m) throw new Error('Resposta da IA fora do formato esperado.');
     const s = JSON.parse(m[0]);
