@@ -24,6 +24,9 @@ const TODAS_AS_KEYS: Record<Provedor, string | undefined> = {
   groq: 'k-groq',
 };
 
+const EXTERNO_ON = { IA_FALLBACK_EXTERNO: 'true' };
+const EXTERNO_OFF = {};
+
 function resposta(status: number, corpo: unknown, headers: Record<string, string> = {}): Response {
   return new Response(JSON.stringify(corpo), { status, headers });
 }
@@ -56,7 +59,7 @@ Deno.test('cascata: 1º provedor (anthropic) responde — nenhum outro é chamad
     'anthropic.com': [resposta(200, textoAnthropic('{"ok":1}'))],
   });
   try {
-    const r = await chamaIAComFallback('prompt', null, TODAS_AS_KEYS);
+    const r = await chamaIAComFallback('prompt', null, TODAS_AS_KEYS, EXTERNO_OFF);
     assertEquals(r.provedor, 'anthropic');
     assertStringIncludes(r.texto, 'ok');
     assertEquals(chamadas['anthropic.com'], 1);
@@ -70,7 +73,7 @@ Deno.test('cascata: anthropic esgota tentativas (5xx) e cai pra openai', async (
     'openai.com': [resposta(200, textoChatCompletions('{"ok":2}'))],
   });
   try {
-    const r = await chamaIAComFallback('prompt', null, TODAS_AS_KEYS);
+    const r = await chamaIAComFallback('prompt', null, TODAS_AS_KEYS, EXTERNO_ON);
     assertEquals(r.provedor, 'openai');
     assertEquals(chamadas['anthropic.com'], 1); // 4xx não-429: não repete
     assertEquals(chamadas['openai.com'], 1);
@@ -84,7 +87,7 @@ Deno.test('cascata: anthropic e openai falham, gemini responde', async () => {
     'generativelanguage.googleapis.com': [resposta(200, textoGemini('{"ok":3}'))],
   });
   try {
-    const r = await chamaIAComFallback('prompt', null, TODAS_AS_KEYS);
+    const r = await chamaIAComFallback('prompt', null, TODAS_AS_KEYS, EXTERNO_ON);
     assertEquals(r.provedor, 'gemini');
   } finally { restaurar(); }
 });
@@ -100,7 +103,7 @@ Deno.test('cascata: os 3 primeiros falham — Groq entra como 4º nível (últim
     ],
   });
   try {
-    const r = await chamaIAComFallback('prompt', null, TODAS_AS_KEYS);
+    const r = await chamaIAComFallback('prompt', null, TODAS_AS_KEYS, EXTERNO_ON);
     assertEquals(r.provedor, 'groq');
     assertEquals(chamadas['api.groq.com'], 2); // 1 /models + 1 /chat/completions
   } finally { restaurar(); }
@@ -112,7 +115,7 @@ Deno.test('cascata: sem nenhuma key configurada, não chama provedor nenhum e la
     const semKeys: Record<Provedor, string | undefined> = { anthropic: undefined, openai: undefined, gemini: undefined, groq: undefined };
     let erro: Error | undefined;
     try {
-      await chamaIAComFallback('prompt', null, semKeys);
+      await chamaIAComFallback('prompt', null, semKeys, EXTERNO_ON);
     } catch (e) {
       erro = e as Error;
     }
@@ -128,7 +131,7 @@ Deno.test('retry: 503 (retentável) na 1ª tentativa, sucesso na 2ª, sem cair p
     ],
   });
   try {
-    const r = await chamaIAComFallback('prompt', null, TODAS_AS_KEYS);
+    const r = await chamaIAComFallback('prompt', null, TODAS_AS_KEYS, EXTERNO_OFF);
     assertEquals(r.provedor, 'anthropic');
     assertEquals(chamadas['anthropic.com'], 2); // 1 falha retentável + 1 sucesso, mesmo provedor
   } finally { restaurar(); }
@@ -143,7 +146,7 @@ Deno.test('retry: 429 com Retry-After é respeitado (não trava, respeita o temp
     ],
   });
   try {
-    const r = await chamaIAComFallback('prompt', null, TODAS_AS_KEYS);
+    const r = await chamaIAComFallback('prompt', null, TODAS_AS_KEYS, EXTERNO_OFF);
     assertEquals(r.provedor, 'anthropic');
     // Com Retry-After: 0, não deve esperar o backoff exponencial padrão (que seria >= ~400ms).
     const decorrido = Date.now() - antes;
@@ -162,7 +165,7 @@ Deno.test('provedor fixo (empresa escolheu um só): ignora a cascata e não cham
     const cfgFixo: Cfg = { provedor: 'groq', key: 'k-empresa', modelo: 'llama-3.3-70b-versatile', fixo: true };
     let erro: Error | undefined;
     try {
-      await chamaIAComFallback('prompt', cfgFixo, TODAS_AS_KEYS);
+      await chamaIAComFallback('prompt', cfgFixo, TODAS_AS_KEYS, EXTERNO_OFF);
     } catch (e) {
       erro = e as Error;
     }
@@ -173,4 +176,47 @@ Deno.test('provedor fixo (empresa escolheu um só): ignora a cascata e não cham
 
 Deno.test('a ordem da cascata exportada é anthropic -> openai -> gemini -> groq', () => {
   assertEquals(ORDEM_FALLBACK, ['anthropic', 'openai', 'gemini', 'groq']);
+});
+
+// --- Gate de privacidade IA_FALLBACK_EXTERNO (dados do lead só vão pra openai/gemini/groq
+// se isso estiver explicitamente ligado; sem ele, falha no anthropic = falha, ponto) ---
+
+Deno.test('IA_FALLBACK_EXTERNO desligado (padrão): anthropic falha e a chamada falha, sem tentar os outros provedores', async () => {
+  const { chamadas, restaurar } = instalarFetchMock({
+    'anthropic.com': [resposta(500, { error: { message: 'fora do ar' } })],
+  });
+  try {
+    let erro: Error | undefined;
+    try {
+      await chamaIAComFallback('prompt', null, TODAS_AS_KEYS, EXTERNO_OFF);
+    } catch (e) {
+      erro = e as Error;
+    }
+    assertStringIncludes(erro?.message ?? '', 'Nenhum provedor de IA respondeu');
+    assertEquals(chamadas['anthropic.com'], 3); // esgota as 3 tentativas do próprio anthropic...
+    assertEquals(chamadas['openai.com'], undefined); // ...mas nunca chega a chamar openai/gemini/groq
+  } finally { restaurar(); }
+});
+
+Deno.test('IA_FALLBACK_EXTERNO=true: anthropic falha e cai pros demais provedores normalmente', async () => {
+  const { restaurar } = instalarFetchMock({
+    'anthropic.com': [resposta(401, {})],
+    'openai.com': [resposta(200, textoChatCompletions('{"ok":7}'))],
+  });
+  try {
+    const r = await chamaIAComFallback('prompt', null, TODAS_AS_KEYS, EXTERNO_ON);
+    assertEquals(r.provedor, 'openai');
+  } finally { restaurar(); }
+});
+
+Deno.test('IA_FALLBACK_EXTERNO desligado: provedor fixo da empresa continua funcionando normalmente (gate não afeta escolha explícita)', async () => {
+  const { chamadas, restaurar } = instalarFetchMock({
+    'generativelanguage.googleapis.com': [resposta(200, textoGemini('{"ok":8}'))],
+  });
+  try {
+    const cfgFixo: Cfg = { provedor: 'gemini', key: 'k-empresa', modelo: 'gemini-2.0-flash', fixo: true };
+    const r = await chamaIAComFallback('prompt', cfgFixo, TODAS_AS_KEYS, EXTERNO_OFF);
+    assertEquals(r.provedor, 'gemini');
+    assertEquals(chamadas['generativelanguage.googleapis.com'], 1);
+  } finally { restaurar(); }
 });

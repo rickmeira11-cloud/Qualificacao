@@ -18,6 +18,15 @@ export const MODELOS: Record<Provedor, string> = {
 // Groq entra como último recurso — só se anthropic/openai/gemini falharem todas as tentativas.
 export const ORDEM_FALLBACK: Provedor[] = ['anthropic', 'openai', 'gemini', 'groq'];
 
+// PRIVACIDADE: anthropic é o provedor padrão da plataforma desde sempre (dados do lead já
+// vão pra ele por padrão). Os demais (openai, gemini, groq) só entram na cascata automática
+// se IA_FALLBACK_EXTERNO=true — sem isso, falha no anthropic não propaga os dados do lead
+// pra mais provedores, e a chamada simplesmente falha. Não afeta o provedor fixo escolhido
+// pela empresa (cfgFixo) nem o cenário de IA_PROVEDOR forçado: ali a escolha já é explícita.
+export function fallbackExternoAtivo(env: Record<string, string | undefined>): boolean {
+  return String(env.IA_FALLBACK_EXTERNO || '').trim().toLowerCase() === 'true';
+}
+
 export const TIMEOUT_MS = 20_000;
 export const MAX_TENTATIVAS = 3; // por provedor
 
@@ -158,17 +167,21 @@ export async function chamaComRetry(prompt: string, cfg: Cfg): Promise<string> {
   throw ultimoErro;
 }
 
-// Orquestra a chamada: se a empresa (ou IA_PROVEDOR) fixou um provedor, só repete nele.
-// Caso contrário, percorre ORDEM_FALLBACK e cai para o próximo provedor configurado quando
-// o anterior esgota as tentativas.
+// Orquestra a chamada: se a empresa (ou IA_PROVEDOR) fixou um provedor, só repete nele
+// (ignora IA_FALLBACK_EXTERNO — é uma escolha explícita, não a cascata automática).
+// Caso contrário, percorre a cascata automática e cai para o próximo provedor configurado
+// quando o anterior esgota as tentativas — mas só passa de anthropic pros demais provedores
+// (openai, gemini, groq) se IA_FALLBACK_EXTERNO=true (ver fallbackExternoAtivo acima).
 export async function chamaIAComFallback(
   prompt: string,
   cfgFixo: Cfg | null,
   keys: Record<Provedor, string | undefined>,
+  env: Record<string, string | undefined>,
 ): Promise<{ texto: string; provedor: string }> {
   if (cfgFixo) return { texto: await chamaComRetry(prompt, cfgFixo), provedor: cfgFixo.provedor };
+  const ordem = fallbackExternoAtivo(env) ? ORDEM_FALLBACK : ORDEM_FALLBACK.slice(0, 1);
   const erros: string[] = [];
-  for (const provedor of ORDEM_FALLBACK) {
+  for (const provedor of ordem) {
     const key = keys[provedor];
     if (!key) continue;
     try {

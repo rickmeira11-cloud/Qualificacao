@@ -17,6 +17,11 @@
 //      empresa específica, continue usando IA_PROVEDOR=groq ou a escolha em Equipe > Integrações,
 //      que ignora esta ordem e chama só o Groq.)
 //
+// IA_FALLBACK_EXTERNO=true: sem isso (padrão), a cascata automática NÃO passa de anthropic
+// pros demais — se ele falhar, a chamada falha, sem mandar os dados do lead pra mais
+// provedores. Com IA_FALLBACK_EXTERNO=true, a cascata completa (1-4 acima) entra em ação.
+// Não afeta o provedor fixo da empresa nem IA_PROVEDOR (são escolha explícita).
+//
 // IA_PROVEDOR (anthropic | openai | gemini | groq): força um único provedor (sem cascata),
 // só com novas tentativas em caso de erro temporário. IA_MODELO: troca o modelo desse provedor forçado.
 // Por empresa: o gestor pode escolher provedor/modelo (e chave própria) em Equipe > Integrações (tabela empresa_ia).
@@ -33,11 +38,13 @@
 //
 // Privacidade: só vão para a IA dados comerciais do lead (segmento, etapa, pontuação, dores, observações,
 // últimos contatos). NÃO vão CNPJ, e-mail, telefone nem nome do contato.
+// Isso vale pra qualquer provedor da cascata — por isso IA_FALLBACK_EXTERNO continua opt-in:
+// controla quantos provedores recebem esses dados, não o que é enviado a cada um.
 //
 // Chamado pelo app via: sb.functions.invoke('ia-sugestao', { body: { leadId } })
 
 import { createClient } from 'npm:@supabase/supabase-js@2.45.4';
-import { type Provedor, type Cfg, MODELOS, ORDEM_FALLBACK, corta, chamaIAComFallback } from './ia-fallback.ts';
+import { type Provedor, type Cfg, MODELOS, ORDEM_FALLBACK, corta, chamaIAComFallback, fallbackExternoAtivo } from './ia-fallback.ts';
 
 const KEYS: Record<Provedor, string | undefined> = {
   anthropic: Deno.env.get('ANTHROPIC_API_KEY'),
@@ -45,6 +52,7 @@ const KEYS: Record<Provedor, string | undefined> = {
   gemini: Deno.env.get('GEMINI_API_KEY'),
   groq: Deno.env.get('GROQ_API_KEY'),
 };
+const ENV = { IA_FALLBACK_EXTERNO: Deno.env.get('IA_FALLBACK_EXTERNO') };
 
 const SUPABASE_URL = Deno.env.get('SUPABASE_URL');
 const ANON_KEY = Deno.env.get('SUPABASE_ANON_KEY');
@@ -126,10 +134,14 @@ ${JSON.stringify(dados)}`;
         cfgFixo = { provedor: prov, key, modelo: e.modelo || MODELOS[prov], fixo: !!e.modelo };
       }
     }
-    if (!cfgFixo && !ORDEM_FALLBACK.some((p) => KEYS[p])) {
-      throw new Error('Nenhuma IA configurada (defina ANTHROPIC_API_KEY, OPENAI_API_KEY e/ou GEMINI_API_KEY em Edge Functions > Secrets — a plataforma tenta nessa ordem automaticamente —, ou uma IA própria em Equipe > Integrações).');
+    const ordemDisponivel = fallbackExternoAtivo(ENV) ? ORDEM_FALLBACK : ORDEM_FALLBACK.slice(0, 1);
+    if (!cfgFixo && !ordemDisponivel.some((p) => KEYS[p])) {
+      const dica = fallbackExternoAtivo(ENV)
+        ? 'defina ANTHROPIC_API_KEY, OPENAI_API_KEY, GEMINI_API_KEY e/ou GROQ_API_KEY em Edge Functions > Secrets — a plataforma tenta nessa ordem automaticamente'
+        : 'defina ANTHROPIC_API_KEY em Edge Functions > Secrets (ou IA_FALLBACK_EXTERNO=true pra liberar os demais provedores como fallback)';
+      throw new Error('Nenhuma IA configurada (' + dica + '), ou uma IA própria em Equipe > Integrações.');
     }
-    const { texto } = await chamaIAComFallback(prompt, cfgFixo, KEYS);
+    const { texto } = await chamaIAComFallback(prompt, cfgFixo, KEYS, ENV);
     const m = texto.match(/\{[\s\S]*\}/);
     if (!m) throw new Error('Resposta da IA fora do formato esperado.');
     const s = JSON.parse(m[0]);

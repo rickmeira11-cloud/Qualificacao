@@ -33,6 +33,10 @@ contra respostas simuladas dos provedores:
 6. Que um provedor fixo (escolhido pela empresa em `empresa_ia`, ou via `IA_PROVEDOR`)
    **não** cai pro fallback automático mesmo se ele falhar.
 7. Que sem nenhuma `*_API_KEY` configurada, o erro agregado lista o motivo de cada provedor.
+8. Que o gate de privacidade `IA_FALLBACK_EXTERNO` funciona: desligado (padrão), uma falha no
+   anthropic não propaga os dados do lead pra openai/gemini/groq — a chamada simplesmente
+   falha; ligado, a cascata completa funciona como antes. E que o gate não afeta um provedor
+   fixo escolhido pela empresa (isso já é consentimento explícito, não a cascata automática).
 
 ## Rodar
 
